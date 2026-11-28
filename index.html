@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Balpuz2: Ejderha Tanrısının Nefesi - Tam Sürüm</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Roboto:wght@400;500;700&display=swap');
@@ -10,17 +10,20 @@
   * {
     box-sizing: border-box;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
     margin: 0;
     padding: 0;
   }
 
-  body {
+  html, body {
     background: #080605;
     color: #e6d8b8;
     font-family: 'Roboto', sans-serif;
     overflow: hidden;
     width: 100vw;
     height: 100vh;
+    touch-action: none;
   }
 
   /* ==================== GİRİŞ EKRANI ==================== */
@@ -33,58 +36,65 @@
     align-items: center;
     justify-content: center;
     z-index: 200;
+    overflow-y: auto;
+    padding: 16px;
+    touch-action: pan-y;
   }
 
   .logo-title {
     font-family: 'Cinzel', serif;
-    font-size: 62px;
+    font-size: clamp(34px, 6vw, 62px);
     font-weight: 800;
     background: linear-gradient(180deg, #fff2b2 0%, #f3c65f 50%, #9e6514 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 4px 12px rgba(0,0,0,0.9));
     letter-spacing: 5px;
+    text-align: center;
   }
 
   .logo-sub {
-    font-size: 13px;
+    font-size: clamp(10px, 2vw, 13px);
     color: #c7ad82;
     letter-spacing: 3px;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
     text-transform: uppercase;
+    text-align: center;
   }
 
   .login-box {
     background: linear-gradient(180deg, rgba(30, 22, 16, 0.96), rgba(16, 11, 8, 0.98));
     border: 2px solid #8a6634;
     box-shadow: 0 0 40px rgba(0,0,0,0.95), inset 0 0 20px rgba(138, 102, 52, 0.25);
-    padding: 24px 30px;
+    padding: 20px 24px;
     border-radius: 6px;
-    width: 540px;
+    width: min(560px, 96vw);
   }
 
   .form-group {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   .form-group label {
     display: block;
-    font-size: 12px;
+    font-size: 11.5px;
     color: #d9b878;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     font-weight: bold;
     text-transform: uppercase;
   }
 
   .form-group input {
     width: 100%;
-    padding: 10px 12px;
+    padding: 9px 12px;
     background: #0e0a07;
     border: 1px solid #6e5028;
     color: #fff3d6;
     font-size: 14px;
     border-radius: 3px;
     outline: none;
+    user-select: text;
+    -webkit-user-select: text;
   }
 
   .empire-grid {
@@ -96,7 +106,7 @@
   .empire-card {
     background: #140e0a;
     border: 1px solid #523b1e;
-    padding: 8px;
+    padding: 8px 6px;
     border-radius: 4px;
     cursor: pointer;
     text-align: center;
@@ -118,7 +128,7 @@
   .class-card {
     background: #140e0a;
     border: 1px solid #523b1e;
-    padding: 10px 4px;
+    padding: 8px 3px;
     border-radius: 4px;
     cursor: pointer;
     text-align: center;
@@ -129,6 +139,31 @@
     border: 2px solid #f3c65f;
     background: #2b1d12;
     box-shadow: 0 0 12px rgba(243, 198, 95, 0.35);
+  }
+
+  .device-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .device-card {
+    background: #140e0a;
+    border: 1px solid #523b1e;
+    padding: 7px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+
+  .device-card.selected {
+    border: 2px solid #69f0ae;
+    background: #14261d;
+    color: #69f0ae;
+    box-shadow: 0 0 10px rgba(105, 240, 174, 0.25);
   }
 
   .btn-mt2 {
@@ -172,18 +207,20 @@
     background: linear-gradient(180deg, rgba(22, 16, 12, 0.94), rgba(12, 9, 7, 0.94));
     border: 2px solid #75562b;
     border-radius: 4px;
-    padding: 10px 12px;
-    width: 300px;
+    padding: 9px 11px;
+    width: min(300px, 56vw);
     box-shadow: 0 4px 16px rgba(0,0,0,0.85);
+    z-index: 25;
   }
 
   .char-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     padding-bottom: 4px;
     border-bottom: 1px solid #4a3519;
+    gap: 4px;
   }
 
   .lvl-badge {
@@ -207,17 +244,17 @@
     display: none;
   }
 
-  .bar-wrap { margin-bottom: 5px; }
+  .bar-wrap { margin-bottom: 4px; }
   .bar-label {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 10.5px;
     color: #d6c5a3;
     margin-bottom: 2px;
   }
   .bar-bg {
     width: 100%;
-    height: 11px;
+    height: 10px;
     background: #0a0806;
     border: 1px solid #4f3a1e;
     border-radius: 2px;
@@ -231,14 +268,14 @@
   .status-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 6px;
-    font-size: 10px;
+    gap: 3px;
+    margin-top: 5px;
+    font-size: 9.5px;
   }
   .tag-pill {
     background: #241910;
     border: 1px solid #634721;
-    padding: 2px 6px;
+    padding: 2px 5px;
     border-radius: 2px;
     color: #ffd573;
   }
@@ -251,18 +288,19 @@
     transform: translateX(-50%);
     background: rgba(18, 13, 10, 0.94);
     border: 2px solid #8a6634;
-    padding: 8px 16px;
+    padding: 7px 14px;
     border-radius: 4px;
-    width: 350px;
+    width: min(340px, 44vw);
     display: none;
     text-align: center;
     box-shadow: 0 4px 16px rgba(0,0,0,0.9);
+    z-index: 25;
   }
-  #target-name { font-size: 13px; font-weight: bold; color: #ffcf6e; margin-bottom: 4px; }
-  #target-hp-bg { width: 100%; height: 12px; background: #140808; border: 1px solid #662424; }
+  #target-name { font-size: 12.5px; font-weight: bold; color: #ffcf6e; margin-bottom: 4px; }
+  #target-hp-bg { width: 100%; height: 11px; background: #140808; border: 1px solid #662424; }
   #target-hp-bar { height: 100%; background: linear-gradient(90deg, #9e1414, #ff3b3b); transition: width 0.1s; }
 
-  /* Sağ Üst Mini Harita ve Evren Işınlayıcı */
+  /* Sağ Üst Mini Harita, Online & Evren Işınlayıcı */
   #hud-top-right {
     position: absolute;
     top: 10px;
@@ -270,23 +308,54 @@
     background: rgba(18, 13, 10, 0.94);
     border: 2px solid #75562b;
     border-radius: 4px;
-    padding: 8px;
-    width: 230px;
+    padding: 7px;
+    width: min(225px, 39vw);
     text-align: center;
+    z-index: 25;
   }
-  #map-title { font-size: 12px; font-weight: bold; color: #f3c65f; margin-bottom: 4px; }
-  #minimap-canvas { border: 1px solid #594121; background: #121a0f; display: block; margin: 0 auto 6px; }
+  #map-title { font-size: 11.5px; font-weight: bold; color: #f3c65f; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #online-bar-mini {
+    font-size: 10.5px;
+    color: #69f0ae;
+    background: #0e1a13;
+    border: 1px solid #2b593c;
+    border-radius: 2px;
+    padding: 2px 5px;
+    margin-bottom: 4px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #minimap-canvas { border: 1px solid #594121; background: #121a0f; display: block; margin: 0 auto 5px; max-width: 100%; height: auto; }
   .btn-small {
     background: #2b1e12;
     border: 1px solid #75562b;
     color: #e6cfa3;
-    font-size: 11px;
-    padding: 5px 6px;
+    font-size: 10.5px;
+    padding: 4px 6px;
     cursor: pointer;
     border-radius: 2px;
   }
   .btn-small:hover { background: #4a341d; border-color: #f3c65f; }
   .btn-small:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Online Oyuncular Açılır Kutusu */
+  #online-panel {
+    position: absolute;
+    top: 195px;
+    right: 10px;
+    width: 225px;
+    max-height: 220px;
+    background: rgba(15, 12, 9, 0.97);
+    border: 2px solid #69f0ae;
+    border-radius: 4px;
+    padding: 8px;
+    z-index: 75;
+    display: none;
+    font-size: 11px;
+    overflow-y: auto;
+  }
 
   /* Alt Beceri ve Hızlı Erişim Barı */
   #hud-bottom {
@@ -297,16 +366,17 @@
     background: rgba(18, 13, 10, 0.95);
     border: 2px solid #75562b;
     border-radius: 4px;
-    padding: 6px 10px;
+    padding: 5px 8px;
     display: flex;
-    gap: 6px;
+    gap: 5px;
     align-items: center;
     box-shadow: 0 4px 18px rgba(0,0,0,0.92);
+    z-index: 25;
   }
 
   .slot-box {
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
     background: #140e0a;
     border: 1px solid #6e5028;
     border-radius: 3px;
@@ -316,11 +386,11 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 20px;
+    font-size: 19px;
   }
   .slot-box:hover { border-color: #f3c65f; }
   .slot-key { position: absolute; top: 1px; left: 3px; font-size: 9px; color: #d4b475; font-weight: bold; }
-  .slot-count { position: absolute; bottom: 1px; right: 3px; font-size: 10px; color: #fff; font-weight: bold; text-shadow: 1px 1px 1px #000; }
+  .slot-count { position: absolute; bottom: 1px; right: 3px; font-size: 9.5px; color: #fff; font-weight: bold; text-shadow: 1px 1px 1px #000; }
   .cooldown-overlay {
     position: absolute; inset: 0; background: rgba(0,0,0,0.75); color: #fff;
     font-size: 12px; font-weight: bold; display: none; align-items: center; justify-content: center;
@@ -334,13 +404,14 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 4px;
+    z-index: 25;
   }
   .dock-btn {
     background: linear-gradient(180deg, #452e17 0%, #24170a 100%);
     border: 1px solid #8a6634;
     color: #f3c65f;
-    padding: 6px 8px;
-    font-size: 11px;
+    padding: 6px 7px;
+    font-size: 10.5px;
     font-weight: bold;
     cursor: pointer;
     border-radius: 3px;
@@ -352,21 +423,144 @@
     position: absolute;
     bottom: 10px;
     left: 10px;
-    width: 340px;
-    height: 155px;
-    background: rgba(12, 9, 7, 0.84);
+    width: min(330px, 46vw);
+    height: 150px;
+    background: rgba(12, 9, 7, 0.86);
     border: 1px solid #594121;
     border-radius: 3px;
     display: flex;
     flex-direction: column;
-    font-size: 11.5px;
+    font-size: 11px;
+    z-index: 25;
   }
-  #chat-messages { flex: 1; overflow-y: auto; padding: 6px 8px; line-height: 1.4; }
+  #chat-messages { flex: 1; overflow-y: auto; padding: 5px 7px; line-height: 1.38; user-select: text; -webkit-user-select: text; }
+  #chat-input-row { display: flex; border-top: 1px solid #4a3519; }
+  #chat-input {
+    flex: 1;
+    background: #0a0705;
+    border: none;
+    color: #fff3d6;
+    padding: 4px 6px;
+    font-size: 11px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
   .msg-sys { color: #f3c65f; }
   .msg-drop { color: #7dff8a; }
   .msg-dmg { color: #ff8080; }
   .msg-info { color: #8ec5ff; }
   .msg-rare { color: #e08cff; font-weight: bold; }
+  .msg-online { color: #69f0ae; }
+
+  /* ==================== MOBİL DOKUNMATİK KONTROLLER ==================== */
+  #mobile-controls {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+  }
+  body.mode-mobile #mobile-controls {
+    display: block;
+  }
+  body.mode-mobile #chat-box {
+    bottom: 155px;
+    width: min(250px, 52vw);
+    height: 92px;
+  }
+  body.mode-mobile #hud-bottom {
+    bottom: 66px;
+    transform: translateX(-50%) scale(0.88);
+  }
+  body.mode-mobile #menu-dock {
+    bottom: 66px;
+    right: 8px;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  body.mode-mobile #hud-top-right {
+    top: 8px;
+    right: 8px;
+    width: 145px;
+    padding: 5px;
+  }
+  body.mode-mobile #minimap-canvas {
+    width: 120px;
+    height: 70px;
+  }
+
+  #joystick-zone {
+    position: absolute;
+    left: 18px;
+    bottom: 16px;
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    background: rgba(25, 18, 12, 0.72);
+    border: 2px solid #d4a348;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  #joystick-knob {
+    position: absolute;
+    left: 38px;
+    top: 38px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffe699, #b87732);
+    border: 2px solid #fff3d6;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+    pointer-events: none;
+  }
+
+  #mobile-action-pad {
+    position: absolute;
+    right: 16px;
+    bottom: 124px;
+    display: grid;
+    grid-template-columns: repeat(3, 52px);
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .mob-act-btn {
+    height: 44px;
+    border-radius: 6px;
+    background: rgba(42, 27, 14, 0.92);
+    border: 1.5px solid #e6b85c;
+    color: #fff5d6;
+    font-weight: bold;
+    font-size: 11px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .mob-act-btn.primary {
+    background: linear-gradient(180deg, #b82929, #691010);
+    border-color: #ff8a8a;
+  }
+
+  /* ==================== TV KUMANDA REHBER ÇUBUĞU ==================== */
+  #tv-remote-bar {
+    display: none;
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(14, 18, 28, 0.95);
+    border: 2px solid #6be3ff;
+    color: #dff7ff;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    z-index: 35;
+    white-space: nowrap;
+  }
+  body.mode-tv #tv-remote-bar {
+    display: block;
+  }
+  body.mode-tv #target-hud {
+    top: 44px;
+  }
 
   /* Açılır Oyun Pencereleri */
   .mt2-window {
@@ -374,8 +568,8 @@
     top: 75px;
     left: 50%;
     transform: translateX(-50%);
-    width: 440px;
-    max-height: 76vh;
+    width: min(440px, 94vw);
+    max-height: 74vh;
     background: linear-gradient(180deg, rgba(24, 18, 13, 0.98), rgba(14, 10, 7, 0.98));
     border: 2px solid #8a6634;
     border-radius: 5px;
@@ -397,7 +591,7 @@
     font-size: 13.5px;
   }
   .win-close { cursor: pointer; color: #ff7a7a; font-weight: bold; padding: 0 6px; }
-  .win-body { padding: 12px; font-size: 12.5px; overflow-y: auto; }
+  .win-body { padding: 12px; font-size: 12.5px; overflow-y: auto; touch-action: pan-y; }
 
   .equip-grid {
     display: grid;
@@ -415,7 +609,7 @@
     overflow-y: auto;
   }
   .inv-slot {
-    height: 48px;
+    height: 46px;
     background: #120d09;
     border: 1px solid #594121;
     border-radius: 3px;
@@ -425,7 +619,7 @@
     justify-content: center;
     cursor: pointer;
     position: relative;
-    font-size: 19px;
+    font-size: 18px;
   }
   .inv-slot:hover { border-color: #f3c65f; background: #261b12; }
   .item-plus { position: absolute; top: 1px; right: 3px; font-size: 10px; font-weight: bold; color: #ffcf54; }
@@ -441,6 +635,7 @@
     justify-content: space-between;
     align-items: center;
     font-weight: bold;
+    font-size: 11.5px;
   }
 
   .stat-row {
@@ -486,9 +681,9 @@
   .doctrine-box {
     background: #1c140e;
     border: 2px solid #f3c65f;
-    padding: 22px;
+    padding: 20px;
     border-radius: 6px;
-    width: 440px;
+    width: min(440px, 94vw);
     text-align: center;
   }
 
@@ -513,7 +708,7 @@
 <!-- ==================== GİRİŞ & KARAKTER OLUŞTURMA ==================== -->
 <div id="login-screen">
   <div class="logo-title">BALPUZ 2</div>
-  <div class="logo-sub">Ejderha Tanrısının Nefesi • Tam MMORPG Sürümü</div>
+  <div class="logo-sub">Ejderha Tanrısının Nefesi • Online, Mobil & TV</div>
 
   <div class="login-box">
     <div class="form-group">
@@ -525,16 +720,16 @@
       <label>1. Krallık (Bayrak) Seçimi</label>
       <div class="empire-grid">
         <div class="empire-card selected" data-emp="Shinsoo" onclick="selectEmpire(this)">
-          <div style="color:#ff5252; font-weight:bold;">🚩 Shinsoo (Kırmızı)</div>
-          <div style="font-size:10.5px; color:#ccc; margin-top:3px;">Ticaret: +%10 Fazla Yang</div>
+          <div style="color:#ff5252; font-weight:bold; font-size:12px;">🚩 Shinsoo</div>
+          <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Fazla Yang</div>
         </div>
         <div class="empire-card" data-emp="Chunjo" onclick="selectEmpire(this)">
-          <div style="color:#ffd740; font-weight:bold;">🚩 Chunjo (Sarı)</div>
-          <div style="font-size:10.5px; color:#ccc; margin-top:3px;">Ruhani: +%10 Skill & XP</div>
+          <div style="color:#ffd740; font-weight:bold; font-size:12px;">🚩 Chunjo</div>
+          <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Skill & XP</div>
         </div>
         <div class="empire-card" data-emp="Jinno" onclick="selectEmpire(this)">
-          <div style="color:#448aff; font-weight:bold;">🚩 Jinno (Mavi)</div>
-          <div style="font-size:10.5px; color:#ccc; margin-top:3px;">Askeri: +%10 Fiziksel Hasar</div>
+          <div style="color:#448aff; font-weight:bold; font-size:12px;">🚩 Jinno</div>
+          <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Fiziksel Hasar</div>
         </div>
       </div>
     </div>
@@ -543,34 +738,43 @@
       <label>2. Ana Sınıf Seçimi (5. Seviyede Eğitim Açılır)</label>
       <div class="class-grid">
         <div class="class-card selected" data-cls="Savaşçı" onclick="selectClass(this)">
-          <div style="font-size:22px;">⚔️</div>
-          <div style="font-size:12px; font-weight:bold; color:#f3c65f;">Savaşçı</div>
-          <div style="font-size:9.5px; color:#aaa;">Bedensel / Zihinsel</div>
+          <div style="font-size:20px;">⚔️</div>
+          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Savaşçı</div>
+          <div style="font-size:9px; color:#aaa;">Bedensel/Zihinsel</div>
         </div>
         <div class="class-card" data-cls="Ninja" onclick="selectClass(this)">
-          <div style="font-size:22px;">🗡️</div>
-          <div style="font-size:12px; font-weight:bold; color:#f3c65f;">Ninja</div>
-          <div style="font-size:9.5px; color:#aaa;">Yakın / Okçu</div>
+          <div style="font-size:20px;">🗡️</div>
+          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Ninja</div>
+          <div style="font-size:9px; color:#aaa;">Yakın/Okçu</div>
         </div>
         <div class="class-card" data-cls="Sura" onclick="selectClass(this)">
-          <div style="font-size:22px;">🔮</div>
-          <div style="font-size:12px; font-weight:bold; color:#f3c65f;">Sura</div>
-          <div style="font-size:9.5px; color:#aaa;">Büyülü Silah / Kara</div>
+          <div style="font-size:20px;">🔮</div>
+          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Sura</div>
+          <div style="font-size:9px; color:#aaa;">Büyülü/Kara</div>
         </div>
         <div class="class-card" data-cls="Şaman" onclick="selectClass(this)">
-          <div style="font-size:22px;">🎐</div>
-          <div style="font-size:12px; font-weight:bold; color:#f3c65f;">Şaman</div>
-          <div style="font-size:9.5px; color:#aaa;">Ejderha / İyileştirme</div>
+          <div style="font-size:20px;">🎐</div>
+          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Şaman</div>
+          <div style="font-size:9px; color:#aaa;">Ejderha/Şifa</div>
         </div>
         <div class="class-card" data-cls="Lycan" onclick="selectClass(this)">
-          <div style="font-size:22px;">🐺</div>
-          <div style="font-size:12px; font-weight:bold; color:#f3c65f;">Lycan</div>
-          <div style="font-size:9.5px; color:#aaa;">İçgüdü (Kanama)</div>
+          <div style="font-size:20px;">🐺</div>
+          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Lycan</div>
+          <div style="font-size:9px; color:#aaa;">İçgüdü</div>
         </div>
       </div>
     </div>
 
-    <button class="btn-mt2" onclick="startGame()">BALPUZ2 EVRENİNE BAŞLA</button>
+    <div class="form-group">
+      <label>3. Cihaz & Kontrol Modu</label>
+      <div class="device-grid">
+        <div class="device-card selected" data-dev="pc" onclick="selectDevice(this)">💻 PC / Klavye</div>
+        <div class="device-card" data-dev="mobile" onclick="selectDevice(this)">📱 Mobil Dokunmatik</div>
+        <div class="device-card" data-dev="tv" onclick="selectDevice(this)">📺 TV Kumanda (2/4/6/8/5)</div>
+      </div>
+    </div>
+
+    <button class="btn-mt2" onclick="startGame()">BALPUZ2 ONLİNE EVRENİNE BAŞLA</button>
   </div>
 </div>
 
@@ -587,24 +791,29 @@
 <div id="game-container">
   <canvas id="gameCanvas"></canvas>
 
+  <!-- TV KUMANDA REHBER ÇUBUĞU -->
+  <div id="tv-remote-bar">
+    📺 TV MODU: <b>2</b> Yukarı • <b>8</b> Aşağı • <b>4</b> Sol • <b>6</b> Sağ • <b>1/3/7/9</b> Çapraz • <b>5 / OK</b> Saldırı • <b>0</b> Envanter
+  </div>
+
   <!-- SOL ÜST KARAKTER HUD -->
   <div id="hud-top-left">
     <div class="char-header">
-      <div>
+      <div style="overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
         <span class="lvl-badge" id="hud-lvl">Lv. 1</span>
         <span class="champ-badge" id="hud-champ">Şamp. 1</span>
-        <strong style="font-size:13.5px; color:#fff; margin-left:4px;" id="hud-name">Balpuz</strong>
+        <strong style="font-size:12.5px; color:#fff; margin-left:3px;" id="hud-name">Balpuz</strong>
       </div>
-      <span id="hud-empire" style="font-size:11px; padding:2px 6px; border-radius:2px; font-weight:bold;">Shinsoo</span>
+      <span id="hud-empire" style="font-size:10px; padding:2px 5px; border-radius:2px; font-weight:bold;">Shinsoo</span>
     </div>
 
     <div class="bar-wrap">
-      <div class="bar-label"><span>HP (Yaşam)</span><span id="hp-text">500 / 500</span></div>
+      <div class="bar-label"><span>HP</span><span id="hp-text">500 / 500</span></div>
       <div class="bar-bg"><div class="bar-fill" id="hp-bar" style="width:100%;"></div></div>
     </div>
 
     <div class="bar-wrap">
-      <div class="bar-label"><span>SP (Mana)</span><span id="sp-text">200 / 200</span></div>
+      <div class="bar-label"><span>SP</span><span id="sp-text">200 / 200</span></div>
       <div class="bar-bg"><div class="bar-fill" id="sp-bar" style="width:100%;"></div></div>
     </div>
 
@@ -614,10 +823,10 @@
     </div>
 
     <div class="status-tags" id="hud-tags">
-      <span class="tag-pill" id="tag-doctrine">Eğitim: Yok (Lv.5)</span>
-      <span class="tag-pill" id="tag-karma">Derece: Tarafsız (0)</span>
+      <span class="tag-pill" id="tag-doctrine">Eğitim: Yok</span>
+      <span class="tag-pill" id="tag-karma">Derece: 0</span>
       <span class="tag-pill" id="tag-mount">Binek: Yaya</span>
-      <span class="tag-pill" id="tag-pet">Pet: Yok</span>
+      <span class="tag-pill" id="tag-device" onclick="cycleDeviceMode()" style="cursor:pointer; border-color:#69f0ae; color:#69f0ae;">Mod: PC</span>
     </div>
   </div>
 
@@ -627,19 +836,54 @@
     <div id="target-hp-bg"><div id="target-hp-bar" style="width:100%;"></div></div>
   </div>
 
-  <!-- SAĞ ÜST MİNİ HARİTA & EVREN PORTALI -->
+  <!-- SAĞ ÜST MİNİ HARİTA, ONLİNE & EVREN PORTALI -->
   <div id="hud-top-right">
-    <div id="map-title">1. Köy - Yongan (Lv. 1-20)</div>
-    <canvas id="minimap-canvas" width="200" height="115"></canvas>
-    <div style="display:flex; gap:4px; justify-content:center;">
-      <button class="btn-small" style="flex:1;" onclick="openWindow('win-portal')">🌀 Evren Portalı</button>
-      <button class="btn-small" id="btn-tower-next" style="display:none; background:#5e2222;" onclick="advanceTowerFloor()">🏰 Sonraki Kat</button>
+    <div id="map-title">1. Köy - Yongan</div>
+    <div id="online-bar-mini" onclick="toggleOnlinePanel()" title="Aynı haritadaki çevrimiçi oyuncuları gör">
+      <span>🌐 Online (Harita)</span>
+      <b id="online-count-badge">1</b>
     </div>
+    <canvas id="minimap-canvas" width="200" height="105"></canvas>
+    <div style="display:flex; gap:3px; justify-content:center;">
+      <button class="btn-small" style="flex:1;" onclick="openWindow('win-portal')">🌀 Portal</button>
+      <button class="btn-small" id="btn-tower-next" style="display:none; background:#5e2222;" onclick="advanceTowerFloor()">🏰 Kat+</button>
+    </div>
+  </div>
+
+  <!-- ONLİNE OYUNCULAR LİSTESİ -->
+  <div id="online-panel">
+    <div style="font-weight:bold; color:#69f0ae; margin-bottom:6px; border-bottom:1px solid #2b593c; padding-bottom:4px; display:flex; justify-content:space-between;">
+      <span>BALPUZ2 Online Odalar</span>
+      <span style="cursor:pointer; color:#ff7a7a;" onclick="toggleOnlinePanel()">✕</span>
+    </div>
+    <div id="online-player-list">Henüz başka sekme/oyuncu yok.</div>
   </div>
 
   <!-- SOL ALT SOHBET & LOG -->
   <div id="chat-box">
     <div id="chat-messages"></div>
+    <div id="chat-input-row">
+      <input type="text" id="chat-input" placeholder="Online sohbet mesajı yaz..." maxlength="90" onkeydown="if(event.key==='Enter') sendChatMessage()">
+      <button class="btn-small" onclick="sendChatMessage()">Gönder</button>
+    </div>
+  </div>
+
+  <!-- MOBİL DOKUNMATİK JOYSTİCK VE AKSİYON BUTONLARI -->
+  <div id="mobile-controls">
+    <div id="joystick-zone">
+      <div id="joystick-knob"></div>
+    </div>
+    <div id="mobile-action-pad">
+      <button class="mob-act-btn primary" ontouchstart="event.preventDefault(); autoAttack=true; performAttack();" onclick="autoAttack=true; performAttack();">⚔️ VUR</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(0);" onclick="useSkill(0)">🔥 S1</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(1);" onclick="useSkill(1)">🌪️ S2</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(2);" onclick="useSkill(2)">⚡ S3</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); toggleMount();" onclick="toggleMount()">🐎 AT</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); pickupDrops(false);" onclick="pickupDrops(false)">🧲 AL</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); usePotion('hp');" onclick="usePotion('hp')">🧪 HP</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); usePotion('sp');" onclick="usePotion('sp')">💧 SP</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); openWindow('win-inv');" onclick="openWindow('win-inv')">🎒 ÇANTA</button>
+    </div>
   </div>
 
   <!-- ALT BECERİ VE İKSİR BARI -->
@@ -895,41 +1139,35 @@ const UNIVERSES = [
 
 // ==================== 2. EŞYA VE MALZEME VERİ TABANI ====================
 const ITEM_DB = {
-  // Silahlar
   "kilic_1": { name: "Balpuz Acemi Kılıcı", type: "weapon", icon: "🗡️", atk: 16, reqLvl: 1, price: 150 },
   "dolunay": { name: "Dolunay Kılıcı", type: "weapon", icon: "⚔️", atk: 68, reqLvl: 20, price: 8500, isAvgWeapon: true },
   "su_perisi": { name: "Su Perisi Kılıcı", type: "weapon", icon: "🔱", atk: 165, reqLvl: 45, price: 32000 },
   "zehir": { name: "Zehir Kılıcı", type: "weapon", icon: "🐲", atk: 340, reqLvl: 75, price: 140000, isAvgWeapon: true },
   "yilan_kilic": { name: "Yılan Kılıcı (Şampiyon)", type: "weapon", icon: "🐍", atk: 680, reqLvl: 115, price: 480000, isAvgWeapon: true },
 
-  // Zırhlar
   "zirh_1": { name: "Keşiş Plaka Zırh", type: "armor", icon: "🥋", def: 10, reqLvl: 1, price: 150 },
   "olumcul": { name: "Ölümcül Plaka Zırh", type: "armor", icon: "🛡️", def: 42, reqLvl: 20, price: 7500 },
   "ejderha_tanri": { name: "Ejderha Tanrısı Zırh", type: "armor", icon: "🦺", def: 105, reqLvl: 45, price: 29000 },
   "siyah_celik": { name: "Siyah Çelik Zırh", type: "armor", icon: "🦾", def: 220, reqLvl: 70, price: 120000 },
   "yilan_zirh": { name: "Yılan Zırhı (Şampiyon)", type: "armor", icon: "🐉", def: 460, reqLvl: 115, price: 450000 },
 
-  // Kask & Takı
   "kask_1": { name: "Geleneksel Miğfer", type: "helmet", icon: "🪖", def: 6, reqLvl: 1, price: 120 },
   "demir_kask": { name: "Demir Kask", type: "helmet", icon: "⛑️", def: 32, reqLvl: 25, price: 6500 },
   "korku_maskesi": { name: "Korku Maskesi", type: "helmet", icon: "🎭", def: 85, reqLvl: 60, price: 45000 },
   "abanoz_set": { name: "Abanoz Küpe & Cennet Kolye", type: "accessory", icon: "💍", atk: 24, def: 18, reqLvl: 25, price: 12000 },
   "ruh_kristali": { name: "Ruh Kristali Takı Seti", type: "accessory", icon: "💠", atk: 75, def: 55, reqLvl: 75, price: 95000 },
 
-  // Omuz Kuşağı & Pet / Üçüncü El
   "kusak_1": { name: "Hakim Kuşağı (Basit)", type: "sash", icon: "🧣", absorb: 0.10, reqLvl: 1, price: 15000 },
   "kusak_2": { name: "Kral Kuşağı (Kişiye Özel)", type: "sash", icon: "🎗️", absorb: 0.25, reqLvl: 50, price: 95000 },
   "pet_maymun": { name: "Yavru Maymun & Üçüncü El", type: "pet", icon: "🐒", autoLoot: true, bonusHp: 800, bonusAtk: 25, reqLvl: 1, price: 12000 },
   "pet_razador": { name: "Minik Razadör & Yağma Peti", type: "pet", icon: "🐕‍🦺", autoLoot: true, bonusHp: 2500, bonusAtk: 95, reqLvl: 40, price: 85000 },
 
-  // + Basma & Biyolog Malzemeleri
   "ayi_safrasi": { name: "Ayı Safrası", type: "mat", icon: "🧪", desc: "+5 ve üzeri basmada kullanılır.", price: 400 },
   "ork_disi": { name: "Ork Dişi", type: "mat", icon: "🦷", desc: "+ Basma ve 30. Lv Biyolog görevi nesnesi.", price: 1200 },
   "lanet_kitabi": { name: "Lanet Kitabı", type: "mat", icon: "📓", desc: "40. Lv Biyolog görevi nesnesi.", price: 2200 },
   "seytan_hatirasi": { name: "Şeytan Hatırası", type: "mat", icon: "💀", desc: "+ Basma ve 50. Lv Biyolog görevi nesnesi.", price: 3500 },
   "inci": { name: "Beyaz / Mavi İnci", type: "mat", icon: "⚪", desc: "Yüksek seviye +7/+8/+9 basma malzemesi.", price: 9000 },
 
-  // Kitap, Kağıt, Efsun ve Taşlar
   "bk": { name: "Beceri Kitabı (BK)", type: "consumable", icon: "📕", desc: "Master (M1-M10) beceriyi 1 seviye artırır.", price: 3000 },
   "ruh_tasi": { name: "Ruh Taşı", type: "consumable", icon: "🔮", desc: "Grand (G1+) beceriyi Perfect'e (P) taşır. Derece düşürür.", price: 12000 },
   "kotu_ruh": { name: "Kötü Ruh & Münzevi Seti", type: "consumable", icon: "🧿", desc: "BK ve Ruh Taşı okuma şansını %100 yapar.", price: 4500 },
@@ -969,11 +1207,46 @@ const DOCTRINES = {
   ]
 };
 
-// ==================== 3. OYUNCU DURUMU ====================
+// ==================== 3. OYUNCU DURUMU & CİHAZ / ONLİNE SİSTEMİ ====================
+const peerId = "p_" + Math.random().toString(36).slice(2, 10);
 let selEmpire = "Shinsoo";
 let selClass = "Savaşçı";
+let deviceMode = detectDeviceMode();
+let gameStarted = false;
+
+function detectDeviceMode() {
+  const ua = navigator.userAgent || "";
+  if (/smart-tv|smarttv|googletv|appletv|hbbtv|netcast|viera|webos|tizen|bravia/i.test(ua)) return "tv";
+  if (/android|iphone|ipad|ipod|mobile/i.test(ua) || ("ontouchstart" in window && window.innerWidth < 900)) return "mobile";
+  return "pc";
+}
+
+function applyDeviceMode(mode) {
+  deviceMode = mode;
+  document.body.classList.remove("mode-pc", "mode-mobile", "mode-tv");
+  document.body.classList.add("mode-" + mode);
+  const tag = document.getElementById("tag-device");
+  if (tag) {
+    const labels = { pc: "PC", mobile: "MOBİL", tv: "TV" };
+    tag.textContent = `Mod: ${labels[mode] || "PC"}`;
+  }
+}
+
+function selectDevice(el) {
+  document.querySelectorAll(".device-card").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+  applyDeviceMode(el.dataset.dev);
+}
+
+function cycleDeviceMode() {
+  const order = ["pc", "mobile", "tv"];
+  const next = order[(order.indexOf(deviceMode) + 1) % order.length];
+  applyDeviceMode(next);
+  addChat(`Kontrol modu değiştirildi: ${next.toUpperCase()}`, "msg-info");
+}
 
 let player = {
+  id: peerId,
   name: "BalpuzSavaşçı",
   empire: "Shinsoo",
   charClass: "Savaşçı",
@@ -998,7 +1271,7 @@ let player = {
   ],
   buffTimer: 0,
   munzeviActive: false,
-  karma: 0, // Derece puanı (Ruh taşı okuyunca düşer)
+  karma: 0,
   yang: 1000,
   won: 0,
   redPots: 35,
@@ -1008,13 +1281,13 @@ let player = {
   attackRange: 65,
   attackCd: 0,
   mounted: false,
-  horseTier: 0, // 0: Yok, 1: Acemi (25), 2: Zırhlı (35), 3: Asker (50)
+  horseTier: 0,
   unlockedKeys: [],
   towerFloor: 1,
   biologistStep: 0,
   biologistCount: 0,
   biologistBonuses: { spd: 0, atkPct: 0, def: 0 },
-  alchemy: { yakut: 0, elmas: 0, yesim: 0, safir: 0, grena: 0, oniks: 0 }, // +0..+6
+  alchemy: { yakut: 0, elmas: 0, yesim: 0, safir: 0, grena: 0, oniks: 0 },
   petLvl: 1,
   petExp: 0,
   equipment: {
@@ -1041,6 +1314,161 @@ let targetEntity = null;
 let autoAttack = false;
 let smithTab = "plus";
 let shopTab = "npc";
+
+// Online Çok Oyunculu Durumu (BroadcastChannel + localStorage heartbeat)
+const ONLINE_CHANNEL = "BALPUZ2_ONLINE_SYNC_V1";
+const bcChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(ONLINE_CHANNEL) : null;
+const remotePlayers = new Map();
+let lastBroadcastTime = 0;
+
+function sendOnlinePayload(payload) {
+  const full = { ...payload, id: peerId, ts: Date.now() };
+  if (bcChannel) {
+    try { bcChannel.postMessage(full); } catch (_) {}
+  }
+  try {
+    localStorage.setItem("balpuz2_online_" + peerId, JSON.stringify(full));
+  } catch (_) {}
+}
+
+function broadcastPresence(force = false) {
+  if (!gameStarted) return;
+  const now = Date.now();
+  if (!force && now - lastBroadcastTime < 120) return;
+  lastBroadcastTime = now;
+
+  sendOnlinePayload({
+    kind: "state",
+    name: player.name,
+    empire: player.empire,
+    charClass: player.charClass,
+    lvl: player.lvl,
+    champLvl: player.champLvl,
+    mapId: currentMap,
+    towerFloor: player.towerFloor,
+    x: player.x,
+    y: player.y,
+    hp: player.hp,
+    maxHp: player.maxHp,
+    mounted: player.mounted,
+    horseTier: player.horseTier,
+    hasSash: Boolean(player.equipment.sash),
+    hasPet: Boolean(player.equipment.pet),
+    petLvl: player.petLvl,
+    weaponPlus: player.equipment.weapon ? player.equipment.weapon.plus : 0,
+    buffActive: player.buffTimer > 0
+  });
+}
+
+function receiveOnlinePayload(data) {
+  if (!data || !data.id || data.id === peerId) return;
+  if (data.kind === "bye") {
+    remotePlayers.delete(data.id);
+    updateOnlineUI();
+    return;
+  }
+  if (data.kind === "chat") {
+    addChat(`[${data.empire}] ${data.name}: ${data.text}`, "msg-online");
+    return;
+  }
+  if (data.kind === "state") {
+    remotePlayers.set(data.id, { ...data, seenAt: Date.now() });
+    updateOnlineUI();
+  }
+}
+
+if (bcChannel) {
+  bcChannel.onmessage = (ev) => receiveOnlinePayload(ev.data);
+}
+
+window.addEventListener("storage", (ev) => {
+  if (!ev.key || !ev.key.startsWith("balpuz2_online_") || !ev.newValue) return;
+  try {
+    receiveOnlinePayload(JSON.parse(ev.newValue));
+  } catch (_) {}
+});
+
+function pollOnlinePeers() {
+  const now = Date.now();
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("balpuz2_online_") && k !== "balpuz2_online_" + peerId) {
+        const raw = localStorage.getItem(k);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.kind === "state" && now - parsed.ts < 5000) {
+            remotePlayers.set(parsed.id, { ...parsed, seenAt: now });
+          }
+        }
+      }
+    }
+  } catch (_) {}
+
+  for (const [id, p] of remotePlayers.entries()) {
+    if (now - p.seenAt > 5000) remotePlayers.delete(id);
+  }
+  updateOnlineUI();
+}
+
+function getSameMapOnlinePlayers() {
+  const list = [];
+  for (const [, p] of remotePlayers.entries()) {
+    if (p.mapId === currentMap) list.push(p);
+  }
+  return list;
+}
+
+function updateOnlineUI() {
+  const sameMap = getSameMapOnlinePlayers();
+  const badge = document.getElementById("online-count-badge");
+  if (badge) badge.innerText = `${1 + sameMap.length} (${1 + remotePlayers.size} Toplam)`;
+
+  const panel = document.getElementById("online-player-list");
+  if (!panel) return;
+  if (remotePlayers.size === 0) {
+    panel.innerHTML = `<div style="color:#aaa;">Başka sekme/pencere algılanmadı. Aynı dosyayı yeni sekmede açarak çok oyunculu test edebilirsin!</div>`;
+    return;
+  }
+  let html = `<div style="color:#ffd573; margin-bottom:4px;"><b>${player.name}</b> (Sen • ${UNIVERSES[currentMap].name})</div>`;
+  for (const [, p] of remotePlayers.entries()) {
+    const same = p.mapId === currentMap;
+    html += `<div style="padding:3px 0; border-bottom:1px solid #222; color:${same ? '#69f0ae' : '#bbb'};">
+      ${same ? "🟢" : "🔵"} <b>${escapeHtml(p.name)}</b> (Lv.${p.lvl} ${p.empire})<br>
+      <span style="font-size:10px; color:#999;">${UNIVERSES[p.mapId]?.name || ""}</span>
+    </div>`;
+  }
+  panel.innerHTML = html;
+}
+
+function toggleOnlinePanel() {
+  const el = document.getElementById("online-panel");
+  el.style.display = el.style.display === "block" ? "none" : "block";
+  updateOnlineUI();
+}
+
+function sendChatMessage() {
+  const inp = document.getElementById("chat-input");
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = "";
+  addChat(`[${player.empire}] ${player.name}: ${text}`, "msg-online");
+  sendOnlinePayload({
+    kind: "chat",
+    name: player.name,
+    empire: player.empire,
+    text
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+window.addEventListener("beforeunload", () => {
+  sendOnlinePayload({ kind: "bye" });
+  try { localStorage.removeItem("balpuz2_online_" + peerId); } catch (_) {}
+});
 
 const WORLD_SIZE = 2200;
 const canvas = document.getElementById("gameCanvas");
@@ -1073,8 +1501,10 @@ function startGame() {
   if (selClass === "Şaman") { player.int += 5; player.vit += 1; }
   if (selClass === "Lycan") { player.dex += 3; player.str += 3; }
 
+  applyDeviceMode(deviceMode);
   document.getElementById("login-screen").style.display = "none";
   document.getElementById("game-container").style.display = "block";
+  gameStarted = true;
 
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);
@@ -1082,8 +1512,10 @@ function startGame() {
   recalcStats(true);
   loadMap(0);
   updateHUD();
+  broadcastPresence(true);
+  pollOnlinePeers();
 
-  addChat(`Balpuz2 dünyasına hoş geldin ${player.name}! (${player.empire} - ${player.charClass})`, "msg-sys");
+  addChat(`Balpuz2 Online dünyasına hoş geldin ${player.name}! (${player.empire} - ${player.charClass})`, "msg-sys");
   addChat("5. Seviyeye ulaştığında Öğretmen Eğitimi (Bedensel/Zihinsel vb.) açılacak!", "msg-info");
 
   requestAnimationFrame(gameLoop);
@@ -1105,18 +1537,15 @@ function getEquipBonuses() {
     if (db.atk) b.atk += Math.floor(db.atk * mult);
     if (db.def) b.def += Math.floor(db.def * mult);
 
-    // Omuz kuşağı içine emdirilen silah bonusu
     if (slot === "sash" && eq.absorbedAtk) {
       b.atk += Math.floor(eq.absorbedAtk * db.absorb);
     }
 
-    // Pet bonusu
     if (slot === "pet") {
       b.hp += (db.bonusHp || 0) + (player.petLvl * 60);
       b.atk += (db.bonusAtk || 0) + (player.petLvl * 4);
     }
 
-    // Efsunlar
     (eq.efsun || []).forEach(ef => {
       if (ef.type === "hp") b.hp += ef.val;
       if (ef.type === "crit") b.crit += ef.val;
@@ -1126,7 +1555,6 @@ function getEquipBonuses() {
       if (ef.type === "exp") b.exp += ef.val;
     });
 
-    // Zihin Taşları
     (eq.stones || []).forEach(st => {
       if (!st || st === "broken") return;
       const sdb = ITEM_DB[st];
@@ -1137,14 +1565,12 @@ function getEquipBonuses() {
     });
   });
 
-  // Ejderha Taşı Simyası Bonusları
   b.atk += player.alchemy.yakut * 45;
   b.def += player.alchemy.oniks * 35;
   b.hp += player.alchemy.yesim * 450;
   b.crit += player.alchemy.elmas * 3;
   b.mob += player.alchemy.grena * 4;
 
-  // Biyolog Kalıcı Ödülleri
   b.def += player.biologistBonuses.def;
   b.spd += player.biologistBonuses.spd;
 
@@ -1164,12 +1590,10 @@ function recalcStats(fullHeal = false) {
     player.sp = Math.min(player.sp, player.maxSp);
   }
 
-  // At seviyesi kontrolü
   if (player.lvl >= 50) player.horseTier = 3;
   else if (player.lvl >= 35) player.horseTier = 2;
   else if (player.lvl >= 25) player.horseTier = 1;
 
-  // Hareket hızı
   let baseSpd = 3.4 * (1 + eb.spd / 100);
   if (player.mounted) baseSpd *= 1.45;
   player.speed = baseSpd;
@@ -1306,6 +1730,8 @@ function loadMap(idx) {
 
   spawnEntitiesForMap();
   closeWindows();
+  updateOnlineUI();
+  broadcastPresence(true);
   addChat(`${u.name} bölgesine ışınlandın.`, "msg-sys");
 }
 
@@ -1318,6 +1744,7 @@ function advanceTowerFloor() {
   player.towerFloor++;
   document.getElementById("map-title").innerText = `Şeytan Kulesi - ${player.towerFloor}. Kat`;
   spawnEntitiesForMap();
+  broadcastPresence(true);
   addChat(`Şeytan Kulesi ${player.towerFloor}. Kata çıkıldı!`, "msg-sys");
 }
 
@@ -1326,21 +1753,18 @@ function spawnEntitiesForMap() {
   const u = UNIVERSES[currentMap];
   const floorMult = u.isTower ? (1 + (player.towerFloor - 1) * 0.12) : 1;
 
-  // Normal & Elit yaratıklar (32 adet)
   for (let i = 0; i < 32; i++) {
     const pool = u.mobs.filter(m => m.tier === 1 || m.tier === 2);
     const tpl = pool[Math.floor(Math.random() * pool.length)];
     createEntity(tpl, floorMult, false);
   }
 
-  // Metin Taşları (5 adet)
   const metinPool = u.mobs.filter(m => m.tier === 3);
   for (let i = 0; i < 5; i++) {
     const tpl = metinPool[Math.floor(Math.random() * metinPool.length)];
     createEntity(tpl, floorMult, false);
   }
 
-  // Harita Sonu BOSS (1 adet - Şeytan Kulesinde 9. katta Lusifer çıkar)
   if (!u.isTower || player.towerFloor === 9) {
     const bossTpl = u.mobs.find(m => m.tier === 4);
     if (bossTpl) createEntity(bossTpl, floorMult, true);
@@ -1378,7 +1802,6 @@ function createEntity(tpl, mult, isCornerBoss) {
 function performAttack() {
   if (player.attackCd > 0) return;
 
-  // Acemi at üstündeyken vurulamaz
   if (player.mounted && player.horseTier === 1) {
     addChat("Acemi At üstünden saldırı yapılamaz! (Zırhlı At için Lv.35)", "msg-dmg");
     autoAttack = false;
@@ -1407,15 +1830,12 @@ function dealDamage(ent, mult, isSkill) {
   const rawAtk = isSkill ? getMagicAttack() : getPhysicalAttack();
   let dmg = Math.max(1, (rawAtk * mult * (0.92 + Math.random() * 0.16)) - (ent.def * 0.45));
 
-  // Canavarlara Karşı Güç bonusu
   dmg *= (1 + eb.mob / 100);
 
-  // Yohara SungMa STR cezası (Yeterli SungMa yoksa hasar düşer)
   if (UNIVERSES[currentMap].isYohara && player.sungma.str < 15) {
     dmg *= (0.4 + player.sungma.str * 0.04);
   }
 
-  // Kritik ve Delici
   const critChance = 5 + Math.floor(player.dex * 0.7) + eb.crit;
   const pierceChance = 5 + (player.charClass === "Lycan" ? 12 : 0) + eb.pierce;
 
@@ -1429,18 +1849,15 @@ function dealDamage(ent, mult, isSkill) {
   ent.hp -= dmg;
   if (ent.tier !== 3) ent.aggro = true;
 
-  // Büyülü Silah Sura Can Çalma
   if (player.doctrine === "Büyülü Silah Sura" && player.buffTimer > 0) {
     const steal = Math.floor(dmg * 0.12);
     player.hp = Math.min(player.maxHp, player.hp + steal);
   }
 
-  // Lycan Kanama Efekti
   if (player.charClass === "Lycan" && Math.random() < 0.30) {
     ent.bleedTimer = 180;
   }
 
-  // Vuruş Partikülü & Hasar Yazısı
   spawnHitParticles(ent.x, ent.y, isCrit ? "#ffd740" : (isSkill ? "#40c4ff" : "#ffffff"));
   addFloatingText(
     ent.x, ent.y - ent.size - 8,
@@ -1448,7 +1865,6 @@ function dealDamage(ent, mult, isSkill) {
     isCrit ? "#ffd740" : (isSkill ? "#6be3ff" : "#ffffff")
   );
 
-  // Metin Taşı canı azaldıkça etrafına koruma canavarı çağırır
   if (ent.tier === 3 && ent.hp > 0) {
     const ratio = ent.hp / ent.maxHp;
     if (ent.lastMetinWave - ratio >= 0.30) {
@@ -1486,7 +1902,6 @@ function useSkill(idx) {
   const rankBonus = 1 + (sk.lvl * 0.08);
 
   if (idx === 0) {
-    // Destek / Güçlenme Becerisi
     player.buffTimer = 900;
     sk.cd = 1000;
     if (player.doctrine === "İyileştirme Şaman") {
@@ -1498,7 +1913,6 @@ function useSkill(idx) {
     }
     addChat(`${sk.name} etkinleştirildi!`, "msg-info");
   } else if (idx === 1) {
-    // Alan Hasarı
     sk.cd = 320;
     addFloatingText(player.x, player.y - 30, sk.name, "#40c4ff");
     entities.slice().forEach(ent => {
@@ -1507,7 +1921,6 @@ function useSkill(idx) {
       }
     });
   } else if (idx === 2) {
-    // Tek Hedef Ağır Darbe
     if (!targetEntity || targetEntity.hp <= 0) findNearestTarget();
     if (!targetEntity || Math.hypot(targetEntity.x - player.x, targetEntity.y - player.y) > 220) {
       addChat("Hedef menzil dışında!", "msg-dmg");
@@ -1527,6 +1940,7 @@ function toggleMount() {
   player.mounted = !player.mounted;
   recalcStats(false);
   updateHUD();
+  broadcastPresence(true);
   const names = ["", "Acemi At (Lv.25)", "Zırhlı At (Lv.35)", "Asker At (Lv.50)"];
   addChat(player.mounted ? `${names[player.horseTier]} çağrıldı!` : "Attan inildi.", "msg-info");
 }
@@ -1540,13 +1954,11 @@ function killEntity(ent) {
     autoAttack = false;
   }
 
-  // EXP Kazanımı
   const eb = getEquipBonuses();
   let expMult = 1 + (eb.exp / 100) + (player.empire === "Chunjo" ? 0.10 : 0);
   const gainedExp = Math.floor(ent.exp * expMult);
   gainExp(gainedExp);
 
-  // Pet EXP
   if (player.equipment.pet) {
     player.petExp += Math.floor(gainedExp * 0.25);
     if (player.petExp >= player.petLvl * 400) {
@@ -1557,12 +1969,10 @@ function killEntity(ent) {
     }
   }
 
-  // Yang Drop (Shinsoo +%10)
   let yangAmt = Math.floor(ent.yang[0] + Math.random() * (ent.yang[1] - ent.yang[0]));
   if (player.empire === "Shinsoo") yangAmt = Math.floor(yangAmt * 1.10);
   drops.push({ kind: "yang", amount: yangAmt, label: `${yangAmt} Yang`, x: ent.x - 10, y: ent.y + 8, life: 1800 });
 
-  // İksir veya Cor Draconis Drop
   if (Math.random() < 0.35) {
     drops.push({ kind: "pot", label: "Kırmızı/Mavi İksir", x: ent.x + 12, y: ent.y - 6, life: 1800 });
   }
@@ -1570,7 +1980,6 @@ function killEntity(ent) {
     drops.push({ kind: "item", itemId: "cor_draconis", label: "Cor Draconis", x: ent.x + 6, y: ent.y + 14, life: 1800 });
   }
 
-  // Tier 2: + Basma & Biyolog Malzemesi / Vahşi Uzman Dolunay
   if (ent.mat && Math.random() < 0.45) {
     drops.push({ kind: "item", itemId: ent.mat, label: ITEM_DB[ent.mat].name, x: ent.x - 14, y: ent.y - 10, life: 1800 });
   }
@@ -1578,7 +1987,6 @@ function killEntity(ent) {
     drops.push({ kind: "item", itemId: "dolunay", label: "Dolunay Kılıcı +0", x: ent.x, y: ent.y - 16, life: 1800 });
   }
 
-  // Tier 3 (Metin Taşı): BK, Ruh Taşı, Efsun ve Taşlar
   if (ent.tier === 3) {
     drops.push({ kind: "item", itemId: "bk", label: "Beceri Kitabı (BK)", x: ent.x - 16, y: ent.y, life: 1800 });
     if (Math.random() < 0.55) {
@@ -1589,7 +1997,6 @@ function killEntity(ent) {
     drops.push({ kind: "item", itemId: pick, label: ITEM_DB[pick].name, x: ent.x, y: ent.y + 16, life: 1800 });
   }
 
-  // Tier 4 (BOSS): Azrail/Boss Sandığı, Ruh Taşı, Büyülü Metal ve Sonraki Evren Anahtarı
   if (ent.tier === 4) {
     drops.push({ kind: "item", itemId: "sandik", label: "Boss / Azrail Sandığı", x: ent.x - 18, y: ent.y - 12, life: 2400 });
     drops.push({ kind: "item", itemId: "ruh_tasi", label: "Ruh Taşı", x: ent.x + 18, y: ent.y - 12, life: 2400 });
@@ -1602,7 +2009,6 @@ function killEntity(ent) {
     }
   }
 
-  // Yeniden doğma
   setTimeout(() => {
     if (UNIVERSES[currentMap]) {
       createEntity(ent, 1, ent.tier === 4);
@@ -1682,9 +2088,8 @@ function addItem(id, plus = 0, qty = 1) {
     newItem.plus = plus;
     newItem.efsun = [];
     newItem.stones = [null, null];
-    // Dolunay / Zehir gibi silahlarda doğal Ortalama Zarar gelir
     if (db.isAvgWeapon) {
-      const avg = 28 + Math.floor(Math.random() * 23); // %28 - %50
+      const avg = 28 + Math.floor(Math.random() * 23);
       newItem.efsun.push({ type: "avg", label: `Ortalama Zarar +%${avg}`, val: avg });
     }
   }
@@ -1743,7 +2148,7 @@ function clickInventoryItem(idx) {
       consumeInv(idx);
       addChat("Kötü Ruh Kovma & Münzevi Tavsiyesi aktif! Bir sonraki BK/Ruh Taşı %100 geçecek.", "msg-info");
     } else if (it.id === "bk") {
-      const mSkill = player.skills.find(s => s.lvl >= 17 && s.lvl < 26); // 17..25 = M1..M9
+      const mSkill = player.skills.find(s => s.lvl >= 17 && s.lvl < 26);
       if (!mSkill) {
         addChat("BK okumak için en az 1 becerinin M1 (17 puan) seviyesinde olması gerekir!", "msg-dmg");
         return;
@@ -1758,7 +2163,7 @@ function clickInventoryItem(idx) {
         addChat("Beceri Kitabı okuma başarısız oldu! ('Konsantrasyonum bozuldu...')", "msg-dmg");
       }
     } else if (it.id === "ruh_tasi") {
-      const gSkill = player.skills.find(s => s.lvl >= 27 && s.lvl < 37); // 27..36 = G1..G10
+      const gSkill = player.skills.find(s => s.lvl >= 27 && s.lvl < 37);
       if (!gSkill) {
         addChat("Ruh Taşı okumak için en az 1 becerinin G1 (Grand Master) olması gerekir!", "msg-dmg");
         return;
@@ -1805,6 +2210,7 @@ function clickInventoryItem(idx) {
     recalcStats(false);
     renderInventory();
     updateHUD();
+    broadcastPresence(true);
     hideTooltip();
   } else {
     addChat("Bu nesne Demirci veya Biyolog penceresinde kullanılır.", "msg-info");
@@ -1824,6 +2230,7 @@ function unequip(slot) {
   recalcStats(false);
   renderInventory();
   updateHUD();
+  broadcastPresence(true);
   hideTooltip();
 }
 
@@ -1971,6 +2378,7 @@ function doUpgrade(src, key) {
   renderSmith();
   renderInventory();
   updateHUD();
+  broadcastPresence(true);
 }
 
 function generateRandomEfsun() {
@@ -2033,7 +2441,7 @@ function socketStone(src, key) {
 
   const validStones = db.type === "weapon" ? ["tas_canavar", "tas_darbe"] : ["tas_savunma", "tas_hiz"];
   const invIdx = player.inventory.findIndex(i => validStones.includes(i.id));
-  if (invIdx === -1) return addChat(`Çantada uygun +4 Zihin Taşı yok!`, "msg-dmg");
+  if (invIdx === -1) return addChat("Çantada uygun +4 Zihin Taşı yok!", "msg-dmg");
 
   const stoneId = player.inventory[invIdx].id;
   consumeInv(invIdx);
@@ -2069,7 +2477,7 @@ function getSkillRankLabel(lvl) {
   if (lvl < 17) return `${lvl}`;
   if (lvl <= 26) return `M${lvl - 16}`;
   if (lvl <= 36) return `G${lvl - 26}`;
-  return `P (Perfect)`;
+  return "P (Perfect)";
 }
 
 function renderSkillWindow() {
@@ -2177,9 +2585,9 @@ function sellMarketItem(idx, price) {
 function renderBiologist() {
   const box = document.getElementById("biologist-content");
   const quests = [
-    { reqLvl: 30, item: "ork_disi", need: 10, reward: "Kalıcı +%10 Hareket Hızı", apply: () => player.biologistBonuses.spd += 10 },
-    { reqLvl: 40, item: "lanet_kitabi", need: 15, reward: "Kalıcı +%10 Saldırı Hızı & Hasarı", apply: () => player.biologistBonuses.atkPct += 10 },
-    { reqLvl: 50, item: "seytan_hatirasi", need: 15, reward: "Kalıcı +60 Fiziksel Savunma", apply: () => player.biologistBonuses.def += 60 }
+    { reqLvl: 30, item: "ork_disi", need: 10, reward: "Kalıcı +%10 Hareket Hızı" },
+    { reqLvl: 40, item: "lanet_kitabi", need: 15, reward: "Kalıcı +%10 Saldırı Hızı & Hasarı" },
+    { reqLvl: 50, item: "seytan_hatirasi", need: 15, reward: "Kalıcı +60 Fiziksel Savunma" }
   ];
 
   if (player.biologistStep >= quests.length) {
@@ -2413,14 +2821,13 @@ function updateHUD() {
     document.getElementById("exp-text").innerText = `${pct.toFixed(2)}%`;
   }
 
-  document.getElementById("tag-doctrine").innerText = `Eğitim: ${player.doctrine || "Yok (Lv.5)"}`;
-  const karmaLabel = player.karma >= 0 ? `Kahraman/Tarafsız (${player.karma})` : `Zalim/Agresif (${player.karma})`;
-  document.getElementById("tag-karma").innerText = `Derece: ${karmaLabel}`;
+  document.getElementById("tag-doctrine").innerText = `Eğitim: ${player.doctrine || "Yok"}`;
+  const karmaLabel = player.karma >= 0 ? `Derece: ${player.karma}` : `Zalim (${player.karma})`;
+  document.getElementById("tag-karma").innerText = karmaLabel;
   document.getElementById("tag-karma").style.color = player.karma < 0 ? "#ff6b6b" : "#ffd573";
 
   const horseNames = ["Yaya", "Acemi At", "Zırhlı At", "Asker At"];
   document.getElementById("tag-mount").innerText = `Binek: ${player.mounted ? horseNames[player.horseTier] : "Yaya"}`;
-  document.getElementById("tag-pet").innerText = player.equipment.pet ? `Pet: Lv.${player.petLvl} (Oto-Yağma)` : "Pet: Yok";
 
   document.getElementById("red-pot-count").innerText = player.redPots;
   document.getElementById("blue-pot-count").innerText = player.bluePots;
@@ -2447,32 +2854,101 @@ function updateHUD() {
   }
 }
 
-// ==================== KONTROLLER ====================
+// ==================== KONTROLLER (PC + MOBİL JOYSTİCK + TV RAKAMLARI) ====================
+let joyVec = { x: 0, y: 0 };
+let activeJoyPointer = null;
+
+const joyZone = document.getElementById("joystick-zone");
+const joyKnob = document.getElementById("joystick-knob");
+
+function handleJoystickMove(clientX, clientY) {
+  const rect = joyZone.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const maxR = 38;
+  let dx = clientX - cx;
+  let dy = clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxR) {
+    dx = (dx / dist) * maxR;
+    dy = (dy / dist) * maxR;
+  }
+  joyKnob.style.left = `${38 + dx}px`;
+  joyKnob.style.top = `${38 + dy}px`;
+  joyVec.x = dx / maxR;
+  joyVec.y = dy / maxR;
+  if (dist > 6) autoAttack = false;
+}
+
+function resetJoystick() {
+  activeJoyPointer = null;
+  joyVec = { x: 0, y: 0 };
+  joyKnob.style.left = "38px";
+  joyKnob.style.top = "38px";
+}
+
+joyZone.addEventListener("pointerdown", e => {
+  activeJoyPointer = e.pointerId;
+  joyZone.setPointerCapture(e.pointerId);
+  handleJoystickMove(e.clientX, e.clientY);
+});
+joyZone.addEventListener("pointermove", e => {
+  if (e.pointerId === activeJoyPointer) handleJoystickMove(e.clientX, e.clientY);
+});
+joyZone.addEventListener("pointerup", e => {
+  if (e.pointerId === activeJoyPointer) resetJoystick();
+});
+joyZone.addEventListener("pointercancel", e => {
+  if (e.pointerId === activeJoyPointer) resetJoystick();
+});
+
 window.addEventListener("keydown", e => {
-  keys[e.key.toLowerCase()] = true;
+  if (!gameStarted) return;
+  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+
+  // TV Uzaktan Kumanda Rakam & OK Tuşları
+  if (deviceMode === "tv") {
+    if (["1","2","3","4","5","6","7","8","9","0","enter"].includes(k)) {
+      e.preventDefault();
+    }
+    if (e.key === "5" || k === "enter") {
+      autoAttack = true;
+      performAttack();
+      return;
+    }
+    if (e.key === "0") {
+      openWindow("win-inv");
+      return;
+    }
+  }
+
   if (e.code === "Space") { e.preventDefault(); autoAttack = true; performAttack(); }
   if (e.key === "1") useSkill(0);
-  if (e.key === "2") useSkill(1);
-  if (e.key === "3") useSkill(2);
-  if (e.key === "4") useSkill(3);
+  if (e.key === "2" && deviceMode !== "tv") useSkill(1);
+  if (e.key === "3" && deviceMode !== "tv") useSkill(2);
+  if (e.key === "4" && deviceMode !== "tv") useSkill(3);
   if (e.key === "F1") { e.preventDefault(); usePotion("hp"); }
   if (e.key === "F2") { e.preventDefault(); usePotion("sp"); }
-  if (e.key.toLowerCase() === "z") pickupDrops(false);
-  if (e.key.toLowerCase() === "i") openWindow("win-inv");
-  if (e.key.toLowerCase() === "c") openWindow("win-char");
-  if (e.key.toLowerCase() === "v") openWindow("win-skill");
+  if (k === "z") pickupDrops(false);
+  if (k === "i") openWindow("win-inv");
+  if (k === "c") openWindow("win-char");
+  if (k === "v") openWindow("win-skill");
 });
 
 window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
-canvas.addEventListener("mousedown", e => {
+canvas.addEventListener("pointerdown", e => {
+  if (!gameStarted) return;
   const rect = canvas.getBoundingClientRect();
   const wx = e.clientX - rect.left + (player.x - canvas.width / 2);
   const wy = e.clientY - rect.top + (player.y - canvas.height / 2);
 
   let clicked = null;
   entities.forEach(ent => {
-    if (Math.hypot(ent.x - wx, ent.y - wy) <= ent.size + 14) clicked = ent;
+    if (Math.hypot(ent.x - wx, ent.y - wy) <= ent.size + 16) clicked = ent;
   });
 
   if (clicked) {
@@ -2491,17 +2967,32 @@ let animTick = 0;
 
 function update() {
   animTick++;
-  let dx = 0, dy = 0;
-  if (keys["w"] || keys["arrowup"]) dy -= 1;
-  if (keys["s"] || keys["arrowdown"]) dy += 1;
-  if (keys["a"] || keys["arrowleft"]) dx -= 1;
-  if (keys["d"] || keys["arrowright"]) dx += 1;
+  let dx = joyVec.x;
+  let dy = joyVec.y;
+
+  if (deviceMode === "tv") {
+    // 2=Yukarı, 8=Aşağı, 4=Sol, 6=Sağ, 1/3/7/9=Çapraz
+    if (keys["2"] || keys["arrowup"]) dy -= 1;
+    if (keys["8"] || keys["arrowdown"]) dy += 1;
+    if (keys["4"] || keys["arrowleft"]) dx -= 1;
+    if (keys["6"] || keys["arrowright"]) dx += 1;
+    if (keys["1"]) { dx -= 1; dy -= 1; }
+    if (keys["3"]) { dx += 1; dy -= 1; }
+    if (keys["7"]) { dx -= 1; dy += 1; }
+    if (keys["9"]) { dx += 1; dy += 1; }
+  } else {
+    if (keys["w"] || keys["arrowup"]) dy -= 1;
+    if (keys["s"] || keys["arrowdown"]) dy += 1;
+    if (keys["a"] || keys["arrowleft"]) dx -= 1;
+    if (keys["d"] || keys["arrowright"]) dx += 1;
+  }
 
   if (dx !== 0 || dy !== 0) {
     autoAttack = false;
-    const len = Math.hypot(dx, dy);
-    player.x = Math.max(30, Math.min(WORLD_SIZE - 30, player.x + (dx / len) * player.speed));
-    player.y = Math.max(30, Math.min(WORLD_SIZE - 30, player.y + (dy / len) * player.speed));
+    const mag = Math.min(1, Math.hypot(dx, dy));
+    const len = Math.hypot(dx, dy) || 1;
+    player.x = Math.max(30, Math.min(WORLD_SIZE - 30, player.x + (dx / len) * player.speed * mag));
+    player.y = Math.max(30, Math.min(WORLD_SIZE - 30, player.y + (dy / len) * player.speed * mag));
   }
 
   if (autoAttack && targetEntity && targetEntity.hp > 0) performAttack();
@@ -2510,16 +3001,13 @@ function update() {
   if (player.buffTimer > 0) player.buffTimer--;
   player.skills.forEach(s => { if (s.cd > 0) s.cd--; });
 
-  // Pasif yenilenme
   player.hp = Math.min(player.maxHp, player.hp + 0.25);
   player.sp = Math.min(player.maxSp, player.sp + 0.35);
 
-  // Üçüncü El / Yağma Peti otomatik toplama
   if (player.equipment.pet && animTick % 25 === 0) {
     pickupDrops(true);
   }
 
-  // Kara Büyü Sura Ateş Hayaleti otomatik hasarı
   if (player.doctrine === "Kara Büyü Sura" && player.buffTimer > 0 && animTick % 75 === 0) {
     entities.slice().forEach(ent => {
       if (Math.hypot(ent.x - player.x, ent.y - player.y) <= 130) {
@@ -2528,13 +3016,11 @@ function update() {
     });
   }
 
-  // Yerdeki eşyaların süre aşımı
   for (let i = drops.length - 1; i >= 0; i--) {
     drops[i].life--;
     if (drops[i].life <= 0) drops.splice(i, 1);
   }
 
-  // Canavar Yapay Zekası
   entities.forEach(ent => {
     if (ent.bleedTimer > 0) {
       ent.bleedTimer--;
@@ -2546,7 +3032,7 @@ function update() {
       }
     }
 
-    if (ent.tier === 3) return; // Metin taşları sabit durur
+    if (ent.tier === 3) return;
     const dist = Math.hypot(player.x - ent.x, player.y - ent.y);
     if (ent.aggro && dist < 480) {
       if (dist > ent.size + 26) {
@@ -2566,7 +3052,6 @@ function update() {
           player.y = 1100;
           autoAttack = false;
           targetEntity = null;
-          // Negatif derece puanında (Zalim) ölünce eşya düşme riski
           if (player.karma < -1000 && player.inventory.length > 0 && Math.random() < 0.35) {
             const lost = player.inventory.splice(0, 1)[0];
             addChat(`Zalim derecede öldüğün için çantandan ${ITEM_DB[lost.id].name} düştü!`, "msg-dmg");
@@ -2579,7 +3064,6 @@ function update() {
     if (ent.atkCd > 0) ent.atkCd--;
   });
 
-  // Efektler
   for (let i = floatingTexts.length - 1; i >= 0; i--) {
     floatingTexts[i].y -= 0.75;
     floatingTexts[i].life--;
@@ -2591,6 +3075,9 @@ function update() {
     particles[i].life--;
     if (particles[i].life <= 0) particles.splice(i, 1);
   }
+
+  broadcastPresence(false);
+  if (animTick % 60 === 0) pollOnlinePeers();
 }
 
 function draw() {
@@ -2604,7 +3091,6 @@ function draw() {
   ctx.save();
   ctx.translate(-camX, -camY);
 
-  // Zemin Dokusu ve Çevre Detayları
   ctx.strokeStyle = u.grid;
   ctx.lineWidth = 1;
   for (let x = 0; x <= WORLD_SIZE; x += 90) {
@@ -2614,7 +3100,6 @@ function draw() {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_SIZE, y); ctx.stroke();
   }
 
-  // Dekoratif Çevre Taşları ve Çimenler (Sabit koordinatlı)
   for (let i = 1; i <= 45; i++) {
     const rx = (i * 457) % (WORLD_SIZE - 100) + 50;
     const ry = (i * 733) % (WORLD_SIZE - 100) + 50;
@@ -2624,7 +3109,6 @@ function draw() {
     ctx.fill();
   }
 
-  // Köy Meydanı Güvenli Bölge Çemberi
   const safeGrad = ctx.createRadialGradient(1100, 1100, 20, 1100, 1100, 150);
   safeGrad.addColorStop(0, "rgba(243, 198, 95, 0.16)");
   safeGrad.addColorStop(1, "rgba(243, 198, 95, 0)");
@@ -2639,7 +3123,6 @@ function draw() {
   ctx.textAlign = "center";
   ctx.fillText("BALPUZ GÜVENLİ MEYDAN", 1100, 1095);
 
-  // Yerdeki Ganimetler (Parlayan 3D Efektli)
   drops.forEach(d => {
     const pulse = Math.sin(animTick * 0.1) * 2;
     ctx.fillStyle = "rgba(0,0,0,0.4)";
@@ -2654,15 +3137,12 @@ function draw() {
     ctx.fillText(d.label, d.x, d.y - 9 + pulse);
   });
 
-  // Canavarlar, Metin Taşları ve Bosslar
   entities.forEach(ent => {
-    // Gölge
     ctx.fillStyle = "rgba(0,0,0,0.45)";
     ctx.beginPath();
     ctx.ellipse(ent.x, ent.y + ent.size * 0.85, ent.size * 0.9, ent.size * 0.4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Hedef Seçim Halkası
     if (targetEntity === ent) {
       ctx.strokeStyle = "#ff1744";
       ctx.lineWidth = 2.5;
@@ -2672,7 +3152,6 @@ function draw() {
     }
 
     if (ent.tier === 3) {
-      // Metin Taşı (Parlayan Kristal Kaya + Enerji Aurası)
       const aura = ctx.createRadialGradient(ent.x, ent.y, 5, ent.x, ent.y, ent.size + 16);
       aura.addColorStop(0, "rgba(224, 64, 251, 0.45)");
       aura.addColorStop(1, "rgba(224, 64, 251, 0)");
@@ -2690,7 +3169,6 @@ function draw() {
       ctx.fill();
       ctx.strokeStyle = "#ea80fc"; ctx.lineWidth = 2; ctx.stroke();
     } else {
-      // Canavar / Elit / Boss Gövdesi (3D Küre Gradyanı)
       const grad = ctx.createRadialGradient(ent.x - ent.size * 0.3, ent.y - ent.size * 0.3, 3, ent.x, ent.y, ent.size);
       grad.addColorStop(0, "#ffffff");
       grad.addColorStop(0.25, ent.color);
@@ -2699,21 +3177,18 @@ function draw() {
       ctx.beginPath(); ctx.arc(ent.x, ent.y, ent.size, 0, Math.PI * 2); ctx.fill();
 
       if (ent.tier === 4) {
-        // Boss Tacı / Aurası
         ctx.strokeStyle = "#ff5252";
         ctx.lineWidth = 2.5;
         ctx.stroke();
       }
     }
 
-    // İsim Etiketi
     const nameColors = ["", "#e0e0e0", "#ffd54f", "#ea80fc", "#ff5252"];
     ctx.fillStyle = nameColors[ent.tier];
     ctx.font = ent.tier >= 3 ? "bold 12px Roboto" : "11px Roboto";
     ctx.textAlign = "center";
     ctx.fillText(`Lv.${ent.lvl} ${ent.name}`, ent.x, ent.y - ent.size - 14);
 
-    // HP Bar
     const bw = ent.tier === 4 ? 54 : 38;
     ctx.fillStyle = "rgba(0,0,0,0.8)";
     ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 10, bw, 4.5);
@@ -2721,10 +3196,37 @@ function draw() {
     ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 10, bw * Math.max(0, ent.hp / ent.maxHp), 4.5);
   });
 
-  // Oyuncu Karakteri + Binek + Omuz Kuşağı + Pet
+  // Aynı Haritadaki Çevrimiçi Uzak Oyuncular
+  getSameMapOnlinePlayers().forEach(rp => {
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 15, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (rp.mounted) {
+      ctx.fillStyle = "#8d6e63";
+      ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 5, 20, 11, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (rp.hasSash) {
+      ctx.strokeStyle = "#ff4081";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(rp.x - 13, rp.y - 5);
+      ctx.quadraticCurveTo(rp.x, rp.y - 20, rp.x + 13, rp.y - 5);
+      ctx.stroke();
+    }
+
+    const rColor = rp.empire === "Shinsoo" ? "#ff5252" : (rp.empire === "Chunjo" ? "#ffd740" : "#448aff");
+    ctx.fillStyle = rColor;
+    ctx.beginPath(); ctx.arc(rp.x, rp.y, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#69f0ae"; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = "#69f0ae";
+    ctx.font = "bold 11.5px Roboto";
+    ctx.textAlign = "center";
+    ctx.fillText(`🌐 Lv.${rp.lvl} ${rp.name}`, rp.x, rp.y - 24);
+  });
+
   drawPlayerAndCompanions();
 
-  // Partiküller & Uçuşan Yazılar
   particles.forEach(p => {
     ctx.fillStyle = p.color;
     ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
@@ -2742,20 +3244,16 @@ function draw() {
 
   ctx.restore();
 
-  // Ortam Işık Katmanı
   ctx.fillStyle = u.ambient;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Mini Harita Çizimi
   drawMiniMap();
 }
 
 function drawPlayerAndCompanions() {
-  // Gölge
   ctx.fillStyle = "rgba(0,0,0,0.5)";
   ctx.beginPath(); ctx.ellipse(player.x, player.y + 15, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Aktif Buff Aurası (Hava Kılıcı / Güçlü Beden / Ateş Hayaleti)
   if (player.buffTimer > 0) {
     const auraColor = player.doctrine === "Kara Büyü Sura" ? "rgba(255, 87, 34, 0.65)" :
                       (player.doctrine === "Zihinsel Savaşçı" ? "rgba(64, 196, 255, 0.65)" : "rgba(255, 193, 7, 0.65)");
@@ -2766,7 +3264,6 @@ function drawPlayerAndCompanions() {
     ctx.stroke();
   }
 
-  // Binek (At) Görünümü
   if (player.mounted) {
     ctx.fillStyle = player.horseTier === 3 ? "#263238" : (player.horseTier === 2 ? "#d7ccc8" : "#8d6e63");
     ctx.beginPath();
@@ -2775,7 +3272,6 @@ function drawPlayerAndCompanions() {
     ctx.strokeStyle = "#f3c65f"; ctx.lineWidth = 1.5; ctx.stroke();
   }
 
-  // Omuz Kuşağı Kanat Görünümü
   if (player.equipment.sash) {
     ctx.strokeStyle = "#ff4081";
     ctx.lineWidth = 3;
@@ -2785,7 +3281,6 @@ function drawPlayerAndCompanions() {
     ctx.stroke();
   }
 
-  // Karakter Gövdesi (Bayrak Rengi Gradyanlı)
   const mainColor = player.empire === "Shinsoo" ? "#e53935" : (player.empire === "Chunjo" ? "#ffb300" : "#1e88e5");
   const pGrad = ctx.createRadialGradient(player.x - 5, player.y - 5, 2, player.x, player.y, 17);
   pGrad.addColorStop(0, "#ffffff");
@@ -2796,7 +3291,6 @@ function drawPlayerAndCompanions() {
   ctx.beginPath(); ctx.arc(player.x, player.y, 16, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
 
-  // Parlayan +9 Silah Efekti
   const wPlus = player.equipment.weapon ? player.equipment.weapon.plus : 0;
   ctx.strokeStyle = wPlus >= 7 ? "#ff5252" : (wPlus >= 4 ? "#40c4ff" : "#e0e0e0");
   ctx.lineWidth = wPlus >= 7 ? 4 : 3;
@@ -2806,7 +3300,6 @@ function drawPlayerAndCompanions() {
   ctx.lineTo(player.x + 28, player.y - 14 + swing);
   ctx.stroke();
 
-  // Yanında Gezen Pet
   if (player.equipment.pet) {
     const px = player.x - 28 + Math.cos(animTick * 0.06) * 4;
     const py = player.y + 14 + Math.sin(animTick * 0.06) * 4;
@@ -2818,7 +3311,6 @@ function drawPlayerAndCompanions() {
     ctx.fillText(`Pet Lv.${player.petLvl}`, px, py - 11);
   }
 
-  // Karakter İsmi ve Derecesi
   ctx.fillStyle = player.karma < 0 ? "#ff5252" : "#69f0ae";
   ctx.font = "bold 12px Roboto";
   ctx.textAlign = "center";
@@ -2835,6 +3327,13 @@ function drawMiniMap() {
     miniCtx.fillStyle = ent.tier === 4 ? "#ff1744" : (ent.tier === 3 ? "#ea80fc" : "#ff8a80");
     const r = ent.tier >= 3 ? 4 : 2.5;
     miniCtx.fillRect(ent.x * sx - r / 2, ent.y * sy - r / 2, r, r);
+  });
+
+  getSameMapOnlinePlayers().forEach(rp => {
+    miniCtx.fillStyle = "#40c4ff";
+    miniCtx.beginPath();
+    miniCtx.arc(rp.x * sx, rp.y * sy, 3, 0, Math.PI * 2);
+    miniCtx.fill();
   });
 
   miniCtx.fillStyle = "#69f0ae";
