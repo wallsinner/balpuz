@@ -16,16 +16,17 @@
     padding: 0;
   }
 
-  body {
+  html, body {
     background: #080605;
     color: #e6d8b8;
     font-family: 'Roboto', sans-serif;
     overflow: hidden;
     width: 100vw;
     height: 100vh;
+    touch-action: none;
   }
 
-  /* ==================== GİRİŞ & HESAP EKRANI ==================== */
+  /* ==================== GİRİŞ EKRANI ==================== */
   #login-screen {
     position: absolute;
     inset: 0;
@@ -35,13 +36,14 @@
     align-items: center;
     justify-content: center;
     z-index: 200;
-    padding: 14px;
     overflow-y: auto;
+    padding: 16px;
+    touch-action: pan-y;
   }
 
   .logo-title {
     font-family: 'Cinzel', serif;
-    font-size: clamp(34px, 6vw, 60px);
+    font-size: clamp(34px, 6vw, 62px);
     font-weight: 800;
     background: linear-gradient(180deg, #fff2b2 0%, #f3c65f 50%, #9e6514 100%);
     -webkit-background-clip: text;
@@ -52,10 +54,10 @@
   }
 
   .logo-sub {
-    font-size: 12px;
+    font-size: clamp(10px, 2vw, 13px);
     color: #c7ad82;
-    letter-spacing: 2.5px;
-    margin-bottom: 14px;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
     text-transform: uppercase;
     text-align: center;
   }
@@ -66,60 +68,7 @@
     box-shadow: 0 0 40px rgba(0,0,0,0.95), inset 0 0 20px rgba(138, 102, 52, 0.25);
     padding: 20px 24px;
     border-radius: 6px;
-    width: 100%;
-    max-width: 560px;
-    max-height: 82vh;
-    overflow-y: auto;
-  }
-
-  .saved-accounts-box {
-    background: #110c08;
-    border: 1px solid #5e4422;
-    border-radius: 4px;
-    padding: 8px 10px;
-    margin-bottom: 14px;
-  }
-
-  .saved-accounts-title {
-    font-size: 11px;
-    font-weight: bold;
-    color: #f3c65f;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .saved-account-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .account-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #1f150e;
-    border: 1px solid #7d5c2e;
-    border-radius: 3px;
-    padding: 5px 8px;
-    font-size: 11.5px;
-    color: #ffe7b3;
-    cursor: pointer;
-  }
-
-  .account-chip:hover {
-    border-color: #f3c65f;
-    background: #332215;
-  }
-
-  .account-chip .del-acc {
-    color: #ff7a7a;
-    font-weight: bold;
-    padding: 0 3px;
-    cursor: pointer;
+    width: min(560px, 96vw);
   }
 
   .form-group {
@@ -157,7 +106,7 @@
   .empire-card {
     background: #140e0a;
     border: 1px solid #523b1e;
-    padding: 8px;
+    padding: 8px 6px;
     border-radius: 4px;
     cursor: pointer;
     text-align: center;
@@ -179,7 +128,7 @@
   .class-card {
     background: #140e0a;
     border: 1px solid #523b1e;
-    padding: 9px 4px;
+    padding: 8px 3px;
     border-radius: 4px;
     cursor: pointer;
     text-align: center;
@@ -195,13 +144,13 @@
   .device-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    gap: 8px;
   }
 
   .device-card {
     background: #140e0a;
     border: 1px solid #523b1e;
-    padding: 8px 6px;
+    padding: 7px 6px;
     border-radius: 4px;
     cursor: pointer;
     text-align: center;
@@ -211,9 +160,10 @@
   }
 
   .device-card.selected {
-    border: 2px solid #6be3ff;
-    background: #142533;
-    color: #8ce0ff;
+    border: 2px solid #69f0ae;
+    background: #14261d;
+    color: #69f0ae;
+    box-shadow: 0 0 10px rgba(105, 240, 174, 0.25);
   }
 
   .btn-mt2 {
@@ -249,6 +199,7 @@
     height: 100%;
   }
 
+  /* Sol Üst Karakter HUD */
   #hud-top-left {
     position: absolute;
     top: 10px;
@@ -257,18 +208,19 @@
     border: 2px solid #75562b;
     border-radius: 4px;
     padding: 9px 11px;
-    width: 300px;
+    width: min(300px, 56vw);
     box-shadow: 0 4px 16px rgba(0,0,0,0.85);
-    z-index: 20;
+    z-index: 25;
   }
 
   .char-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     padding-bottom: 4px;
     border-bottom: 1px solid #4a3519;
+    gap: 4px;
   }
 
   .lvl-badge {
@@ -292,11 +244,11 @@
     display: none;
   }
 
-  .bar-wrap { margin-bottom: 5px; }
+  .bar-wrap { margin-bottom: 4px; }
   .bar-label {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 10.5px;
     color: #d6c5a3;
     margin-bottom: 2px;
   }
@@ -316,18 +268,19 @@
   .status-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 6px;
-    font-size: 10px;
+    gap: 3px;
+    margin-top: 5px;
+    font-size: 9.5px;
   }
   .tag-pill {
     background: #241910;
     border: 1px solid #634721;
-    padding: 2px 6px;
+    padding: 2px 5px;
     border-radius: 2px;
     color: #ffd573;
   }
 
+  /* Üst Orta Hedef Barı */
   #target-hud {
     position: absolute;
     top: 10px;
@@ -335,19 +288,19 @@
     transform: translateX(-50%);
     background: rgba(18, 13, 10, 0.94);
     border: 2px solid #8a6634;
-    padding: 8px 16px;
+    padding: 7px 14px;
     border-radius: 4px;
-    width: 340px;
-    max-width: 46vw;
+    width: min(340px, 44vw);
     display: none;
     text-align: center;
     box-shadow: 0 4px 16px rgba(0,0,0,0.9);
-    z-index: 20;
+    z-index: 25;
   }
   #target-name { font-size: 12.5px; font-weight: bold; color: #ffcf6e; margin-bottom: 4px; }
   #target-hp-bg { width: 100%; height: 11px; background: #140808; border: 1px solid #662424; }
   #target-hp-bar { height: 100%; background: linear-gradient(90deg, #9e1414, #ff3b3b); transition: width 0.1s; }
 
+  /* Sağ Üst Mini Harita, Online & Evren Işınlayıcı */
   #hud-top-right {
     position: absolute;
     top: 10px;
@@ -355,25 +308,56 @@
     background: rgba(18, 13, 10, 0.94);
     border: 2px solid #75562b;
     border-radius: 4px;
-    padding: 8px;
-    width: 224px;
+    padding: 7px;
+    width: min(225px, 39vw);
     text-align: center;
-    z-index: 20;
+    z-index: 25;
   }
-  #map-title { font-size: 11.5px; font-weight: bold; color: #f3c65f; margin-bottom: 4px; }
-  #minimap-canvas { border: 1px solid #594121; background: #121a0f; display: block; margin: 0 auto 6px; }
+  #map-title { font-size: 11.5px; font-weight: bold; color: #f3c65f; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #online-bar-mini {
+    font-size: 10.5px;
+    color: #69f0ae;
+    background: #0e1a13;
+    border: 1px solid #2b593c;
+    border-radius: 2px;
+    padding: 2px 5px;
+    margin-bottom: 4px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #minimap-canvas { border: 1px solid #594121; background: #121a0f; display: block; margin: 0 auto 5px; max-width: 100%; height: auto; }
   .btn-small {
     background: #2b1e12;
     border: 1px solid #75562b;
     color: #e6cfa3;
-    font-size: 11px;
-    padding: 5px 6px;
+    font-size: 10.5px;
+    padding: 4px 6px;
     cursor: pointer;
     border-radius: 2px;
   }
   .btn-small:hover { background: #4a341d; border-color: #f3c65f; }
   .btn-small:disabled { opacity: 0.4; cursor: not-allowed; }
 
+  /* Online Oyuncular Açılır Kutusu */
+  #online-panel {
+    position: absolute;
+    top: 195px;
+    right: 10px;
+    width: 225px;
+    max-height: 220px;
+    background: rgba(15, 12, 9, 0.97);
+    border: 2px solid #69f0ae;
+    border-radius: 4px;
+    padding: 8px;
+    z-index: 75;
+    display: none;
+    font-size: 11px;
+    overflow-y: auto;
+  }
+
+  /* Alt Beceri ve Hızlı Erişim Barı */
   #hud-bottom {
     position: absolute;
     bottom: 10px;
@@ -382,12 +366,12 @@
     background: rgba(18, 13, 10, 0.95);
     border: 2px solid #75562b;
     border-radius: 4px;
-    padding: 6px 10px;
+    padding: 5px 8px;
     display: flex;
-    gap: 6px;
+    gap: 5px;
     align-items: center;
     box-shadow: 0 4px 18px rgba(0,0,0,0.92);
-    z-index: 22;
+    z-index: 25;
   }
 
   .slot-box {
@@ -406,12 +390,13 @@
   }
   .slot-box:hover { border-color: #f3c65f; }
   .slot-key { position: absolute; top: 1px; left: 3px; font-size: 9px; color: #d4b475; font-weight: bold; }
-  .slot-count { position: absolute; bottom: 1px; right: 3px; font-size: 10px; color: #fff; font-weight: bold; text-shadow: 1px 1px 1px #000; }
+  .slot-count { position: absolute; bottom: 1px; right: 3px; font-size: 9.5px; color: #fff; font-weight: bold; text-shadow: 1px 1px 1px #000; }
   .cooldown-overlay {
     position: absolute; inset: 0; background: rgba(0,0,0,0.75); color: #fff;
     font-size: 12px; font-weight: bold; display: none; align-items: center; justify-content: center;
   }
 
+  /* Sağ Alt Sistem Menüsü */
   #menu-dock {
     position: absolute;
     bottom: 10px;
@@ -419,13 +404,13 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 4px;
-    z-index: 22;
+    z-index: 25;
   }
   .dock-btn {
     background: linear-gradient(180deg, #452e17 0%, #24170a 100%);
     border: 1px solid #8a6634;
     color: #f3c65f;
-    padding: 5px 7px;
+    padding: 6px 7px;
     font-size: 10.5px;
     font-weight: bold;
     cursor: pointer;
@@ -433,121 +418,158 @@
   }
   .dock-btn:hover { border-color: #ffe08c; background: #5c3d1e; }
 
+  /* Sol Alt Sohbet & Sistem Logları */
   #chat-box {
     position: absolute;
     bottom: 10px;
     left: 10px;
-    width: 325px;
-    height: 140px;
-    background: rgba(12, 9, 7, 0.84);
+    width: min(330px, 46vw);
+    height: 150px;
+    background: rgba(12, 9, 7, 0.86);
     border: 1px solid #594121;
     border-radius: 3px;
     display: flex;
     flex-direction: column;
     font-size: 11px;
-    z-index: 20;
+    z-index: 25;
   }
-  #chat-messages { flex: 1; overflow-y: auto; padding: 6px 8px; line-height: 1.4; }
+  #chat-messages { flex: 1; overflow-y: auto; padding: 5px 7px; line-height: 1.38; user-select: text; -webkit-user-select: text; }
+  #chat-input-row { display: flex; border-top: 1px solid #4a3519; }
+  #chat-input {
+    flex: 1;
+    background: #0a0705;
+    border: none;
+    color: #fff3d6;
+    padding: 4px 6px;
+    font-size: 11px;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
   .msg-sys { color: #f3c65f; }
   .msg-drop { color: #7dff8a; }
   .msg-dmg { color: #ff8080; }
   .msg-info { color: #8ec5ff; }
   .msg-rare { color: #e08cff; font-weight: bold; }
+  .msg-online { color: #69f0ae; }
 
-  /* ==================== MOBİL & TV KONTROLLERİ ==================== */
+  /* ==================== MOBİL DOKUNMATİK KONTROLLER ==================== */
   #mobile-controls {
     display: none;
-    position: fixed;
+    position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 25;
+    z-index: 30;
   }
-
   body.mode-mobile #mobile-controls {
     display: block;
   }
+  body.mode-mobile #chat-box {
+    bottom: 155px;
+    width: min(250px, 52vw);
+    height: 92px;
+  }
+  body.mode-mobile #hud-bottom {
+    bottom: 66px;
+    transform: translateX(-50%) scale(0.88);
+  }
+  body.mode-mobile #menu-dock {
+    bottom: 66px;
+    right: 8px;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  body.mode-mobile #hud-top-right {
+    top: 8px;
+    right: 8px;
+    width: 145px;
+    padding: 5px;
+  }
+  body.mode-mobile #minimap-canvas {
+    width: 120px;
+    height: 70px;
+  }
 
-  #joy-base {
-    position: fixed;
+  #joystick-zone {
+    position: absolute;
     left: 18px;
-    bottom: 160px;
-    width: 116px;
-    height: 116px;
+    bottom: 16px;
+    width: 124px;
+    height: 124px;
     border-radius: 50%;
-    background: rgba(20, 14, 10, 0.72);
+    background: rgba(25, 18, 12, 0.72);
     border: 2px solid #d4a348;
     pointer-events: auto;
     touch-action: none;
   }
-
-  #joy-stick {
-    position: relative;
-    width: 46px;
-    height: 46px;
+  #joystick-knob {
+    position: absolute;
+    left: 38px;
+    top: 38px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #ffe699, #b87732);
     border: 2px solid #fff3d6;
-    left: 33px;
-    top: 33px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.8);
     pointer-events: none;
   }
 
-  #mobile-actions {
-    position: fixed;
+  #mobile-action-pad {
+    position: absolute;
     right: 16px;
-    bottom: 160px;
+    bottom: 124px;
     display: grid;
-    grid-template-columns: repeat(2, 58px);
-    gap: 8px;
+    grid-template-columns: repeat(3, 52px);
+    gap: 6px;
     pointer-events: auto;
   }
-
   .mob-act-btn {
-    height: 52px;
-    border-radius: 8px;
-    background: rgba(38, 24, 13, 0.9);
+    height: 44px;
+    border-radius: 6px;
+    background: rgba(42, 27, 14, 0.92);
     border: 1.5px solid #e6b85c;
-    color: #fff3d6;
+    color: #fff5d6;
     font-weight: bold;
     font-size: 11px;
     cursor: pointer;
     touch-action: manipulation;
   }
-
-  .mob-act-btn:active {
-    transform: scale(0.95);
-    background: #6e4719;
+  .mob-act-btn.primary {
+    background: linear-gradient(180deg, #b82929, #691010);
+    border-color: #ff8a8a;
   }
 
-  #tv-guide {
+  /* ==================== TV KUMANDA REHBER ÇUBUĞU ==================== */
+  #tv-remote-bar {
     display: none;
-    position: fixed;
+    position: absolute;
     top: 10px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(12, 18, 28, 0.92);
-    border: 1px solid #6be3ff;
-    color: #aeeaff;
-    font-size: 11px;
-    padding: 4px 10px;
+    background: rgba(14, 18, 28, 0.95);
+    border: 2px solid #6be3ff;
+    color: #dff7ff;
+    padding: 5px 12px;
     border-radius: 4px;
-    z-index: 26;
-    pointer-events: none;
+    font-size: 11px;
+    z-index: 35;
+    white-space: nowrap;
   }
-
-  body.mode-tv #tv-guide {
+  body.mode-tv #tv-remote-bar {
     display: block;
   }
+  body.mode-tv #target-hud {
+    top: 44px;
+  }
 
-  /* ==================== AÇILIR PENCERELER ==================== */
+  /* Açılır Oyun Pencereleri */
   .mt2-window {
     position: absolute;
     top: 75px;
     left: 50%;
     transform: translateX(-50%);
-    width: 440px;
-    max-width: 94vw;
-    max-height: 76vh;
+    width: min(440px, 94vw);
+    max-height: 74vh;
     background: linear-gradient(180deg, rgba(24, 18, 13, 0.98), rgba(14, 10, 7, 0.98));
     border: 2px solid #8a6634;
     border-radius: 5px;
@@ -569,7 +591,7 @@
     font-size: 13.5px;
   }
   .win-close { cursor: pointer; color: #ff7a7a; font-weight: bold; padding: 0 6px; }
-  .win-body { padding: 12px; font-size: 12.5px; overflow-y: auto; }
+  .win-body { padding: 12px; font-size: 12.5px; overflow-y: auto; touch-action: pan-y; }
 
   .equip-grid {
     display: grid;
@@ -587,7 +609,7 @@
     overflow-y: auto;
   }
   .inv-slot {
-    height: 48px;
+    height: 46px;
     background: #120d09;
     border: 1px solid #594121;
     border-radius: 3px;
@@ -597,7 +619,7 @@
     justify-content: center;
     cursor: pointer;
     position: relative;
-    font-size: 19px;
+    font-size: 18px;
   }
   .inv-slot:hover { border-color: #f3c65f; background: #261b12; }
   .item-plus { position: absolute; top: 1px; right: 3px; font-size: 10px; font-weight: bold; color: #ffcf54; }
@@ -613,8 +635,7 @@
     justify-content: space-between;
     align-items: center;
     font-weight: bold;
-    gap: 6px;
-    flex-wrap: wrap;
+    font-size: 11.5px;
   }
 
   .stat-row {
@@ -645,9 +666,9 @@
     background: rgba(255,255,255,0.02);
     margin-bottom: 4px;
     border-radius: 3px;
-    gap: 6px;
   }
 
+  /* 5. Seviye Eğitim Modalı */
   #doctrine-modal {
     position: absolute;
     inset: 0;
@@ -660,10 +681,9 @@
   .doctrine-box {
     background: #1c140e;
     border: 2px solid #f3c65f;
-    padding: 22px;
+    padding: 20px;
     border-radius: 6px;
-    width: 440px;
-    max-width: 92vw;
+    width: min(440px, 94vw);
     text-align: center;
   }
 
@@ -681,57 +701,35 @@
     box-shadow: 0 4px 16px rgba(0,0,0,0.95);
     line-height: 1.45;
   }
-
-  @media (max-width: 820px) {
-    #hud-top-left { width: 215px; padding: 7px 8px; }
-    #hud-top-right { width: 146px; padding: 6px; }
-    #minimap-canvas { width: 128px; height: 76px; }
-    #chat-box { width: 205px; height: 105px; bottom: 64px; }
-    #hud-bottom { bottom: 6px; padding: 4px 6px; gap: 4px; }
-    .slot-box { width: 38px; height: 38px; font-size: 16px; }
-    #menu-dock { bottom: 6px; right: 6px; grid-template-columns: repeat(5, 1fr); }
-    .dock-btn { padding: 4px 5px; font-size: 9.5px; }
-  }
 </style>
 </head>
 <body>
 
-<!-- ==================== GİRİŞ & HESAP KAYIT EKRANI ==================== -->
+<!-- ==================== GİRİŞ & KARAKTER OLUŞTURMA ==================== -->
 <div id="login-screen">
   <div class="logo-title">BALPUZ 2</div>
-  <div class="logo-sub">Ejderha Tanrısının Nefesi • Kalıcı Hesap & Kayıt Sistemi</div>
+  <div class="logo-sub">Ejderha Tanrısının Nefesi • Online, Mobil & TV</div>
 
   <div class="login-box">
-    <div class="saved-accounts-box" id="saved-accounts-wrap" style="display:none;">
-      <div class="saved-accounts-title">
-        <span>💾 Kayıtlı Hesaplar (Tıkla & Geri Yükle)</span>
-        <span style="font-size:10px; color:#7dff8a;" id="save-status-note">Otomatik Kayıt Aktif</span>
-      </div>
-      <div class="saved-account-list" id="saved-account-list"></div>
-    </div>
-
     <div class="form-group">
-      <label>Hesap / Karakter Adı</label>
-      <input type="text" id="input-charname" value="BalpuzSavaşçı" maxlength="16" oninput="onAccountNameInput()">
-      <div style="font-size:11px; color:#9be79b; margin-top:4px;" id="account-detect-hint">
-        Yeni hesap oluşturulacak; giriş yaptığında tüm ilerlemen bu isimle kaydedilir.
-      </div>
+      <label>Karakter Adı</label>
+      <input type="text" id="input-charname" value="BalpuzSavaşçı" maxlength="16">
     </div>
 
     <div class="form-group">
       <label>1. Krallık (Bayrak) Seçimi</label>
       <div class="empire-grid">
         <div class="empire-card selected" data-emp="Shinsoo" onclick="selectEmpire(this)">
-          <div style="color:#ff5252; font-weight:bold;">🚩 Shinsoo (Kırmızı)</div>
-          <div style="font-size:10.5px; color:#ccc; margin-top:3px;">Ticaret: +%10 Fazla Yang</div>
+          <div style="color:#ff5252; font-weight:bold; font-size:12px;">🚩 Shinsoo</div>
+          <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Fazla Yang</div>
         </div>
         <div class="empire-card" data-emp="Chunjo" onclick="selectEmpire(this)">
-          <div style="color:#ffd740; font-weight:bold;">🚩 Chunjo (Sarı)</div>
-          <div style="font-size:10.5px; color:#ccc; margin-top:3px;">Ruhani: +%10 Skill & XP</div>
+          <div style="color:#ffd740; font-weight:bold; font-size:12px;">🚩 Chunjo</div>
+          <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Skill & XP</div>
         </div>
         <div class="empire-card" data-emp="Jinno" onclick="selectEmpire(this)">
-          <div style="color:#448aff; font-weight:bold;">🚩 Jinno (Mavi)</div>
-          <div style="font-size:10.5px; color:#ccc; margin-top:3px;">Askeri: +%10 Fiziksel Hasar</div>
+          <div style="color:#448aff; font-weight:bold; font-size:12px;">🚩 Jinno</div>
+          <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Fiziksel Hasar</div>
         </div>
       </div>
     </div>
@@ -741,42 +739,42 @@
       <div class="class-grid">
         <div class="class-card selected" data-cls="Savaşçı" onclick="selectClass(this)">
           <div style="font-size:20px;">⚔️</div>
-          <div style="font-size:11.5px; font-weight:bold; color:#f3c65f;">Savaşçı</div>
-          <div style="font-size:9px; color:#aaa;">Bedensel / Zihinsel</div>
+          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Savaşçı</div>
+          <div style="font-size:9px; color:#aaa;">Bedensel/Zihinsel</div>
         </div>
         <div class="class-card" data-cls="Ninja" onclick="selectClass(this)">
           <div style="font-size:20px;">🗡️</div>
-          <div style="font-size:11.5px; font-weight:bold; color:#f3c65f;">Ninja</div>
-          <div style="font-size:9px; color:#aaa;">Yakın / Okçu</div>
+          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Ninja</div>
+          <div style="font-size:9px; color:#aaa;">Yakın/Okçu</div>
         </div>
         <div class="class-card" data-cls="Sura" onclick="selectClass(this)">
           <div style="font-size:20px;">🔮</div>
-          <div style="font-size:11.5px; font-weight:bold; color:#f3c65f;">Sura</div>
-          <div style="font-size:9px; color:#aaa;">Büyülü Silah / Kara</div>
+          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Sura</div>
+          <div style="font-size:9px; color:#aaa;">Büyülü/Kara</div>
         </div>
         <div class="class-card" data-cls="Şaman" onclick="selectClass(this)">
           <div style="font-size:20px;">🎐</div>
-          <div style="font-size:11.5px; font-weight:bold; color:#f3c65f;">Şaman</div>
-          <div style="font-size:9px; color:#aaa;">Ejderha / İyileştirme</div>
+          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Şaman</div>
+          <div style="font-size:9px; color:#aaa;">Ejderha/Şifa</div>
         </div>
         <div class="class-card" data-cls="Lycan" onclick="selectClass(this)">
           <div style="font-size:20px;">🐺</div>
-          <div style="font-size:11.5px; font-weight:bold; color:#f3c65f;">Lycan</div>
-          <div style="font-size:9px; color:#aaa;">İçgüdü (Kanama)</div>
+          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Lycan</div>
+          <div style="font-size:9px; color:#aaa;">İçgüdü</div>
         </div>
       </div>
     </div>
 
     <div class="form-group">
-      <label>3. Cihaz Kontrol Modu</label>
+      <label>3. Cihaz & Kontrol Modu</label>
       <div class="device-grid">
-        <div class="device-card selected" data-dev="pc" onclick="selectDeviceMode('pc', this)">🖥️ PC / Klavye</div>
-        <div class="device-card" data-dev="mobile" onclick="selectDeviceMode('mobile', this)">📱 Mobil Dokunmatik</div>
-        <div class="device-card" data-dev="tv" onclick="selectDeviceMode('tv', this)">📺 TV Kumanda</div>
+        <div class="device-card selected" data-dev="pc" onclick="selectDevice(this)">💻 PC / Klavye</div>
+        <div class="device-card" data-dev="mobile" onclick="selectDevice(this)">📱 Mobil Dokunmatik</div>
+        <div class="device-card" data-dev="tv" onclick="selectDevice(this)">📺 TV Kumanda (2/4/6/8/5)</div>
       </div>
     </div>
 
-    <button class="btn-mt2" id="login-submit-btn" onclick="startGame()">HESABA GİR & BALPUZ2'YE BAŞLA</button>
+    <button class="btn-mt2" onclick="startGame()">BALPUZ2 ONLİNE EVRENİNE BAŞLA</button>
   </div>
 </div>
 
@@ -793,26 +791,29 @@
 <div id="game-container">
   <canvas id="gameCanvas"></canvas>
 
-  <div id="tv-guide">📺 TV Modu: 2/8/4/6 Yön • 5 Saldırı • 1/2/3/4 Beceri/At • 7 İksir • 9 Topla • 0 Çanta</div>
+  <!-- TV KUMANDA REHBER ÇUBUĞU -->
+  <div id="tv-remote-bar">
+    📺 TV MODU: <b>2</b> Yukarı • <b>8</b> Aşağı • <b>4</b> Sol • <b>6</b> Sağ • <b>1/3/7/9</b> Çapraz • <b>5 / OK</b> Saldırı • <b>0</b> Envanter
+  </div>
 
   <!-- SOL ÜST KARAKTER HUD -->
   <div id="hud-top-left">
     <div class="char-header">
-      <div>
+      <div style="overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
         <span class="lvl-badge" id="hud-lvl">Lv. 1</span>
         <span class="champ-badge" id="hud-champ">Şamp. 1</span>
-        <strong style="font-size:13px; color:#fff; margin-left:4px;" id="hud-name">Balpuz</strong>
+        <strong style="font-size:12.5px; color:#fff; margin-left:3px;" id="hud-name">Balpuz</strong>
       </div>
-      <span id="hud-empire" style="font-size:11px; padding:2px 6px; border-radius:2px; font-weight:bold;">Shinsoo</span>
+      <span id="hud-empire" style="font-size:10px; padding:2px 5px; border-radius:2px; font-weight:bold;">Shinsoo</span>
     </div>
 
     <div class="bar-wrap">
-      <div class="bar-label"><span>HP (Yaşam)</span><span id="hp-text">500 / 500</span></div>
+      <div class="bar-label"><span>HP</span><span id="hp-text">500 / 500</span></div>
       <div class="bar-bg"><div class="bar-fill" id="hp-bar" style="width:100%;"></div></div>
     </div>
 
     <div class="bar-wrap">
-      <div class="bar-label"><span>SP (Mana)</span><span id="sp-text">200 / 200</span></div>
+      <div class="bar-label"><span>SP</span><span id="sp-text">200 / 200</span></div>
       <div class="bar-bg"><div class="bar-fill" id="sp-bar" style="width:100%;"></div></div>
     </div>
 
@@ -822,10 +823,10 @@
     </div>
 
     <div class="status-tags" id="hud-tags">
-      <span class="tag-pill" id="tag-doctrine">Eğitim: Yok (Lv.5)</span>
-      <span class="tag-pill" id="tag-karma">Derece: Tarafsız (0)</span>
+      <span class="tag-pill" id="tag-doctrine">Eğitim: Yok</span>
+      <span class="tag-pill" id="tag-karma">Derece: 0</span>
       <span class="tag-pill" id="tag-mount">Binek: Yaya</span>
-      <span class="tag-pill" id="tag-pet">Pet: Yok</span>
+      <span class="tag-pill" id="tag-device" onclick="cycleDeviceMode()" style="cursor:pointer; border-color:#69f0ae; color:#69f0ae;">Mod: PC</span>
     </div>
   </div>
 
@@ -835,32 +836,54 @@
     <div id="target-hp-bg"><div id="target-hp-bar" style="width:100%;"></div></div>
   </div>
 
-  <!-- SAĞ ÜST MİNİ HARİTA & EVREN PORTALI -->
+  <!-- SAĞ ÜST MİNİ HARİTA, ONLİNE & EVREN PORTALI -->
   <div id="hud-top-right">
-    <div id="map-title">1. Köy - Yongan (Lv. 1-20)</div>
-    <canvas id="minimap-canvas" width="200" height="115"></canvas>
-    <div style="display:flex; gap:4px; justify-content:center;">
+    <div id="map-title">1. Köy - Yongan</div>
+    <div id="online-bar-mini" onclick="toggleOnlinePanel()" title="Aynı haritadaki çevrimiçi oyuncuları gör">
+      <span>🌐 Online (Harita)</span>
+      <b id="online-count-badge">1</b>
+    </div>
+    <canvas id="minimap-canvas" width="200" height="105"></canvas>
+    <div style="display:flex; gap:3px; justify-content:center;">
       <button class="btn-small" style="flex:1;" onclick="openWindow('win-portal')">🌀 Portal</button>
-      <button class="btn-small" id="btn-tower-next" style="display:none; background:#5e2222;" onclick="advanceTowerFloor()">🏰 Kat</button>
+      <button class="btn-small" id="btn-tower-next" style="display:none; background:#5e2222;" onclick="advanceTowerFloor()">🏰 Kat+</button>
     </div>
   </div>
 
-  <!-- MOBİL DOKUNMATİK KONTROLLER -->
-  <div id="mobile-controls">
-    <div id="joy-base">
-      <div id="joy-stick"></div>
+  <!-- ONLİNE OYUNCULAR LİSTESİ -->
+  <div id="online-panel">
+    <div style="font-weight:bold; color:#69f0ae; margin-bottom:6px; border-bottom:1px solid #2b593c; padding-bottom:4px; display:flex; justify-content:space-between;">
+      <span>BALPUZ2 Online Odalar</span>
+      <span style="cursor:pointer; color:#ff7a7a;" onclick="toggleOnlinePanel()">✕</span>
     </div>
-    <div id="mobile-actions">
-      <button class="mob-act-btn" id="mob-atk">⚔️ Vur</button>
-      <button class="mob-act-btn" onclick="useSkill(1)">🌪️ Alan</button>
-      <button class="mob-act-btn" onclick="usePotion('hp')">🧪 HP</button>
-      <button class="mob-act-btn" onclick="pickupDrops(false)">🧲 Topla</button>
-    </div>
+    <div id="online-player-list">Henüz başka sekme/oyuncu yok.</div>
   </div>
 
   <!-- SOL ALT SOHBET & LOG -->
   <div id="chat-box">
     <div id="chat-messages"></div>
+    <div id="chat-input-row">
+      <input type="text" id="chat-input" placeholder="Online sohbet mesajı yaz..." maxlength="90" onkeydown="if(event.key==='Enter') sendChatMessage()">
+      <button class="btn-small" onclick="sendChatMessage()">Gönder</button>
+    </div>
+  </div>
+
+  <!-- MOBİL DOKUNMATİK JOYSTİCK VE AKSİYON BUTONLARI -->
+  <div id="mobile-controls">
+    <div id="joystick-zone">
+      <div id="joystick-knob"></div>
+    </div>
+    <div id="mobile-action-pad">
+      <button class="mob-act-btn primary" ontouchstart="event.preventDefault(); autoAttack=true; performAttack();" onclick="autoAttack=true; performAttack();">⚔️ VUR</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(0);" onclick="useSkill(0)">🔥 S1</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(1);" onclick="useSkill(1)">🌪️ S2</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(2);" onclick="useSkill(2)">⚡ S3</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); toggleMount();" onclick="toggleMount()">🐎 AT</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); pickupDrops(false);" onclick="pickupDrops(false)">🧲 AL</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); usePotion('hp');" onclick="usePotion('hp')">🧪 HP</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); usePotion('sp');" onclick="usePotion('sp')">💧 SP</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); openWindow('win-inv');" onclick="openWindow('win-inv')">🎒 ÇANTA</button>
+    </div>
   </div>
 
   <!-- ALT BECERİ VE İKSİR BARI -->
@@ -885,7 +908,7 @@
       <span class="slot-count" id="skill-lvl-3">At</span>
       <div class="cooldown-overlay" id="cd-3"></div>
     </div>
-    <div style="width:2px; height:34px; background:#594121;"></div>
+    <div style="width:2px; height:36px; background:#594121;"></div>
     <div class="slot-box" onclick="usePotion('hp')" title="Kırmızı İksir (F1)">
       <span class="slot-key">F1</span>🧪
       <span class="slot-count" id="red-pot-count">30</span>
@@ -903,17 +926,17 @@
   <div id="menu-dock">
     <button class="dock-btn" onclick="openWindow('win-char')">Statü (C)</button>
     <button class="dock-btn" onclick="openWindow('win-skill')">Skiller (V)</button>
-    <button class="dock-btn" onclick="openWindow('win-inv')">Çanta (I)</button>
+    <button class="dock-btn" onclick="openWindow('win-inv')">Envanter (I)</button>
     <button class="dock-btn" onclick="openWindow('win-smith')">Demirci</button>
-    <button class="dock-btn" onclick="openWindow('win-shop')">Satıcı</button>
+    <button class="dock-btn" onclick="openWindow('win-shop')">Satıcı & Pazar</button>
     <button class="dock-btn" onclick="openWindow('win-biologist')">Biyolog</button>
-    <button class="dock-btn" onclick="openWindow('win-alchemy')">Simya</button>
-    <button class="dock-btn" onclick="openWindow('win-portal')">Işınlan</button>
-    <button class="dock-btn" onclick="manualSaveAccount()" title="Hesabı Şimdi Kaydet">💾 Kaydet</button>
-    <button class="dock-btn" onclick="switchAccountScreen()" title="Hesap Değiştir / Çıkış">🔄 Hesap</button>
+    <button class="dock-btn" onclick="openWindow('win-alchemy')">Simya & Pet</button>
+    <button class="dock-btn" onclick="openWindow('win-portal')">Işınlayıcı</button>
   </div>
 
   <!-- ==================== AÇILIR PENCERELER ==================== -->
+
+  <!-- 1. STATÜ PENCERESİ -->
   <div class="mt2-window" id="win-char">
     <div class="win-header"><span>Karakter Statüleri & SungMa İradesi</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
@@ -942,6 +965,7 @@
     </div>
   </div>
 
+  <!-- 2. SKILL GELİŞİM PENCERESİ (1 -> M1..M10 -> G1 -> P) -->
   <div class="mt2-window" id="win-skill">
     <div class="win-header"><span>Beceri Gelişimi (1 → Master → Grand → Perfect)</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
@@ -955,6 +979,7 @@
     </div>
   </div>
 
+  <!-- 3. ENVANTER & EKİPMAN -->
   <div class="mt2-window" id="win-inv">
     <div class="win-header"><span>Balpuz Envanter & Ekipman</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
@@ -979,6 +1004,7 @@
     </div>
   </div>
 
+  <!-- 4. DEMİRCİ, EFSUN VE ZİHİN TAŞLARI -->
   <div class="mt2-window" id="win-smith">
     <div class="win-header"><span>Demirci (+ Basma), Efsunlama & Zihin Taşları</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
@@ -991,6 +1017,7 @@
     </div>
   </div>
 
+  <!-- 5. SATICI & PAZAR -->
   <div class="mt2-window" id="win-shop">
     <div class="win-header"><span>Balpuz Satıcı & Oyuncu Pazarı</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
@@ -1002,16 +1029,19 @@
     </div>
   </div>
 
+  <!-- 6. BİYOLOG CHAEGIRAB GÖREVLERİ -->
   <div class="mt2-window" id="win-biologist">
     <div class="win-header"><span>Biyolog Chaegirab Araştırmaları (Lv. 30+)</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body" id="biologist-content"></div>
   </div>
 
+  <!-- 7. EJDERHA TAŞI SİMYASI, KUŞAK VE PET -->
   <div class="mt2-window" id="win-alchemy">
     <div class="win-header"><span>Ejderha Taşı Simyası & Omuz Kuşağı Emişi</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body" id="alchemy-content"></div>
   </div>
 
+  <!-- 8. EVREN PORTALI (IŞINLAYICI) -->
   <div class="mt2-window" id="win-portal">
     <div class="win-header"><span>Evrenler ve Harita İlerleme Zinciri</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body" id="portal-list"></div>
@@ -1177,267 +1207,104 @@ const DOCTRINES = {
   ]
 };
 
-// ==================== 3. HESAP KAYIT SİSTEMİ (LOCALSTORAGE) ====================
-const STORAGE_PREFIX = "BALPUZ2_ACCOUNT_V1_";
-const LAST_ACCOUNT_KEY = "BALPUZ2_LAST_ACCOUNT_V1";
-const DEVICE_PREF_KEY = "BALPUZ2_DEVICE_MODE_V1";
+// ==================== 3. OYUNCU DURUMU & CİHAZ / ONLİNE SİSTEMİ ====================
+const peerId = "p_" + Math.random().toString(36).slice(2, 10);
+let selEmpire = "Shinsoo";
+let selClass = "Savaşçı";
+let deviceMode = detectDeviceMode();
+let gameStarted = false;
 
-function detectAutoDevice() {
+function detectDeviceMode() {
   const ua = navigator.userAgent || "";
   if (/smart-tv|smarttv|googletv|appletv|hbbtv|netcast|viera|webos|tizen|bravia/i.test(ua)) return "tv";
-  if (/android|iphone|ipad|ipod|mobile/i.test(ua) || ("ontouchstart" in window && window.innerWidth <= 900)) return "mobile";
+  if (/android|iphone|ipad|ipod|mobile/i.test(ua) || ("ontouchstart" in window && window.innerWidth < 900)) return "mobile";
   return "pc";
 }
 
-let selEmpire = "Shinsoo";
-let selClass = "Savaşçı";
-let selDevice = localStorage.getItem(DEVICE_PREF_KEY) || detectAutoDevice();
-
-function getAllSavedAccounts() {
-  const list = [];
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith(STORAGE_PREFIX)) {
-        const raw = localStorage.getItem(k);
-        if (!raw) continue;
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.player && parsed.player.name) {
-          list.push(parsed);
-        }
-      }
-    }
-  } catch (_) {}
-  list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
-  return list;
-}
-
-function loadAccountRecord(charName) {
-  const clean = (charName || "").trim();
-  if (!clean) return null;
-  try {
-    const raw = localStorage.getItem(STORAGE_PREFIX + clean.toLowerCase());
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch (_) {
-    return null;
+function applyDeviceMode(mode) {
+  deviceMode = mode;
+  document.body.classList.remove("mode-pc", "mode-mobile", "mode-tv");
+  document.body.classList.add("mode-" + mode);
+  const tag = document.getElementById("tag-device");
+  if (tag) {
+    const labels = { pc: "PC", mobile: "MOBİL", tv: "TV" };
+    tag.textContent = `Mod: ${labels[mode] || "PC"}`;
   }
 }
 
-function saveCurrentAccount(silent = true) {
-  if (!player || !player.name) return;
-  try {
-    const cleanName = player.name.trim();
-    const record = {
-      version: 1,
-      savedAt: Date.now(),
-      currentMap: currentMap,
-      player: {
-        name: cleanName,
-        empire: player.empire,
-        charClass: player.charClass,
-        doctrine: player.doctrine,
-        lvl: player.lvl,
-        exp: player.exp,
-        maxExp: player.maxExp,
-        champLvl: player.champLvl,
-        champExp: player.champExp,
-        maxChampExp: player.maxChampExp,
-        hp: player.hp,
-        maxHp: player.maxHp,
-        sp: player.sp,
-        maxSp: player.maxSp,
-        vit: player.vit,
-        int: player.int,
-        str: player.str,
-        dex: player.dex,
-        statPoints: player.statPoints,
-        champPoints: player.champPoints,
-        sungma: { ...player.sungma },
-        skillPoints: player.skillPoints,
-        skills: player.skills.map(s => ({ ...s })),
-        buffTimer: player.buffTimer,
-        munzeviActive: player.munzeviActive,
-        karma: player.karma,
-        yang: player.yang,
-        won: player.won,
-        redPots: player.redPots,
-        bluePots: player.bluePots,
-        x: player.x,
-        y: player.y,
-        mounted: player.mounted,
-        horseTier: player.horseTier,
-        unlockedKeys: [...player.unlockedKeys],
-        towerFloor: player.towerFloor,
-        biologistStep: player.biologistStep,
-        biologistCount: player.biologistCount,
-        biologistBonuses: { ...player.biologistBonuses },
-        alchemy: { ...player.alchemy },
-        petLvl: player.petLvl,
-        petExp: player.petExp,
-        equipment: JSON.parse(JSON.stringify(player.equipment)),
-        inventory: JSON.parse(JSON.stringify(player.inventory))
-      }
-    };
-    localStorage.setItem(STORAGE_PREFIX + cleanName.toLowerCase(), JSON.stringify(record));
-    localStorage.setItem(LAST_ACCOUNT_KEY, cleanName);
-    if (!silent) {
-      addChat(`💾 Hesap kaydedildi: ${cleanName} (Lv.${player.lvl} • ${player.yang.toLocaleString()} Yang)`, "msg-drop");
-    }
-  } catch (err) {
-    if (!silent) addChat("Kayıt sırasında hata oluştu!", "msg-dmg");
-  }
+function selectDevice(el) {
+  document.querySelectorAll(".device-card").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+  applyDeviceMode(el.dataset.dev);
 }
 
-function deleteSavedAccount(charName, ev) {
-  if (ev) ev.stopPropagation();
-  const clean = (charName || "").trim();
-  if (!clean) return;
-  localStorage.removeItem(STORAGE_PREFIX + clean.toLowerCase());
-  if ((localStorage.getItem(LAST_ACCOUNT_KEY) || "").toLowerCase() === clean.toLowerCase()) {
-    localStorage.removeItem(LAST_ACCOUNT_KEY);
-  }
-  renderSavedAccountsUI();
-  onAccountNameInput();
+function cycleDeviceMode() {
+  const order = ["pc", "mobile", "tv"];
+  const next = order[(order.indexOf(deviceMode) + 1) % order.length];
+  applyDeviceMode(next);
+  addChat(`Kontrol modu değiştirildi: ${next.toUpperCase()}`, "msg-info");
 }
 
-function renderSavedAccountsUI() {
-  const accounts = getAllSavedAccounts();
-  const wrap = document.getElementById("saved-accounts-wrap");
-  const listEl = document.getElementById("saved-account-list");
-  if (!accounts.length) {
-    wrap.style.display = "none";
-    return;
-  }
-  wrap.style.display = "block";
-  listEl.innerHTML = "";
-  accounts.forEach(acc => {
-    const p = acc.player;
-    const chip = document.createElement("div");
-    chip.className = "account-chip";
-    chip.innerHTML = `
-      <span><b>${p.name}</b> • Lv.${p.lvl} ${p.charClass}</span>
-      <span class="del-acc" title="Kaydı Sil">✕</span>
-    `;
-    chip.onclick = () => {
-      document.getElementById("input-charname").value = p.name;
-      applySelectionFromRecord(acc);
-      onAccountNameInput();
-    };
-    chip.querySelector(".del-acc").onclick = (e) => deleteSavedAccount(p.name, e);
-    listEl.appendChild(chip);
-  });
-}
+let player = {
+  id: peerId,
+  name: "BalpuzSavaşçı",
+  empire: "Shinsoo",
+  charClass: "Savaşçı",
+  doctrine: null,
+  lvl: 1,
+  exp: 0,
+  maxExp: 120,
+  champLvl: 0,
+  champExp: 0,
+  maxChampExp: 1000,
+  hp: 500, maxHp: 500,
+  sp: 200, maxSp: 200,
+  vit: 5, int: 5, str: 5, dex: 5,
+  statPoints: 0,
+  champPoints: 0,
+  sungma: { str: 0, vit: 0, res: 0, int: 0 },
+  skillPoints: 0,
+  skills: [
+    { name: "Temel Güçlenme", lvl: 1, cd: 0, maxCd: 900, sp: 30 },
+    { name: "Alan Saldırısı", lvl: 1, cd: 0, maxCd: 300, sp: 40 },
+    { name: "Ağır Darbe", lvl: 1, cd: 0, maxCd: 360, sp: 50 }
+  ],
+  buffTimer: 0,
+  munzeviActive: false,
+  karma: 0,
+  yang: 1000,
+  won: 0,
+  redPots: 35,
+  bluePots: 25,
+  x: 1100, y: 1100,
+  speed: 3.4,
+  attackRange: 65,
+  attackCd: 0,
+  mounted: false,
+  horseTier: 0,
+  unlockedKeys: [],
+  towerFloor: 1,
+  biologistStep: 0,
+  biologistCount: 0,
+  biologistBonuses: { spd: 0, atkPct: 0, def: 0 },
+  alchemy: { yakut: 0, elmas: 0, yesim: 0, safir: 0, grena: 0, oniks: 0 },
+  petLvl: 1,
+  petExp: 0,
+  equipment: {
+    weapon: { id: "kilic_1", plus: 0, efsun: [], stones: [null, null] },
+    armor: { id: "zirh_1", plus: 0, efsun: [], stones: [null, null] },
+    helmet: null,
+    accessory: null,
+    sash: null,
+    pet: null
+  },
+  inventory: [
+    { id: "kutsama", qty: 2 },
+    { id: "arttirma", qty: 2 },
+    { id: "efsun_nesnesi", qty: 2 }
+  ]
+};
 
-function applySelectionFromRecord(rec) {
-  if (!rec || !rec.player) return;
-  selEmpire = rec.player.empire || "Shinsoo";
-  selClass = rec.player.charClass || "Savaşçı";
-  document.querySelectorAll(".empire-card").forEach(c => c.classList.toggle("selected", c.dataset.emp === selEmpire));
-  document.querySelectorAll(".class-card").forEach(c => c.classList.toggle("selected", c.dataset.cls === selClass));
-}
-
-function onAccountNameInput() {
-  const val = document.getElementById("input-charname").value.trim();
-  const hint = document.getElementById("account-detect-hint");
-  const btn = document.getElementById("login-submit-btn");
-  const existing = loadAccountRecord(val);
-  if (existing && existing.player) {
-    const p = existing.player;
-    hint.style.color = "#ffd573";
-    hint.innerText = `Kayıtlı hesap bulundu: ${p.name} (Lv.${p.lvl} ${p.empire} ${p.charClass}) — Giriş yapınca tüm eşya ve ilerlemen geri yüklenecek.`;
-    btn.innerText = "KAYITLI HESABA GİR & DEVAM ET";
-  } else {
-    hint.style.color = "#9be79b";
-    hint.innerText = "Yeni hesap oluşturulacak; giriş yaptığında tüm ilerlemen bu isimle kaydedilir.";
-    btn.innerText = "HESABA GİR & BALPUZ2'YE BAŞLA";
-  }
-}
-
-function manualSaveAccount() {
-  saveCurrentAccount(false);
-}
-
-function switchAccountScreen() {
-  saveCurrentAccount(true);
-  autoAttack = false;
-  targetEntity = null;
-  closeWindows();
-  document.getElementById("game-container").style.display = "none";
-  document.getElementById("login-screen").style.display = "flex";
-  renderSavedAccountsUI();
-  onAccountNameInput();
-}
-
-// ==================== 4. OYUNCU DURUMU ====================
-function createFreshPlayer(name, empire, charClass) {
-  const p = {
-    name: name || "BalpuzSavaşçı",
-    empire: empire || "Shinsoo",
-    charClass: charClass || "Savaşçı",
-    doctrine: null,
-    lvl: 1,
-    exp: 0,
-    maxExp: 120,
-    champLvl: 0,
-    champExp: 0,
-    maxChampExp: 1000,
-    hp: 500, maxHp: 500,
-    sp: 200, maxSp: 200,
-    vit: 5, int: 5, str: 5, dex: 5,
-    statPoints: 0,
-    champPoints: 0,
-    sungma: { str: 0, vit: 0, res: 0, int: 0 },
-    skillPoints: 0,
-    skills: [
-      { name: "Temel Güçlenme", lvl: 1, cd: 0, maxCd: 900, sp: 30 },
-      { name: "Alan Saldırısı", lvl: 1, cd: 0, maxCd: 300, sp: 40 },
-      { name: "Ağır Darbe", lvl: 1, cd: 0, maxCd: 360, sp: 50 }
-    ],
-    buffTimer: 0,
-    munzeviActive: false,
-    karma: 0,
-    yang: 1000,
-    won: 0,
-    redPots: 35,
-    bluePots: 25,
-    x: 1100, y: 1100,
-    speed: 3.4,
-    attackRange: 65,
-    attackCd: 0,
-    mounted: false,
-    horseTier: 0,
-    unlockedKeys: [],
-    towerFloor: 1,
-    biologistStep: 0,
-    biologistCount: 0,
-    biologistBonuses: { spd: 0, atkPct: 0, def: 0 },
-    alchemy: { yakut: 0, elmas: 0, yesim: 0, safir: 0, grena: 0, oniks: 0 },
-    petLvl: 1,
-    petExp: 0,
-    equipment: {
-      weapon: { id: "kilic_1", plus: 0, efsun: [], stones: [null, null] },
-      armor: { id: "zirh_1", plus: 0, efsun: [], stones: [null, null] },
-      helmet: null,
-      accessory: null,
-      sash: null,
-      pet: null
-    },
-    inventory: [
-      { id: "kutsama", qty: 2 },
-      { id: "arttirma", qty: 2 },
-      { id: "efsun_nesnesi", qty: 2 }
-    ]
-  };
-  if (charClass === "Savaşçı") { p.str += 4; p.vit += 2; }
-  if (charClass === "Ninja") { p.dex += 5; p.str += 1; }
-  if (charClass === "Sura") { p.int += 4; p.str += 2; }
-  if (charClass === "Şaman") { p.int += 5; p.vit += 1; }
-  if (charClass === "Lycan") { p.dex += 3; p.str += 3; }
-  return p;
-}
-
-let player = createFreshPlayer("BalpuzSavaşçı", "Shinsoo", "Savaşçı");
 let currentMap = 0;
 let entities = [];
 let drops = [];
@@ -1448,6 +1315,161 @@ let autoAttack = false;
 let smithTab = "plus";
 let shopTab = "npc";
 
+// Online Çok Oyunculu Durumu (BroadcastChannel + localStorage heartbeat)
+const ONLINE_CHANNEL = "BALPUZ2_ONLINE_SYNC_V1";
+const bcChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(ONLINE_CHANNEL) : null;
+const remotePlayers = new Map();
+let lastBroadcastTime = 0;
+
+function sendOnlinePayload(payload) {
+  const full = { ...payload, id: peerId, ts: Date.now() };
+  if (bcChannel) {
+    try { bcChannel.postMessage(full); } catch (_) {}
+  }
+  try {
+    localStorage.setItem("balpuz2_online_" + peerId, JSON.stringify(full));
+  } catch (_) {}
+}
+
+function broadcastPresence(force = false) {
+  if (!gameStarted) return;
+  const now = Date.now();
+  if (!force && now - lastBroadcastTime < 120) return;
+  lastBroadcastTime = now;
+
+  sendOnlinePayload({
+    kind: "state",
+    name: player.name,
+    empire: player.empire,
+    charClass: player.charClass,
+    lvl: player.lvl,
+    champLvl: player.champLvl,
+    mapId: currentMap,
+    towerFloor: player.towerFloor,
+    x: player.x,
+    y: player.y,
+    hp: player.hp,
+    maxHp: player.maxHp,
+    mounted: player.mounted,
+    horseTier: player.horseTier,
+    hasSash: Boolean(player.equipment.sash),
+    hasPet: Boolean(player.equipment.pet),
+    petLvl: player.petLvl,
+    weaponPlus: player.equipment.weapon ? player.equipment.weapon.plus : 0,
+    buffActive: player.buffTimer > 0
+  });
+}
+
+function receiveOnlinePayload(data) {
+  if (!data || !data.id || data.id === peerId) return;
+  if (data.kind === "bye") {
+    remotePlayers.delete(data.id);
+    updateOnlineUI();
+    return;
+  }
+  if (data.kind === "chat") {
+    addChat(`[${data.empire}] ${data.name}: ${data.text}`, "msg-online");
+    return;
+  }
+  if (data.kind === "state") {
+    remotePlayers.set(data.id, { ...data, seenAt: Date.now() });
+    updateOnlineUI();
+  }
+}
+
+if (bcChannel) {
+  bcChannel.onmessage = (ev) => receiveOnlinePayload(ev.data);
+}
+
+window.addEventListener("storage", (ev) => {
+  if (!ev.key || !ev.key.startsWith("balpuz2_online_") || !ev.newValue) return;
+  try {
+    receiveOnlinePayload(JSON.parse(ev.newValue));
+  } catch (_) {}
+});
+
+function pollOnlinePeers() {
+  const now = Date.now();
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("balpuz2_online_") && k !== "balpuz2_online_" + peerId) {
+        const raw = localStorage.getItem(k);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.kind === "state" && now - parsed.ts < 5000) {
+            remotePlayers.set(parsed.id, { ...parsed, seenAt: now });
+          }
+        }
+      }
+    }
+  } catch (_) {}
+
+  for (const [id, p] of remotePlayers.entries()) {
+    if (now - p.seenAt > 5000) remotePlayers.delete(id);
+  }
+  updateOnlineUI();
+}
+
+function getSameMapOnlinePlayers() {
+  const list = [];
+  for (const [, p] of remotePlayers.entries()) {
+    if (p.mapId === currentMap) list.push(p);
+  }
+  return list;
+}
+
+function updateOnlineUI() {
+  const sameMap = getSameMapOnlinePlayers();
+  const badge = document.getElementById("online-count-badge");
+  if (badge) badge.innerText = `${1 + sameMap.length} (${1 + remotePlayers.size} Toplam)`;
+
+  const panel = document.getElementById("online-player-list");
+  if (!panel) return;
+  if (remotePlayers.size === 0) {
+    panel.innerHTML = `<div style="color:#aaa;">Başka sekme/pencere algılanmadı. Aynı dosyayı yeni sekmede açarak çok oyunculu test edebilirsin!</div>`;
+    return;
+  }
+  let html = `<div style="color:#ffd573; margin-bottom:4px;"><b>${player.name}</b> (Sen • ${UNIVERSES[currentMap].name})</div>`;
+  for (const [, p] of remotePlayers.entries()) {
+    const same = p.mapId === currentMap;
+    html += `<div style="padding:3px 0; border-bottom:1px solid #222; color:${same ? '#69f0ae' : '#bbb'};">
+      ${same ? "🟢" : "🔵"} <b>${escapeHtml(p.name)}</b> (Lv.${p.lvl} ${p.empire})<br>
+      <span style="font-size:10px; color:#999;">${UNIVERSES[p.mapId]?.name || ""}</span>
+    </div>`;
+  }
+  panel.innerHTML = html;
+}
+
+function toggleOnlinePanel() {
+  const el = document.getElementById("online-panel");
+  el.style.display = el.style.display === "block" ? "none" : "block";
+  updateOnlineUI();
+}
+
+function sendChatMessage() {
+  const inp = document.getElementById("chat-input");
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = "";
+  addChat(`[${player.empire}] ${player.name}: ${text}`, "msg-online");
+  sendOnlinePayload({
+    kind: "chat",
+    name: player.name,
+    empire: player.empire,
+    text
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+window.addEventListener("beforeunload", () => {
+  sendOnlinePayload({ kind: "bye" });
+  try { localStorage.removeItem("balpuz2_online_" + peerId); } catch (_) {}
+});
+
 const WORLD_SIZE = 2200;
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -1455,7 +1477,7 @@ const miniCanvas = document.getElementById("minimap-canvas");
 const miniCtx = miniCanvas.getContext("2d");
 const keys = {};
 
-// ==================== GİRİŞ EKRANI & CİHAZ MODU ====================
+// ==================== GİRİŞ EKRANI ====================
 function selectEmpire(el) {
   document.querySelectorAll(".empire-card").forEach(c => c.classList.remove("selected"));
   el.classList.add("selected");
@@ -1468,63 +1490,34 @@ function selectClass(el) {
   selClass = el.dataset.cls;
 }
 
-function selectDeviceMode(mode, el) {
-  selDevice = mode;
-  localStorage.setItem(DEVICE_PREF_KEY, mode);
-  document.querySelectorAll(".device-card").forEach(c => c.classList.remove("selected"));
-  if (el) el.classList.add("selected");
-  document.body.classList.remove("mode-pc", "mode-mobile", "mode-tv");
-  document.body.classList.add("mode-" + mode);
-}
-
 function startGame() {
-  const charName = document.getElementById("input-charname").value.trim() || "BalpuzKahraman";
-  const existing = loadAccountRecord(charName);
-  let loadedFromSave = false;
-  let targetMapIdx = 0;
+  player.name = document.getElementById("input-charname").value.trim() || "BalpuzKahraman";
+  player.empire = selEmpire;
+  player.charClass = selClass;
 
-  if (existing && existing.player) {
-    const p = existing.player;
-    const fresh = createFreshPlayer(charName, p.empire || selEmpire, p.charClass || selClass);
-    player = {
-      ...fresh,
-      ...p,
-      name: charName,
-      sungma: { ...fresh.sungma, ...(p.sungma || {}) },
-      skills: Array.isArray(p.skills) && p.skills.length === 3 ? p.skills : fresh.skills,
-      unlockedKeys: Array.isArray(p.unlockedKeys) ? p.unlockedKeys : [],
-      biologistBonuses: { ...fresh.biologistBonuses, ...(p.biologistBonuses || {}) },
-      alchemy: { ...fresh.alchemy, ...(p.alchemy || {}) },
-      equipment: { ...fresh.equipment, ...(p.equipment || {}) },
-      inventory: Array.isArray(p.inventory) ? p.inventory : fresh.inventory
-    };
-    targetMapIdx = typeof existing.currentMap === "number" && UNIVERSES[existing.currentMap] ? existing.currentMap : 0;
-    loadedFromSave = true;
-  } else {
-    player = createFreshPlayer(charName, selEmpire, selClass);
-    targetMapIdx = 0;
-  }
+  if (selClass === "Savaşçı") { player.str += 4; player.vit += 2; }
+  if (selClass === "Ninja") { player.dex += 5; player.str += 1; }
+  if (selClass === "Sura") { player.int += 4; player.str += 2; }
+  if (selClass === "Şaman") { player.int += 5; player.vit += 1; }
+  if (selClass === "Lycan") { player.dex += 3; player.str += 3; }
 
-  selectDeviceMode(selDevice, null);
+  applyDeviceMode(deviceMode);
   document.getElementById("login-screen").style.display = "none";
   document.getElementById("game-container").style.display = "block";
+  gameStarted = true;
 
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);
 
-  recalcStats(!loadedFromSave);
-  loadMap(targetMapIdx, loadedFromSave);
+  recalcStats(true);
+  loadMap(0);
   updateHUD();
-  saveCurrentAccount(true);
+  broadcastPresence(true);
+  pollOnlinePeers();
 
-  if (loadedFromSave) {
-    addChat(`💾 Kayıtlı hesap yüklendi: ${player.name} (Lv.${player.lvl} • ${player.yang.toLocaleString()} Yang). Tüm eşya ve ilerlemen yerinde!`, "msg-drop");
-  } else {
-    addChat(`Balpuz2 dünyasına hoş geldin ${player.name}! (${player.empire} - ${player.charClass})`, "msg-sys");
-    addChat("5. Seviyeye ulaştığında Öğretmen Eğitimi (Bedensel/Zihinsel vb.) açılacak!", "msg-info");
-  }
+  addChat(`Balpuz2 Online dünyasına hoş geldin ${player.name}! (${player.empire} - ${player.charClass})`, "msg-sys");
+  addChat("5. Seviyeye ulaştığında Öğretmen Eğitimi (Bedensel/Zihinsel vb.) açılacak!", "msg-info");
 
-  checkDoctrineUnlock();
   requestAnimationFrame(gameLoop);
 }
 
@@ -1540,7 +1533,6 @@ function getEquipBonuses() {
     const eq = player.equipment[slot];
     if (!eq) return;
     const db = ITEM_DB[eq.id];
-    if (!db) return;
     const mult = 1 + (eq.plus || 0) * 0.25;
     if (db.atk) b.atk += Math.floor(db.atk * mult);
     if (db.def) b.def += Math.floor(db.def * mult);
@@ -1566,7 +1558,6 @@ function getEquipBonuses() {
     (eq.stones || []).forEach(st => {
       if (!st || st === "broken") return;
       const sdb = ITEM_DB[st];
-      if (!sdb) return;
       if (sdb.stat === "mob") b.mob += sdb.val;
       if (sdb.stat === "crit") b.crit += sdb.val;
       if (sdb.stat === "def") b.def += sdb.val;
@@ -1595,8 +1586,8 @@ function recalcStats(fullHeal = false) {
     player.hp = player.maxHp;
     player.sp = player.maxSp;
   } else {
-    player.hp = Math.min(Math.max(1, player.hp), player.maxHp);
-    player.sp = Math.min(Math.max(0, player.sp), player.maxSp);
+    player.hp = Math.min(player.hp, player.maxHp);
+    player.sp = Math.min(player.sp, player.maxSp);
   }
 
   if (player.lvl >= 50) player.horseTier = 3;
@@ -1678,7 +1669,6 @@ function addStat(s) {
   player.statPoints--;
   recalcStats(false);
   updateHUD();
-  saveCurrentAccount(true);
 }
 
 function addSungMa(s) {
@@ -1686,7 +1676,6 @@ function addSungMa(s) {
   player.sungma[s]++;
   player.champPoints--;
   recalcStats(false);
-  saveCurrentAccount(true);
 }
 
 // ==================== 5. SEVİYE EĞİTİM SEÇİMİ ====================
@@ -1712,7 +1701,6 @@ function checkDoctrineUnlock() {
         modal.style.display = "none";
         recalcStats(false);
         updateHUD();
-        saveCurrentAccount(true);
         addChat(`Eğitim seçildi: ${opt.name}! Yeni becerilerin aktif!`, "msg-rare");
       };
       box.appendChild(card);
@@ -1722,19 +1710,17 @@ function checkDoctrineUnlock() {
 }
 
 // ==================== HARİTA, PORTAL VE ŞEYTAN KULESİ ====================
-function loadMap(idx, keepCoords = false) {
+function loadMap(idx) {
   currentMap = idx;
   const u = UNIVERSES[idx];
-  if (!keepCoords) {
-    player.x = 1100;
-    player.y = 1100;
-  }
+  player.x = 1100;
+  player.y = 1100;
   targetEntity = null;
   autoAttack = false;
   drops = [];
 
   if (u.isTower) {
-    player.towerFloor = player.towerFloor || 1;
+    player.towerFloor = 1;
     document.getElementById("map-title").innerText = `Şeytan Kulesi - ${player.towerFloor}. Kat`;
     document.getElementById("btn-tower-next").style.display = "inline-block";
   } else {
@@ -1744,7 +1730,8 @@ function loadMap(idx, keepCoords = false) {
 
   spawnEntitiesForMap();
   closeWindows();
-  saveCurrentAccount(true);
+  updateOnlineUI();
+  broadcastPresence(true);
   addChat(`${u.name} bölgesine ışınlandın.`, "msg-sys");
 }
 
@@ -1757,7 +1744,7 @@ function advanceTowerFloor() {
   player.towerFloor++;
   document.getElementById("map-title").innerText = `Şeytan Kulesi - ${player.towerFloor}. Kat`;
   spawnEntitiesForMap();
-  saveCurrentAccount(true);
+  broadcastPresence(true);
   addChat(`Şeytan Kulesi ${player.towerFloor}. Kata çıkıldı!`, "msg-sys");
 }
 
@@ -1953,12 +1940,12 @@ function toggleMount() {
   player.mounted = !player.mounted;
   recalcStats(false);
   updateHUD();
-  saveCurrentAccount(true);
+  broadcastPresence(true);
   const names = ["", "Acemi At (Lv.25)", "Zırhlı At (Lv.35)", "Asker At (Lv.50)"];
   addChat(player.mounted ? `${names[player.horseTier]} çağrıldı!` : "Attan inildi.", "msg-info");
 }
 
-// ==================== CANAVAR ÖLÜMÜ VE GANİMET ====================
+// ==================== CANAVAR ÖLÜMÜ VE GANİMET (DROP) ====================
 function killEntity(ent) {
   const idx = entities.indexOf(ent);
   if (idx > -1) entities.splice(idx, 1);
@@ -2018,7 +2005,6 @@ function killEntity(ent) {
     }
     if (ent.dropKey && !player.unlockedKeys.includes(ent.dropKey)) {
       player.unlockedKeys.push(ent.dropKey);
-      saveCurrentAccount(true);
       addChat(`BOSS ANAHTARI KAZANILDI! Yeni evrenin kapısı Işınlayıcıda açıldı!`, "msg-rare");
     }
   }
@@ -2053,7 +2039,6 @@ function pickupDrops(isAutoPet) {
   if (picked) {
     renderInventory();
     updateHUD();
-    saveCurrentAccount(true);
   }
 }
 
@@ -2090,7 +2075,6 @@ function gainExp(amount) {
 // ==================== ENVANTER, KULLANIM & EŞYA SİSTEMLERİ ====================
 function addItem(id, plus = 0, qty = 1) {
   const db = ITEM_DB[id];
-  if (!db) return;
   const stackable = ["mat", "consumable", "scroll", "efsun", "stone"].includes(db.type);
   if (stackable) {
     const ex = player.inventory.find(i => i.id === id);
@@ -2116,7 +2100,7 @@ function renderInventory() {
   ["weapon", "armor", "helmet", "accessory", "sash", "pet"].forEach(slot => {
     const el = document.getElementById(`eq-${slot}`);
     const eq = player.equipment[slot];
-    if (eq && ITEM_DB[eq.id]) {
+    if (eq) {
       const db = ITEM_DB[eq.id];
       el.innerHTML = `
         ${db.icon}
@@ -2136,7 +2120,6 @@ function renderInventory() {
   grid.innerHTML = "";
   player.inventory.forEach((it, idx) => {
     const db = ITEM_DB[it.id];
-    if (!db) return;
     const div = document.createElement("div");
     div.className = "inv-slot";
     div.innerHTML = `
@@ -2158,7 +2141,6 @@ function renderInventory() {
 function clickInventoryItem(idx) {
   const it = player.inventory[idx];
   const db = ITEM_DB[it.id];
-  if (!db) return;
 
   if (db.type === "consumable") {
     if (it.id === "kotu_ruh") {
@@ -2212,7 +2194,6 @@ function clickInventoryItem(idx) {
     }
     renderInventory();
     updateHUD();
-    saveCurrentAccount(true);
     hideTooltip();
     return;
   }
@@ -2229,7 +2210,7 @@ function clickInventoryItem(idx) {
     recalcStats(false);
     renderInventory();
     updateHUD();
-    saveCurrentAccount(true);
+    broadcastPresence(true);
     hideTooltip();
   } else {
     addChat("Bu nesne Demirci veya Biyolog penceresinde kullanılır.", "msg-info");
@@ -2249,7 +2230,7 @@ function unequip(slot) {
   recalcStats(false);
   renderInventory();
   updateHUD();
-  saveCurrentAccount(true);
+  broadcastPresence(true);
   hideTooltip();
 }
 
@@ -2261,7 +2242,6 @@ function convertYangToWon() {
   player.yang -= 100000000;
   player.won += 1;
   renderInventory();
-  saveCurrentAccount(true);
   addChat("100.000.000 Yang -> 1 Won'a dönüştürüldü!", "msg-sys");
 }
 
@@ -2277,7 +2257,7 @@ function getAllEquipItems() {
     if (player.equipment[slot]) list.push({ src: "eq", key: slot, item: player.equipment[slot] });
   });
   player.inventory.forEach((it, idx) => {
-    if (ITEM_DB[it.id] && ["weapon", "armor", "helmet", "accessory", "sash"].includes(ITEM_DB[it.id].type)) {
+    if (["weapon", "armor", "helmet", "accessory", "sash"].includes(ITEM_DB[it.id].type)) {
       list.push({ src: "inv", key: idx, item: it });
     }
   });
@@ -2398,7 +2378,7 @@ function doUpgrade(src, key) {
   renderSmith();
   renderInventory();
   updateHUD();
-  saveCurrentAccount(true);
+  broadcastPresence(true);
 }
 
 function generateRandomEfsun() {
@@ -2451,7 +2431,6 @@ function doEfsun(src, key, mode) {
   recalcStats(false);
   renderSmith();
   renderInventory();
-  saveCurrentAccount(true);
 }
 
 function socketStone(src, key) {
@@ -2477,7 +2456,6 @@ function socketStone(src, key) {
   recalcStats(false);
   renderSmith();
   renderInventory();
-  saveCurrentAccount(true);
 }
 
 function cleanBrokenStone(src, key) {
@@ -2492,7 +2470,6 @@ function cleanBrokenStone(src, key) {
   item.stones[brokenIdx] = null;
   addChat("Kırık Taş Parçası temizlendi!", "msg-drop");
   renderSmith();
-  saveCurrentAccount(true);
 }
 
 // ==================== BECERİ GELİŞİM UI ====================
@@ -2500,7 +2477,7 @@ function getSkillRankLabel(lvl) {
   if (lvl < 17) return `${lvl}`;
   if (lvl <= 26) return `M${lvl - 16}`;
   if (lvl <= 36) return `G${lvl - 26}`;
-  return `P (Perfect)`;
+  return "P (Perfect)";
 }
 
 function renderSkillWindow() {
@@ -2531,7 +2508,6 @@ function upgradeSkillPoint(idx) {
   }
   renderSkillWindow();
   updateHUD();
-  saveCurrentAccount(true);
 }
 
 // ==================== SATICI, BİYOLOG, SİMYA & PORTAL ====================
@@ -2572,7 +2548,6 @@ function renderShop() {
     }
     player.inventory.forEach((it, idx) => {
       const db = ITEM_DB[it.id];
-      if (!db) return;
       let sellPrice = Math.floor((db.price || 500) * 0.75 * (1 + (it.plus || 0) * 0.4));
       if (player.empire === "Shinsoo") sellPrice = Math.floor(sellPrice * 1.10);
 
@@ -2595,7 +2570,6 @@ function buyNpcItem(id, price) {
   else addItem(id, 0, 1);
   renderInventory();
   updateHUD();
-  saveCurrentAccount(true);
   addChat("Satıcıdan satın alındı.", "msg-drop");
 }
 
@@ -2605,7 +2579,6 @@ function sellMarketItem(idx, price) {
   renderShop();
   renderInventory();
   updateHUD();
-  saveCurrentAccount(true);
   addChat(`Pazarda eşya satıldı: +${price.toLocaleString()} Yang`, "msg-drop");
 }
 
@@ -2652,7 +2625,6 @@ function deliverBiologistItem(itemId, need) {
     addChat(`Biyolog: Harika bir örnek! (${player.biologistCount}/${need})`, "msg-drop");
   }
   renderBiologist();
-  saveCurrentAccount(true);
 }
 
 function renderAlchemy() {
@@ -2677,7 +2649,7 @@ function renderAlchemy() {
 function absorbWeaponToSash() {
   const sash = player.equipment.sash;
   if (!sash) return addChat("Önce karakterine bir Omuz Kuşağı takmalısın!", "msg-dmg");
-  const wIdx = player.inventory.findIndex(i => ITEM_DB[i.id] && ITEM_DB[i.id].type === "weapon");
+  const wIdx = player.inventory.findIndex(i => ITEM_DB[i.id].type === "weapon");
   if (wIdx === -1) return addChat("Çantada emdirilecek silah yok!", "msg-dmg");
 
   const w = player.inventory[wIdx];
@@ -2686,7 +2658,6 @@ function absorbWeaponToSash() {
   player.inventory.splice(wIdx, 1);
   recalcStats(false);
   renderAlchemy();
-  saveCurrentAccount(true);
   addChat(`Silah kuşağa emdirildi! (+${Math.floor(wAtk * ITEM_DB[sash.id].absorb)} kalıcı saldırı)`, "msg-rare");
 }
 
@@ -2707,7 +2678,7 @@ function renderPortals() {
           Gerekli: Lv.${u.reqLvl} ${u.reqKey ? (hasKey ? "✅ Boss Anahtarı Var" : "🔒 Önceki Boss Anahtarı Gerekli") : ""}
         </div>
       </div>
-      <button class="btn-small" ${!unlocked ? "disabled" : ""} onclick="loadMap(${idx}, false)">Işınlan</button>
+      <button class="btn-small" ${!unlocked ? "disabled" : ""} onclick="loadMap(${idx})">Işınlan</button>
     `;
     list.appendChild(row);
   });
@@ -2738,7 +2709,6 @@ function closeWindows() {
 
 function showItemTooltip(e, item, hint) {
   const db = ITEM_DB[item.id];
-  if (!db) return;
   const tt = document.getElementById("tooltip");
   const mult = 1 + (item.plus || 0) * 0.25;
   let html = `<div style="color:#f3c65f; font-weight:bold;">${db.name} ${item.plus !== undefined ? "+" + item.plus : ""}</div>`;
@@ -2750,7 +2720,7 @@ function showItemTooltip(e, item, hint) {
     html += `<div style="margin-top:4px; color:#7dff8a;">${item.efsun.map(ef => "• " + ef.label).join("<br>")}</div>`;
   }
   if (item.stones) {
-    html += `<div style="margin-top:4px; color:#40c4ff;">Soketler: ${item.stones.map(s => s === "broken" ? "Kırık Taş" : (s && ITEM_DB[s] ? ITEM_DB[s].name : "Boş")).join(", ")}</div>`;
+    html += `<div style="margin-top:4px; color:#40c4ff;">Soketler: ${item.stones.map(s => s === "broken" ? "Kırık Taş" : (s ? ITEM_DB[s].name : "Boş")).join(", ")}</div>`;
   }
   if (db.desc) html += `<div style="color:#ccc; margin-top:3px;">${db.desc}</div>`;
   html += `<div style="color:#ffd54f; font-size:10.5px; margin-top:4px;">[${hint}]</div>`;
@@ -2816,7 +2786,6 @@ function usePotion(type) {
     addFloatingText(player.x, player.y - 25, `+${m} SP`, "#448aff");
   }
   updateHUD();
-  saveCurrentAccount(true);
 }
 
 function updateHUD() {
@@ -2852,14 +2821,13 @@ function updateHUD() {
     document.getElementById("exp-text").innerText = `${pct.toFixed(2)}%`;
   }
 
-  document.getElementById("tag-doctrine").innerText = `Eğitim: ${player.doctrine || "Yok (Lv.5)"}`;
-  const karmaLabel = player.karma >= 0 ? `Kahraman/Tarafsız (${player.karma})` : `Zalim/Agresif (${player.karma})`;
-  document.getElementById("tag-karma").innerText = `Derece: ${karmaLabel}`;
+  document.getElementById("tag-doctrine").innerText = `Eğitim: ${player.doctrine || "Yok"}`;
+  const karmaLabel = player.karma >= 0 ? `Derece: ${player.karma}` : `Zalim (${player.karma})`;
+  document.getElementById("tag-karma").innerText = karmaLabel;
   document.getElementById("tag-karma").style.color = player.karma < 0 ? "#ff6b6b" : "#ffd573";
 
   const horseNames = ["Yaya", "Acemi At", "Zırhlı At", "Asker At"];
   document.getElementById("tag-mount").innerText = `Binek: ${player.mounted ? horseNames[player.horseTier] : "Yaya"}`;
-  document.getElementById("tag-pet").innerText = player.equipment.pet ? `Pet: Lv.${player.petLvl} (Oto-Yağma)` : "Pet: Yok";
 
   document.getElementById("red-pot-count").innerText = player.redPots;
   document.getElementById("blue-pot-count").innerText = player.bluePots;
@@ -2886,88 +2854,101 @@ function updateHUD() {
   }
 }
 
-// ==================== KONTROLLER (PC, MOBİL & TV) ====================
+// ==================== KONTROLLER (PC + MOBİL JOYSTİCK + TV RAKAMLARI) ====================
 let joyVec = { x: 0, y: 0 };
-const joyBase = document.getElementById("joy-base");
-const joyStick = document.getElementById("joy-stick");
+let activeJoyPointer = null;
 
-if (joyBase && joyStick) {
-  let joyActive = false;
-  const maxR = 34;
+const joyZone = document.getElementById("joystick-zone");
+const joyKnob = document.getElementById("joystick-knob");
 
-  const updateJoy = (clientX, clientY) => {
-    const rect = joyBase.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    let dx = clientX - cx;
-    let dy = clientY - cy;
-    const dist = Math.hypot(dx, dy);
-    if (dist > maxR) {
-      dx = (dx / dist) * maxR;
-      dy = (dy / dist) * maxR;
-    }
-    joyStick.style.left = (33 + dx) + "px";
-    joyStick.style.top = (33 + dy) + "px";
-    joyVec.x = dx / maxR;
-    joyVec.y = dy / maxR;
-  };
-
-  joyBase.addEventListener("touchstart", (e) => {
-    joyActive = true;
-    const t = e.touches[0];
-    updateJoy(t.clientX, t.clientY);
-  }, { passive: true });
-
-  window.addEventListener("touchmove", (e) => {
-    if (!joyActive || !e.touches.length) return;
-    const t = e.touches[0];
-    updateJoy(t.clientX, t.clientY);
-  }, { passive: true });
-
-  window.addEventListener("touchend", () => {
-    joyActive = false;
-    joyVec.x = 0;
-    joyVec.y = 0;
-    joyStick.style.left = "33px";
-    joyStick.style.top = "33px";
-  });
+function handleJoystickMove(clientX, clientY) {
+  const rect = joyZone.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const maxR = 38;
+  let dx = clientX - cx;
+  let dy = clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxR) {
+    dx = (dx / dist) * maxR;
+    dy = (dy / dist) * maxR;
+  }
+  joyKnob.style.left = `${38 + dx}px`;
+  joyKnob.style.top = `${38 + dy}px`;
+  joyVec.x = dx / maxR;
+  joyVec.y = dy / maxR;
+  if (dist > 6) autoAttack = false;
 }
 
-document.getElementById("mob-atk").addEventListener("click", () => {
-  findNearestTarget();
-  autoAttack = true;
-  performAttack();
+function resetJoystick() {
+  activeJoyPointer = null;
+  joyVec = { x: 0, y: 0 };
+  joyKnob.style.left = "38px";
+  joyKnob.style.top = "38px";
+}
+
+joyZone.addEventListener("pointerdown", e => {
+  activeJoyPointer = e.pointerId;
+  joyZone.setPointerCapture(e.pointerId);
+  handleJoystickMove(e.clientX, e.clientY);
+});
+joyZone.addEventListener("pointermove", e => {
+  if (e.pointerId === activeJoyPointer) handleJoystickMove(e.clientX, e.clientY);
+});
+joyZone.addEventListener("pointerup", e => {
+  if (e.pointerId === activeJoyPointer) resetJoystick();
+});
+joyZone.addEventListener("pointercancel", e => {
+  if (e.pointerId === activeJoyPointer) resetJoystick();
 });
 
 window.addEventListener("keydown", e => {
-  keys[e.key.toLowerCase()] = true;
+  if (!gameStarted) return;
+  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+
+  // TV Uzaktan Kumanda Rakam & OK Tuşları
+  if (deviceMode === "tv") {
+    if (["1","2","3","4","5","6","7","8","9","0","enter"].includes(k)) {
+      e.preventDefault();
+    }
+    if (e.key === "5" || k === "enter") {
+      autoAttack = true;
+      performAttack();
+      return;
+    }
+    if (e.key === "0") {
+      openWindow("win-inv");
+      return;
+    }
+  }
+
   if (e.code === "Space") { e.preventDefault(); autoAttack = true; performAttack(); }
   if (e.key === "1") useSkill(0);
-  if (e.key === "2") useSkill(1);
-  if (e.key === "3") useSkill(2);
-  if (e.key === "4") useSkill(3);
-  if (e.key === "5") { autoAttack = true; findNearestTarget(); performAttack(); }
-  if (e.key === "7") usePotion("hp");
-  if (e.key === "9") pickupDrops(false);
-  if (e.key === "0") openWindow("win-inv");
+  if (e.key === "2" && deviceMode !== "tv") useSkill(1);
+  if (e.key === "3" && deviceMode !== "tv") useSkill(2);
+  if (e.key === "4" && deviceMode !== "tv") useSkill(3);
   if (e.key === "F1") { e.preventDefault(); usePotion("hp"); }
   if (e.key === "F2") { e.preventDefault(); usePotion("sp"); }
-  if (e.key.toLowerCase() === "z") pickupDrops(false);
-  if (e.key.toLowerCase() === "i") openWindow("win-inv");
-  if (e.key.toLowerCase() === "c") openWindow("win-char");
-  if (e.key.toLowerCase() === "v") openWindow("win-skill");
+  if (k === "z") pickupDrops(false);
+  if (k === "i") openWindow("win-inv");
+  if (k === "c") openWindow("win-char");
+  if (k === "v") openWindow("win-skill");
 });
 
 window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
-canvas.addEventListener("mousedown", e => {
+canvas.addEventListener("pointerdown", e => {
+  if (!gameStarted) return;
   const rect = canvas.getBoundingClientRect();
   const wx = e.clientX - rect.left + (player.x - canvas.width / 2);
   const wy = e.clientY - rect.top + (player.y - canvas.height / 2);
 
   let clicked = null;
   entities.forEach(ent => {
-    if (Math.hypot(ent.x - wx, ent.y - wy) <= ent.size + 14) clicked = ent;
+    if (Math.hypot(ent.x - wx, ent.y - wy) <= ent.size + 16) clicked = ent;
   });
 
   if (clicked) {
@@ -2986,18 +2967,32 @@ let animTick = 0;
 
 function update() {
   animTick++;
-  let dx = joyVec.x, dy = joyVec.y;
-  if (keys["w"] || keys["arrowup"] || keys["2"]) dy -= 1;
-  if (keys["s"] || keys["arrowdown"] || keys["8"]) dy += 1;
-  if (keys["a"] || keys["arrowleft"] || keys["4"]) dx -= 1;
-  if (keys["d"] || keys["arrowright"] || keys["6"]) dx += 1;
+  let dx = joyVec.x;
+  let dy = joyVec.y;
 
-  if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
+  if (deviceMode === "tv") {
+    // 2=Yukarı, 8=Aşağı, 4=Sol, 6=Sağ, 1/3/7/9=Çapraz
+    if (keys["2"] || keys["arrowup"]) dy -= 1;
+    if (keys["8"] || keys["arrowdown"]) dy += 1;
+    if (keys["4"] || keys["arrowleft"]) dx -= 1;
+    if (keys["6"] || keys["arrowright"]) dx += 1;
+    if (keys["1"]) { dx -= 1; dy -= 1; }
+    if (keys["3"]) { dx += 1; dy -= 1; }
+    if (keys["7"]) { dx -= 1; dy += 1; }
+    if (keys["9"]) { dx += 1; dy += 1; }
+  } else {
+    if (keys["w"] || keys["arrowup"]) dy -= 1;
+    if (keys["s"] || keys["arrowdown"]) dy += 1;
+    if (keys["a"] || keys["arrowleft"]) dx -= 1;
+    if (keys["d"] || keys["arrowright"]) dx += 1;
+  }
+
+  if (dx !== 0 || dy !== 0) {
     autoAttack = false;
-    const len = Math.hypot(dx, dy);
-    const scale = Math.min(1, len);
-    player.x = Math.max(30, Math.min(WORLD_SIZE - 30, player.x + (dx / len) * player.speed * scale));
-    player.y = Math.max(30, Math.min(WORLD_SIZE - 30, player.y + (dy / len) * player.speed * scale));
+    const mag = Math.min(1, Math.hypot(dx, dy));
+    const len = Math.hypot(dx, dy) || 1;
+    player.x = Math.max(30, Math.min(WORLD_SIZE - 30, player.x + (dx / len) * player.speed * mag));
+    player.y = Math.max(30, Math.min(WORLD_SIZE - 30, player.y + (dy / len) * player.speed * mag));
   }
 
   if (autoAttack && targetEntity && targetEntity.hp > 0) performAttack();
@@ -3059,13 +3054,10 @@ function update() {
           targetEntity = null;
           if (player.karma < -1000 && player.inventory.length > 0 && Math.random() < 0.35) {
             const lost = player.inventory.splice(0, 1)[0];
-            if (ITEM_DB[lost.id]) {
-              addChat(`Zalim derecede öldüğün için çantandan ${ITEM_DB[lost.id].name} düştü!`, "msg-dmg");
-            }
+            addChat(`Zalim derecede öldüğün için çantandan ${ITEM_DB[lost.id].name} düştü!`, "msg-dmg");
           } else {
             addChat("Öldün! Güvenli bölgede yeniden dirildin.", "msg-dmg");
           }
-          saveCurrentAccount(true);
         }
       }
     }
@@ -3084,10 +3076,8 @@ function update() {
     if (particles[i].life <= 0) particles.splice(i, 1);
   }
 
-  // Her 5 saniyede bir otomatik kayıt
-  if (animTick % 300 === 0 && document.getElementById("game-container").style.display === "block") {
-    saveCurrentAccount(true);
-  }
+  broadcastPresence(false);
+  if (animTick % 60 === 0) pollOnlinePeers();
 }
 
 function draw() {
@@ -3206,6 +3196,35 @@ function draw() {
     ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 10, bw * Math.max(0, ent.hp / ent.maxHp), 4.5);
   });
 
+  // Aynı Haritadaki Çevrimiçi Uzak Oyuncular
+  getSameMapOnlinePlayers().forEach(rp => {
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 15, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (rp.mounted) {
+      ctx.fillStyle = "#8d6e63";
+      ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 5, 20, 11, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (rp.hasSash) {
+      ctx.strokeStyle = "#ff4081";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(rp.x - 13, rp.y - 5);
+      ctx.quadraticCurveTo(rp.x, rp.y - 20, rp.x + 13, rp.y - 5);
+      ctx.stroke();
+    }
+
+    const rColor = rp.empire === "Shinsoo" ? "#ff5252" : (rp.empire === "Chunjo" ? "#ffd740" : "#448aff");
+    ctx.fillStyle = rColor;
+    ctx.beginPath(); ctx.arc(rp.x, rp.y, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#69f0ae"; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = "#69f0ae";
+    ctx.font = "bold 11.5px Roboto";
+    ctx.textAlign = "center";
+    ctx.fillText(`🌐 Lv.${rp.lvl} ${rp.name}`, rp.x, rp.y - 24);
+  });
+
   drawPlayerAndCompanions();
 
   particles.forEach(p => {
@@ -3310,6 +3329,13 @@ function drawMiniMap() {
     miniCtx.fillRect(ent.x * sx - r / 2, ent.y * sy - r / 2, r, r);
   });
 
+  getSameMapOnlinePlayers().forEach(rp => {
+    miniCtx.fillStyle = "#40c4ff";
+    miniCtx.beginPath();
+    miniCtx.arc(rp.x * sx, rp.y * sy, 3, 0, Math.PI * 2);
+    miniCtx.fill();
+  });
+
   miniCtx.fillStyle = "#69f0ae";
   miniCtx.beginPath();
   miniCtx.arc(player.x * sx, player.y * sy, 3.5, 0, Math.PI * 2);
@@ -3322,25 +3348,6 @@ function gameLoop() {
   updateHUD();
   requestAnimationFrame(gameLoop);
 }
-
-// ==================== BAŞLANGIÇ KAYITLARI & SAYFA KAPATMA KAYDI ====================
-window.addEventListener("beforeunload", () => {
-  if (document.getElementById("game-container").style.display === "block") {
-    saveCurrentAccount(true);
-  }
-});
-
-(function initLoginAccounts() {
-  selectDeviceMode(selDevice, document.querySelector(`.device-card[data-dev="${selDevice}"]`));
-  const lastAcc = localStorage.getItem(LAST_ACCOUNT_KEY);
-  if (lastAcc) {
-    document.getElementById("input-charname").value = lastAcc;
-    const rec = loadAccountRecord(lastAcc);
-    if (rec) applySelectionFromRecord(rec);
-  }
-  renderSavedAccountsUI();
-  onAccountNameInput();
-})();
 </script>
 </body>
 </html>
