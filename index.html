@@ -1,1668 +1,1822 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BALPUZ • Ortak Dünya & Sunucu Sistemi</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  /* Temel sıfırlama ve tipografi */
-  * {
-    box-sizing: border-box;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BALPUZ — Çok Oyunculu Sunucu & RPG</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --panel-bg: rgba(12, 19, 34, 0.86);
+      --panel-border: rgba(120, 175, 255, 0.24);
+      --accent-gold: #ffd166;
+      --accent-cyan: #4cc9f0;
+      --accent-crimson: #ff4d6d;
+      --accent-emerald: #2ec4b6;
+      --text-main: #eef4ff;
+      --text-muted: #9ab0d0;
+    }
 
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    background-color: #090705;
-    color: #efe3c6;
-    font-family: 'Inter', sans-serif;
-    touch-action: none;
-  }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  .font-display {
-    font-family: 'Cinzel', serif;
-  }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
 
-  /* Cam ve antik metalik dokular */
-  .balpuz-panel {
-    background: linear-gradient(165deg, rgba(28, 20, 14, 0.92), rgba(13, 10, 8, 0.95));
-    border: 1px solid rgba(212, 163, 72, 0.45);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 228, 150, 0.14);
-    backdrop-filter: blur(8px);
-  }
+    canvas#gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: crosshair;
+    }
 
-  .balpuz-btn {
-    background: linear-gradient(180deg, #9c6324 0%, #56310d 100%);
-    border: 1px solid #e3b456;
-    color: #fff6de;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 240, 190, 0.35);
-    transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
-  }
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+    }
 
-  .balpuz-btn:hover {
-    filter: brightness(1.12);
-    border-color: #ffe299;
-  }
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+    }
 
-  .balpuz-btn:active {
-    transform: scale(0.96);
-  }
+    .player-card {
+      padding: 10px 14px;
+      min-width: 245px;
+      max-width: 320px;
+    }
 
-  .balpuz-btn-ghost {
-    background: rgba(25, 18, 13, 0.85);
-    border: 1px solid rgba(212, 163, 72, 0.35);
-    color: #e6cfa0;
-    transition: all 0.15s ease;
-  }
+    .player-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
 
-  .balpuz-btn-ghost:hover, .balpuz-btn-ghost.active {
-    background: rgba(140, 88, 28, 0.35);
-    border-color: #f3c65f;
-    color: #fff2cc;
-  }
+    .server-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(76, 201, 240, 0.25), rgba(255, 209, 102, 0.25));
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--accent-gold);
+    }
 
-  /* TV Rakam İpucu Rozetleri */
-  .tv-key-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 5px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    background: linear-gradient(180deg, #f3c65f, #9e6514);
-    color: #160e05;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
-    border: 1px solid rgba(255, 245, 200, 0.65);
-  }
+    .player-name-row {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
 
-  /* Özel ince kaydırma çubuğu */
-  ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
-  }
-  ::-webkit-scrollbar-track {
-    background: rgba(15, 11, 8, 0.6);
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(180, 132, 54, 0.5);
-    border-radius: 999px;
-  }
-</style>
-</head>
-<body>
+    .bar-wrap {
+      margin-top: 5px;
+    }
 
-<!-- ==================== GİRİŞ & BALPUZ SUNUCU LOBİSİ ==================== -->
-<div id="lobby-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_25%,#3b1f12_0%,#140c08_58%,#060403_100%)] overflow-y-auto">
-  <div class="balpuz-panel w-full max-w-xl rounded-2xl p-5 sm:p-7 my-auto">
-    <!-- Başlık ve Sabit BALPUZ Sunucu Göstergesi -->
-    <div class="text-center mb-5">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold tracking-wider uppercase mb-2">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>Tek Sunucu • BALPUZ</span>
-      </div>
-      <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-widest bg-gradient-to-b from-amber-100 via-amber-400 to-amber-700 bg-clip-text text-transparent drop-shadow">
-        BALPUZ
-      </h1>
-      <p class="text-xs sm:text-sm text-amber-200/75 mt-1">
-        Ortak Dünya • Kristal Toplama, Atılma &amp; Düello Meydanı
-      </p>
-    </div>
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
 
-    <!-- Karakter Adı -->
-    <div class="mb-4">
-      <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300/90 mb-1.5">
-        Karakter Adı
-      </label>
-      <div class="flex gap-2">
-        <input
-          id="nickname-input"
-          type="text"
-          maxlength="16"
-          placeholder="Örn: BalpuzKral"
-          class="flex-1 rounded-xl bg-black/60 border border-amber-500/35 px-3.5 py-2.5 text-sm text-amber-50 placeholder-amber-200/30 focus:outline-none focus:border-amber-400"
-        >
-        <button
-          type="button"
-          onclick="randomizeName()"
-          class="balpuz-btn-ghost rounded-xl px-3 py-2 text-xs font-medium"
-          title="Rastgele isim üret"
-        >
-          🎲 Rastgele
-        </button>
-      </div>
-    </div>
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
 
-    <!-- Sunucu ve Bayrak Seçimi (Sunucu Sadece BALPUZ) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-      <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300/90 mb-1.5">
-          Aktif Sunucu
-        </label>
-        <div class="rounded-xl bg-amber-950/50 border border-amber-400/60 px-3.5 py-2.5 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="text-base">🏛️</span>
-            <span class="font-bold text-sm text-amber-300 tracking-wide">BALPUZ</span>
-          </div>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">
-            KİLİTLİ / AKTİF
-          </span>
-        </div>
-      </div>
+    .bar-fill-hp {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #e63946, #ff758f);
+      transition: width 0.14s ease;
+    }
 
-      <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300/90 mb-1.5">
-          Krallık Bayrağı
-        </label>
-        <div class="grid grid-cols-3 gap-1.5" id="empire-selector">
-          <button type="button" data-empire="Shinsoo" onclick="selectEmpire('Shinsoo')" class="empire-btn balpuz-btn-ghost active rounded-xl py-2 text-xs font-semibold flex items-center justify-center gap-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Shinsoo
-          </button>
-          <button type="button" data-empire="Chunjo" onclick="selectEmpire('Chunjo')" class="empire-btn balpuz-btn-ghost rounded-xl py-2 text-xs font-semibold flex items-center justify-center gap-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Chunjo
-          </button>
-          <button type="button" data-empire="Jinno" onclick="selectEmpire('Jinno')" class="empire-btn balpuz-btn-ghost rounded-xl py-2 text-xs font-semibold flex items-center justify-center gap-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Jinno
-          </button>
-        </div>
-      </div>
-    </div>
+    .bar-fill-xp {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3a86ff, #4cc9f0);
+      transition: width 0.18s ease;
+    }
 
-    <!-- Cihaz Algılama ve Manuel Mod Seçimi -->
-    <div class="mb-5">
-      <div class="flex items-center justify-between mb-1.5">
-        <label class="text-xs font-semibold uppercase tracking-wider text-amber-300/90">
-          Kontrol Modu (Cihaz Algılama)
-        </label>
-        <span id="detected-device-badge" class="text-[11px] text-amber-200/70">
-          Algılanan: PC
-        </span>
-      </div>
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" id="mode-btn-pc" onclick="setDeviceMode('pc')" class="balpuz-btn-ghost rounded-xl py-2 px-2 text-xs font-semibold flex flex-col items-center gap-0.5">
-          <span>💻 PC</span>
-          <span class="text-[10px] opacity-75">WASD / Ok + Fare</span>
-        </button>
-        <button type="button" id="mode-btn-mobile" onclick="setDeviceMode('mobile')" class="balpuz-btn-ghost rounded-xl py-2 px-2 text-xs font-semibold flex flex-col items-center gap-0.5">
-          <span>📱 Mobil</span>
-          <span class="text-[10px] opacity-75">Analog + Tuşlar</span>
-        </button>
-        <button type="button" id="mode-btn-tv" onclick="setDeviceMode('tv')" class="balpuz-btn-ghost rounded-xl py-2 px-2 text-xs font-semibold flex flex-col items-center gap-0.5">
-          <span>📺 TV</span>
-          <span class="text-[10px] opacity-75">Sadece Rakamlar</span>
-        </button>
-      </div>
-      <p id="device-hint-text" class="text-[11px] text-amber-200/65 mt-1.5 leading-relaxed">
-        PC Modu: Hareket için <b>WASD</b> veya <b>Yön Tuşları</b>, hedefe/yöne tıklama, <b>Boşluk (Space)</b> ile Darbe, <b>Shift</b> ile Atılma, <b>E</b> ile Kristal/Topla.
-      </p>
-    </div>
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
 
-    <button type="button" onclick="enterBalpuzServer()" class="balpuz-btn w-full py-3.5 rounded-xl font-display font-bold text-base tracking-wider">
-      BALPUZ SUNUCUSUNA GİR
-    </button>
-  </div>
-</div>
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      max-width: 520px;
+    }
 
-<!-- ==================== ANA OYUN SAHNESİ ==================== -->
-<div id="game-view" class="hidden relative w-full h-full">
-  <canvas id="worldCanvas" class="block w-full h-full"></canvas>
+    button.btn {
+      background: rgba(20, 32, 56, 0.9);
+      color: var(--text-main);
+      border: 1px solid rgba(130, 185, 255, 0.3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
 
-  <!-- ÜST SOL: SUNUCU, OYUNCU KARTI VE SKOR -->
-  <div class="fixed top-2.5 left-2.5 z-20 flex flex-col gap-2 max-w-[calc(100vw-160px)] sm:max-w-xs">
-    <div class="balpuz-panel rounded-xl px-3 py-2.5">
-      <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-amber-500/20">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="hud-empire-dot" class="w-3 h-3 rounded-full shrink-0 bg-red-500"></span>
-          <span id="hud-player-name" class="font-bold text-sm text-amber-100 truncate">Oyuncu</span>
-        </div>
-        <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-[10px] font-bold text-amber-300 shrink-0">
-          BALPUZ
-        </span>
-      </div>
+    button.btn:hover {
+      background: rgba(34, 54, 92, 0.95);
+      border-color: var(--accent-cyan);
+    }
 
-      <!-- Can Barı -->
-      <div class="mb-1.5">
-        <div class="flex justify-between text-[11px] text-amber-200/80 mb-0.5">
-          <span>Can (HP)</span>
-          <span id="hud-hp-text">100 / 100</span>
-        </div>
-        <div class="w-full h-2 rounded-full bg-black/70 overflow-hidden border border-amber-500/25">
-          <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-red-700 to-rose-500 transition-all duration-150" style="width: 100%;"></div>
-        </div>
-      </div>
+    button.btn:active {
+      transform: scale(0.96);
+    }
 
-      <!-- Enerji / Atılma Barı -->
-      <div class="mb-2">
-        <div class="flex justify-between text-[11px] text-amber-200/80 mb-0.5">
-          <span>Atılma Enerjisi</span>
-          <span id="hud-stamina-text">100%</span>
-        </div>
-        <div class="w-full h-1.5 rounded-full bg-black/70 overflow-hidden border border-amber-500/20">
-          <div id="hud-stamina-bar" class="h-full bg-gradient-to-r from-amber-600 to-yellow-300 transition-all duration-100" style="width: 100%;"></div>
-        </div>
-      </div>
+    button.btn.active {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.28);
+      color: var(--accent-gold);
+    }
 
-      <!-- Puan ve Bağlı Oyuncu Sayısı -->
-      <div class="flex items-center justify-between text-xs pt-1 border-t border-amber-500/15">
-        <div>
-          <span class="text-amber-200/70">Puan:</span>
-          <span id="hud-score" class="font-bold text-amber-300 ml-1">0</span>
-        </div>
-        <div>
-          <span class="text-amber-200/70">Dünyada:</span>
-          <span id="hud-online-count" class="font-bold text-emerald-300 ml-1">1</span>
-        </div>
-      </div>
-    </div>
-  </div>
+    .online-box {
+      position: fixed;
+      top: 126px;
+      right: 12px;
+      width: 215px;
+      padding: 10px 12px;
+      z-index: 19;
+      display: none;
+    }
 
-  <!-- ÜST SAĞ: MİNİ HARİTA, SES & OYUNCU LİSTESİ BUTONLARI -->
-  <div class="fixed top-2.5 right-2.5 z-20 flex flex-col items-end gap-2">
-    <div class="balpuz-panel rounded-xl p-2 flex flex-col items-center">
-      <div class="flex items-center justify-between w-full px-1 mb-1">
-        <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-300/85">BALPUZ Harita</span>
-        <span id="hud-mode-tag" class="text-[10px] font-bold text-sky-300">PC</span>
-      </div>
-      <canvas id="minimapCanvas" width="128" height="84" class="rounded-lg border border-amber-500/30 bg-[#0d140b]"></canvas>
-      <div class="flex items-center gap-1.5 mt-1.5 w-full">
-        <button type="button" onclick="toggleSound()" id="sound-toggle-btn" class="balpuz-btn-ghost flex-1 py-1 px-2 rounded-lg text-[11px] font-semibold" title="Ses Aç/Kapat">
-          🔊 Ses
-        </button>
-        <button type="button" onclick="togglePlayerList()" class="balpuz-btn-ghost flex-1 py-1 px-2 rounded-lg text-[11px] font-semibold" title="BALPUZ Oyuncuları">
-          👥 Liste
-        </button>
-        <button type="button" onclick="openDeviceSwitcher()" class="balpuz-btn-ghost py-1 px-2 rounded-lg text-[11px] font-semibold" title="Mod Değiştir">
-          ⚙️
-        </button>
-      </div>
-    </div>
+    .online-box.open {
+      display: block;
+    }
 
-    <!-- BALPUZ Çevrimiçi Oyuncular Paneli -->
-    <div id="player-list-panel" class="hidden balpuz-panel rounded-xl p-3 w-56 max-h-56 overflow-y-auto">
-      <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-amber-500/25">
-        <span class="text-xs font-bold text-amber-300">BALPUZ Oyuncuları</span>
-        <button type="button" onclick="togglePlayerList()" class="text-xs text-amber-200/70 hover:text-white">✕</button>
-      </div>
-      <ul id="online-players-ul" class="space-y-1.5 text-xs"></ul>
-    </div>
-  </div>
+    .online-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
 
-  <!-- SOL ALT: KISA OLAY AKIŞI (Sadece PC & TV'de yer kaplar; Mobilde kumandalarla çakışmaz) -->
-  <div id="feed-box" class="fixed bottom-3 left-3 z-20 w-72 max-w-[calc(100vw-24px)] balpuz-panel rounded-xl p-2.5 pointer-events-none hidden sm:block">
-    <div class="text-[10px] font-semibold uppercase tracking-wider text-amber-300/75 mb-1">
-      BALPUZ Dünya Kaydı
-    </div>
-    <div id="feed-messages" class="space-y-1 text-[11.5px] max-h-24 overflow-y-auto leading-snug"></div>
-  </div>
+    .online-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 170px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
 
-  <!-- ==================== MOBİL KONTROLLER (Sadece Mobil Modda Görünür) ==================== -->
-  <div id="mobile-controls" class="hidden fixed inset-x-0 bottom-0 z-30 p-4 flex items-end justify-between pointer-events-none">
-    <!-- Sanal Analog Joystick -->
-    <div id="joystick-zone" class="pointer-events-auto relative w-32 h-32 rounded-full bg-black/55 border-2 border-amber-400/45 shadow-2xl flex items-center justify-center">
-      <div class="w-12 h-12 rounded-full border border-amber-300/20 pointer-events-none"></div>
-      <div id="joystick-knob" class="w-14 h-14 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 border-2 border-amber-100 shadow-lg pointer-events-none transition-transform duration-75" style="transform: translate(0px, 0px);"></div>
-    </div>
+    .online-item {
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-    <!-- Sağ Aksiyon Tuşları -->
-    <div class="pointer-events-auto flex flex-col items-end gap-2.5">
-      <div class="flex gap-2.5">
-        <button
-          type="button"
-          id="mob-collect-btn"
-          class="balpuz-btn-ghost w-14 h-14 rounded-2xl flex flex-col items-center justify-center shadow-xl active:scale-95"
-        >
-          <span class="text-lg">💎</span>
-          <span class="text-[10px] font-bold">Topla</span>
-        </button>
-        <button
-          type="button"
-          id="mob-dash-btn"
-          class="balpuz-btn-ghost w-14 h-14 rounded-2xl flex flex-col items-center justify-center shadow-xl active:scale-95"
-        >
-          <span class="text-lg">💨</span>
-          <span class="text-[10px] font-bold">Atıl</span>
-        </button>
-      </div>
-      <button
-        type="button"
-        id="mob-attack-btn"
-        class="balpuz-btn w-20 h-20 rounded-full flex flex-col items-center justify-center shadow-2xl border-2 border-amber-200/80 active:scale-95"
-      >
-        <span class="text-2xl">⚔️</span>
-        <span class="text-[11px] font-extrabold tracking-wide">DARBE</span>
-      </button>
-    </div>
-  </div>
+    .minimap-wrap {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      width: 148px;
+      height: 148px;
+      padding: 6px;
+      z-index: 18;
+    }
 
-  <!-- ==================== TV RAKAM KONTROL REHBERİ (Sadece TV Modda Rakamlarla Çalışır) ==================== -->
-  <div id="tv-hud" class="hidden fixed bottom-3 inset-x-3 z-30 flex flex-col items-center pointer-events-none">
-    <div class="pointer-events-auto balpuz-panel rounded-2xl px-4 py-3 max-w-2xl w-full">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-bold text-amber-300 tracking-wide">
-          📺 TV Rakam Kontrolü Aktif (Sadece Rakam Tuşları Kullanılır)
-        </span>
-        <span class="text-[11px] text-amber-200/75">
-          Hareket: <b>2, 8, 4, 6</b> (veya <b>1, 3, 7, 9</b> çapraz)
-        </span>
-      </div>
+    canvas#minimapCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      display: block;
+    }
 
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-        <button type="button" onclick="tvAction(2)" class="balpuz-btn-ghost rounded-xl px-2.5 py-2 flex items-center justify-between">
-          <span>Yukarı</span><span class="tv-key-badge">2</span>
-        </button>
-        <button type="button" onclick="tvAction(8)" class="balpuz-btn-ghost rounded-xl px-2.5 py-2 flex items-center justify-between">
-          <span>Aşağı</span><span class="tv-key-badge">8</span>
-        </button>
-        <button type="button" onclick="tvAction(4)" class="balpuz-btn-ghost rounded-xl px-2.5 py-2 flex items-center justify-between">
-          <span>Sol</span><span class="tv-key-badge">4</span>
-        </button>
-        <button type="button" onclick="tvAction(6)" class="balpuz-btn-ghost rounded-xl px-2.5 py-2 flex items-center justify-between">
-          <span>Sağ</span><span class="tv-key-badge">6</span>
-        </button>
-        <button type="button" onclick="tvAction(5)" class="balpuz-btn rounded-xl px-2.5 py-2 flex items-center justify-between">
-          <span>Darbe</span><span class="tv-key-badge">5</span>
-        </button>
-      </div>
+    .toast-area {
+      position: fixed;
+      left: 50%;
+      top: 78px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 25;
+    }
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mt-2">
-        <button type="button" onclick="tvAction(7)" class="balpuz-btn-ghost rounded-xl px-2.5 py-1.5 flex items-center justify-between">
-          <span>Atılma</span><span class="tv-key-badge">7</span>
-        </button>
-        <button type="button" onclick="tvAction(9)" class="balpuz-btn-ghost rounded-xl px-2.5 py-1.5 flex items-center justify-between">
-          <span>Topla</span><span class="tv-key-badge">9</span>
-        </button>
-        <button type="button" onclick="tvAction(1)" class="balpuz-btn-ghost rounded-xl px-2.5 py-1.5 flex items-center justify-between">
-          <span>Şifa/Yenile</span><span class="tv-key-badge">1</span>
-        </button>
-        <button type="button" onclick="tvAction(0)" class="balpuz-btn-ghost rounded-xl px-2.5 py-1.5 flex items-center justify-between">
-          <span>Liste/Ses</span><span class="tv-key-badge">0</span>
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+    .toast {
+      background: rgba(10, 17, 30, 0.92);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      animation: fadeToast 2.4s ease forwards;
+    }
 
-<!-- Hızlı Mod Değiştirme Modalı -->
-<div id="device-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-  <div class="balpuz-panel rounded-2xl p-5 max-w-sm w-full">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="font-display font-bold text-amber-300 text-base">Kontrol Modu</h3>
-      <button type="button" onclick="closeDeviceSwitcher()" class="text-amber-200/70 hover:text-white">✕</button>
-    </div>
-    <div class="space-y-2">
-      <button type="button" onclick="switchActiveMode('pc')" class="balpuz-btn-ghost w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex justify-between items-center">
-        <span>💻 PC (Klavye + Fare)</span><span>WASD / Space</span>
-      </button>
-      <button type="button" onclick="switchActiveMode('mobile')" class="balpuz-btn-ghost w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex justify-between items-center">
-        <span>📱 Mobil (Dokunmatik Tuşlar)</span><span>Joystick + Darbe</span>
-      </button>
-      <button type="button" onclick="switchActiveMode('tv')" class="balpuz-btn-ghost w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex justify-between items-center">
-        <span>📺 TV (Sadece Rakamlar)</span><span>0 - 9 Rakamlar</span>
-      </button>
-    </div>
-  </div>
-</div>
+    @keyframes fadeToast {
+      0% { opacity: 0; transform: translateY(6px); }
+      15% { opacity: 1; transform: translateY(0); }
+      80% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-6px); }
+    }
 
-<script>
-// ==================== 1. SABİTLER VE BALPUZ SUNUCU YAPISI ====================
-const SERVER_NAME = "BALPUZ"; // Tek ve kilitli sunucu adı
-const WORLD_W = 2400;
-const WORLD_H = 1800;
-const CHANNEL_KEY = "balpuz_shared_world_v1";
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
 
-const EMPIRES = {
-  Shinsoo: { color: "#ef4444", glow: "rgba(239, 68, 68, 0.35)", label: "Shinsoo" },
-  Chunjo:  { color: "#f59e0b", glow: "rgba(245, 158, 11, 0.35)", label: "Chunjo" },
-  Jinno:   { color: "#38bdf8", glow: "rgba(56, 189, 248, 0.35)", label: "Jinno" }
-};
+    .modal-backdrop.open {
+      display: flex;
+    }
 
-// Dünya üzerindeki antik sütun / engel noktaları (çarpışma ve gölge üretir)
-const OBSTACLES = [
-  { x: 650, y: 520, r: 44 },
-  { x: 1750, y: 540, r: 48 },
-  { x: 680, y: 1280, r: 46 },
-  { x: 1720, y: 1260, r: 50 },
-  { x: 1200, y: 420, r: 36 },
-  { x: 1200, y: 1380, r: 36 }
-];
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+    }
 
-// Ortam ateşböcekleri / ışık partikülleri
-const AMBIENT_MOTES = Array.from({ length: 42 }, (_, idx) => ({
-  x: ((idx * 373) % (WORLD_W - 120)) + 60,
-  y: ((idx * 521) % (WORLD_H - 120)) + 60,
-  r: 1.8 + (idx % 3) * 0.9,
-  phase: idx * 0.7,
-  speed: 0.25 + (idx % 4) * 0.08
-}));
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
 
-// ==================== 2. SES SENTEZLEYİCİ (WEB AUDIO API) ====================
-class BalpuzAudio {
-  constructor() {
-    this.ctx = null;
-    this.enabled = true;
-  }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--accent-gold);
+    }
 
-  ensureContext() {
-    if (!this.enabled) return null;
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) {
-        this.ctx = new AudioCtx();
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .inv-slot {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(130, 185, 255, 0.22);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .inv-slot.equipped {
+      border-color: var(--accent-emerald);
+      background: rgba(46, 196, 182, 0.1);
+    }
+
+    .inv-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .inv-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .forge-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .forge-item-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .mobile-controls {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 22;
+    }
+
+    body.mode-mobile .mobile-controls {
+      display: block;
+    }
+
+    .joystick-zone {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: rgba(14, 24, 44, 0.65);
+      border: 2px solid rgba(76, 201, 240, 0.45);
+      pointer-events: auto;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .joystick-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #8be9fd, #3a86ff);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      transform: translate(0px, 0px);
+      pointer-events: none;
+    }
+
+    .mobile-pad {
+      position: fixed;
+      right: 172px;
+      bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(2, 62px);
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .mob-btn {
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(16, 27, 48, 0.88);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .mob-btn.atk {
+      background: linear-gradient(135deg, rgba(255, 77, 109, 0.4), rgba(140, 20, 45, 0.85));
+      border-color: #ff758f;
+    }
+
+    .mob-btn.dash {
+      background: linear-gradient(135deg, rgba(76, 201, 240, 0.35), rgba(20, 80, 120, 0.85));
+      border-color: #4cc9f0;
+    }
+
+    .mob-btn.heal {
+      background: linear-gradient(135deg, rgba(46, 196, 182, 0.35), rgba(20, 95, 85, 0.85));
+      border-color: #2ec4b6;
+    }
+
+    .mob-btn.dog {
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.35), rgba(120, 85, 15, 0.85));
+      border-color: #ffd166;
+    }
+
+    .tv-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: none;
+      gap: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      z-index: 22;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    body.mode-tv .tv-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 92vw;
+    }
+
+    .tv-key {
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      color: var(--accent-gold);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(28, 52, 92, 0.92), rgba(5, 8, 16, 0.98));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      padding: 24px;
+    }
+
+    .login-card h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: 1px;
+      color: var(--accent-gold);
+    }
+
+    .login-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(130, 185, 255, 0.35);
+      background: rgba(7, 13, 25, 0.9);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .device-select-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .device-opt {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(130, 185, 255, 0.25);
+      background: rgba(15, 25, 45, 0.8);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .device-opt.selected {
+      border-color: var(--accent-gold);
+      background: rgba(255, 209, 102, 0.16);
+      color: var(--accent-gold);
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #3a86ff, #4cc9f0);
+      color: #050a14;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .minimap-wrap {
+        width: 112px;
+        height: 112px;
+        bottom: 12px;
+        right: 12px;
+      }
+      .mobile-pad {
+        right: 136px;
+        bottom: 18px;
+      }
+      .player-card {
+        min-width: 185px;
+        padding: 8px 10px;
       }
     }
-    if (this.ctx && this.ctx.state === "suspended") {
-      this.ctx.resume().catch(() => {});
-    }
-    return this.ctx;
-  }
+  </style>
+</head>
+<body class="mode-pc">
+  <canvas id="gameCanvas"></canvas>
 
-  playTone(freq, endFreq, duration, type = "triangle", gainVal = 0.08) {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + duration);
+  <div class="hud-top">
+    <div class="panel player-card">
+      <div class="player-header">
+        <span class="server-badge">SUNUCU: BALPUZ</span>
+        <span id="deviceTag" style="font-size:11px; color:var(--accent-cyan); font-weight:700;">PC</span>
+      </div>
+      <div class="player-name-row">
+        <span id="hudPlayerName">Gezgin</span>
+        <span style="color:var(--accent-gold); font-size:12px;">Lv.<span id="hudLevel">1</span></span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>CAN (HP)</span><span id="hudHpText">120 / 120</span></div>
+        <div class="bar-track"><div class="bar-fill-hp" id="hudHpBar"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>TECRÜBE (XP)</span><span id="hudXpText">0 / 100</span></div>
+        <div class="bar-track"><div class="bar-fill-xp" id="hudXpBar"></div></div>
+      </div>
+      <div class="stats-strip">
+        <span>🪙 <span id="hudGold">60</span></span>
+        <span>⚔️ <span id="hudAtk">24</span></span>
+        <span>🐕 <span id="hudDogStatus">Saldırıda</span></span>
+      </div>
+    </div>
 
-      gain.gain.setValueAtTime(gainVal, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+    <div class="hud-actions">
+      <button class="btn" id="btnInv">🎒 Envanter (I)</button>
+      <button class="btn" id="btnForge">🔨 +Basma (U)</button>
+      <button class="btn" id="btnOnline">👥 BALPUZ (<span id="onlineCount">1</span>)</button>
+      <button class="btn" id="btnDeviceCycle">📱 Mod: PC</button>
+      <button class="btn active" id="btnSound">🔊 Ses</button>
+    </div>
+  </div>
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration);
-    } catch (_) {}
-  }
+  <div class="panel online-box" id="onlineBox">
+    <div class="online-title">
+      <span>BALPUZ Oyuncuları</span>
+      <span id="onlineBadgeCount">1</span>
+    </div>
+    <ul class="online-list" id="onlineList"></ul>
+  </div>
 
-  swing() { this.playTone(260, 95, 0.13, "sawtooth", 0.06); }
-  hit() { this.playTone(150, 55, 0.14, "square", 0.07); }
-  dash() { this.playTone(340, 620, 0.16, "sine", 0.07); }
-  pickup() { this.playTone(580, 920, 0.14, "triangle", 0.07); }
-  heal() { this.playTone(420, 660, 0.22, "sine", 0.06); }
-}
+  <div class="toast-area" id="toastArea"></div>
 
-const sfx = new BalpuzAudio();
+  <div class="panel minimap-wrap">
+    <canvas id="minimapCanvas" width="136" height="136"></canvas>
+  </div>
 
-function toggleSound() {
-  sfx.enabled = !sfx.enabled;
-  if (sfx.enabled) sfx.ensureContext();
-  const btn = document.getElementById("sound-toggle-btn");
-  if (btn) btn.innerHTML = sfx.enabled ? "🔊 Ses" : "🔇 Kapalı";
-  pushFeed(sfx.enabled ? "Ses efektleri açıldı." : "Ses efektleri kapatıldı.");
-}
+  <div class="mobile-controls">
+    <div class="joystick-zone" id="joystickZone">
+      <div class="joystick-knob" id="joystickKnob"></div>
+    </div>
+    <div class="mobile-pad">
+      <button class="mob-btn atk" id="mobAtk">⚔️ VUR</button>
+      <button class="mob-btn dash" id="mobDash">💨 ATIL</button>
+      <button class="mob-btn heal" id="mobHeal">🧪 İKSİR</button>
+      <button class="mob-btn dog" id="mobDog">🐕 KÖPEK</button>
+    </div>
+  </div>
 
-// ==================== 3. CİHAZ ALGILAMA VE KONTROL DURUMU ====================
-function detectDeviceType() {
-  const ua = navigator.userAgent || "";
-  const isTV = /smart-tv|smarttv|googletv|appletv|hbbtv|web0s|tizen|viera|bravia|netcast|aftb|roku|console|playstation|xbox/i.test(ua);
-  if (isTV) return "tv";
+  <div class="panel tv-bar">
+    <span><span class="tv-key">2/8/4/6</span> Yön</span>
+    <span><span class="tv-key">1/3</span> Çapraz</span>
+    <span><span class="tv-key">5</span> Saldırı</span>
+    <span><span class="tv-key">7</span> Atıl</span>
+    <span><span class="tv-key">9</span> İksir</span>
+    <span><span class="tv-key">0</span> Envanter</span>
+  </div>
 
-  const hasTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
-  const isSmallScreen = window.innerWidth <= 900;
-  const isMobileUA = /android|iphone|ipad|ipod|mobile|opera mini|iemobile/i.test(ua);
-  if (isMobileUA || (hasTouch && isSmallScreen)) return "mobile";
+  <div class="modal-backdrop" id="invModal">
+    <div class="panel modal-card">
+      <div class="modal-head">
+        <h2>🎒 BALPUZ Envanteri</h2>
+        <button class="btn" id="closeInv">✕ Kapat</button>
+      </div>
+      <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);">
+        Silahları kuşanabilir, iksir içebilir veya Metin Taşlarından düşen +Basma Taşlarını Demirci'de kullanabilirsin.
+      </p>
+      <div class="inv-grid" id="invGrid"></div>
+    </div>
+  </div>
 
-  return "pc";
-}
+  <div class="modal-backdrop" id="forgeModal">
+    <div class="panel modal-card">
+      <div class="modal-head">
+        <h2>🔨 BALPUZ +Basma Demircisi</h2>
+        <button class="btn" id="closeForge">✕ Kapat</button>
+      </div>
+      <div class="forge-box" id="forgeContent"></div>
+    </div>
+  </div>
 
-let detectedDevice = detectDeviceType();
-let activeControlMode = detectedDevice;
-let selectedEmpire = "Shinsoo";
+  <div class="login-overlay" id="loginOverlay">
+    <div class="panel login-card">
+      <h1>BALPUZ</h1>
+      <p>
+        Sadece <strong>BALPUZ</strong> sunucusuna bağlan. Aynı tarayıcıda açılan diğer BALPUZ pencereleriyle aynı haritada karşılaşır, Metin Taşı kırar ve sadık köpeğinle savaşabilirsin.
+      </p>
+      <div class="field-group">
+        <label for="nickInput">Oyuncu Adı</label>
+        <input type="text" id="nickInput" maxlength="16" placeholder="Oyuncu adını gir..." />
+      </div>
+      <div class="field-group">
+        <label>Cihaz Kontrol Modu (Otomatik algılanır, istersen seç)</label>
+        <div class="device-select-row">
+          <div class="device-opt selected" data-dev="pc">🖥️ PC</div>
+          <div class="device-opt" data-dev="mobile">📱 Mobil</div>
+          <div class="device-opt" data-dev="tv">📺 TV (Rakam)</div>
+        </div>
+      </div>
+      <button class="start-btn" id="startGameBtn">BALPUZ SUNUCUSUNA GİR</button>
+    </div>
+  </div>
 
-function updateDeviceUI() {
-  const badge = document.getElementById("detected-device-badge");
-  const hint = document.getElementById("device-hint-text");
-  const modeTag = document.getElementById("hud-mode-tag");
+  <script>
+    (() => {
+      const SERVER_NAME = "BALPUZ";
+      const WORLD_W = 2200;
+      const WORLD_H = 1600;
+      const CHANNEL_NAME = "BALPUZ_SHARED_SERVER_V1";
 
-  const labels = { pc: "PC", mobile: "Mobil", tv: "TV (Rakamlar)" };
-  if (badge) badge.textContent = `Algılanan: ${labels[detectedDevice]}`;
-  if (modeTag) modeTag.textContent = labels[activeControlMode];
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const miniCanvas = document.getElementById("minimapCanvas");
+      const mctx = miniCanvas.getContext("2d");
 
-  ["pc", "mobile", "tv"].forEach(m => {
-    const btn = document.getElementById(`mode-btn-${m}`);
-    if (btn) {
-      btn.classList.toggle("active", activeControlMode === m);
-    }
-  });
+      let soundEnabled = true;
+      let audioCtx = null;
+      function playTone(freq, duration = 0.09, type = "sine", gainVal = 0.08) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
 
-  if (hint) {
-    if (activeControlMode === "pc") {
-      hint.innerHTML = "<b>PC Modu:</b> Hareket için <b>WASD / Yön Tuşları</b> veya tıklama, <b>Boşluk</b> Darbe, <b>Shift</b> Atılma, <b>E</b> Kristal Topla.";
-    } else if (activeControlMode === "mobile") {
-      hint.innerHTML = "<b>Mobil Modu:</b> Sol alttaki <b>Analog Joystick</b> ile hareket, sağdaki <b>Darbe / Atıl / Topla</b> dokunmatik tuşları aktif.";
-    } else {
-      hint.innerHTML = "<b>TV Modu:</b> Sadece <b>rakam tuşları</b> kullanılır! Hareket: <b>2, 8, 4, 6</b> (çapraz <b>1, 3, 7, 9</b>), Darbe: <b>5</b>, Atıl: <b>7</b>, Topla: <b>9</b>.";
-    }
-  }
+      function detectDevice() {
+        const ua = navigator.userAgent || "";
+        const isTV = /smart-tv|smarttv|googletv|appletv|hbbtv|netcast|viera|webos|tizen|bravia/i.test(ua);
+        if (isTV) return "tv";
+        const isMobile = /android|iphone|ipad|ipod|mobile/i.test(ua) || ("ontouchstart" in window && window.innerWidth < 900);
+        if (isMobile) return "mobile";
+        return "pc";
+      }
 
-  // Oyun içindeki cihaz arayüzünü uygula
-  const mobCtrl = document.getElementById("mobile-controls");
-  const tvHud = document.getElementById("tv-hud");
-  const feedBox = document.getElementById("feed-box");
+      let deviceMode = detectDevice();
 
-  if (mobCtrl) mobCtrl.classList.toggle("hidden", activeControlMode !== "mobile");
-  if (tvHud) tvHud.classList.toggle("hidden", activeControlMode !== "tv");
+      function applyDeviceMode(mode) {
+        deviceMode = mode;
+        document.body.classList.remove("mode-pc", "mode-mobile", "mode-tv");
+        document.body.classList.add("mode-" + mode);
+        const labels = { pc: "PC", mobile: "MOBİL", tv: "TV" };
+        document.getElementById("deviceTag").textContent = labels[mode] || "PC";
+        document.getElementById("btnDeviceCycle").textContent = "📱 Mod: " + (labels[mode] || "PC");
+        document.querySelectorAll(".device-opt").forEach(el => {
+          el.classList.toggle("selected", el.dataset.dev === mode);
+        });
+      }
+      applyDeviceMode(deviceMode);
 
-  // Mobilde alt köşeler joystick/tuşlara ayrıldığı için kayıt kutusunu gizleyelim
-  if (feedBox) {
-    if (activeControlMode === "mobile") {
-      feedBox.classList.add("hidden");
-    } else {
-      feedBox.classList.remove("hidden");
-      feedBox.classList.add("sm:block");
-    }
-  }
-}
+      document.querySelectorAll(".device-opt").forEach(el => {
+        el.addEventListener("click", () => applyDeviceMode(el.dataset.dev));
+      });
 
-function setDeviceMode(mode) {
-  activeControlMode = mode;
-  updateDeviceUI();
-}
+      document.getElementById("btnDeviceCycle").addEventListener("click", () => {
+        const order = ["pc", "mobile", "tv"];
+        const next = order[(order.indexOf(deviceMode) + 1) % order.length];
+        applyDeviceMode(next);
+        showToast("Kontrol modu değiştirildi: " + next.toUpperCase());
+      });
 
-function switchActiveMode(mode) {
-  activeControlMode = mode;
-  updateDeviceUI();
-  closeDeviceSwitcher();
-  pushFeed(`Kontrol modu değiştirildi: ${mode.toUpperCase()}`);
-}
+      document.getElementById("btnSound").addEventListener("click", (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.classList.toggle("active", soundEnabled);
+        e.currentTarget.textContent = soundEnabled ? "🔊 Ses" : "🔇 Sessiz";
+      });
 
-function openDeviceSwitcher() {
-  document.getElementById("device-modal")?.classList.remove("hidden");
-}
+      function showToast(msg) {
+        const area = document.getElementById("toastArea");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        area.appendChild(el);
+        setTimeout(() => el.remove(), 2400);
+      }
 
-function closeDeviceSwitcher() {
-  document.getElementById("device-modal")?.classList.add("hidden");
-}
+      const pillars = [
+        { x: 520, y: 420, r: 34 },
+        { x: 1680, y: 420, r: 34 },
+        { x: 520, y: 1180, r: 34 },
+        { x: 1680, y: 1180, r: 34 },
+        { x: 1100, y: 360, r: 28 },
+        { x: 1100, y: 1240, r: 28 }
+      ];
 
-function selectEmpire(emp) {
-  selectedEmpire = emp;
-  document.querySelectorAll(".empire-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.empire === emp);
-  });
-}
+      const ambientParticles = Array.from({ length: 65 }, () => ({
+        x: Math.random() * WORLD_W,
+        y: Math.random() * WORLD_H,
+        r: 1.5 + Math.random() * 2.5,
+        vy: -8 - Math.random() * 14,
+        alpha: 0.25 + Math.random() * 0.55
+      }));
 
-function randomizeName() {
-  const prefixes = ["Balpuz", "Shinsoo", "Jinno", "Chunjo", "Ejder", "Kurt", "Ayı", "Kılıç"];
-  const suffixes = ["Bey", "Han", "Kaya", "Rüzgar", "Ateş", "Buz", "Gölge", "Usta"];
-  const n = prefixes[Math.floor(Math.random() * prefixes.length)] + suffixes[Math.floor(Math.random() * suffixes.length)];
-  const inp = document.getElementById("nickname-input");
-  if (inp) inp.value = n;
-}
+      const playerId = "p_" + Math.random().toString(36).slice(2, 9);
+      const player = {
+        id: playerId,
+        name: "Gezgin",
+        x: WORLD_W / 2 - 90,
+        y: WORLD_H / 2 + 40,
+        radius: 20,
+        speed: 245,
+        hp: 120,
+        maxHp: 120,
+        xp: 0,
+        maxXp: 100,
+        level: 1,
+        gold: 60,
+        baseAtk: 16,
+        facing: 0,
+        attackCooldown: 0,
+        dashCooldown: 0,
+        slashAnim: 0,
+        equippedWeaponId: "sword_wood",
+        dogCommandFollow: true
+      };
 
-// ==================== 4. OYUN DÜNYASI VE PAYLAŞIMLI BALPUZ SUNUCUSU ====================
-const player = {
-  id: "p_" + Math.random().toString(36).slice(2, 10),
-  name: "BalpuzGezgini",
-  empire: "Shinsoo",
-  x: WORLD_W * 0.5,
-  y: WORLD_H * 0.5,
-  vx: 0,
-  vy: 0,
-  angle: 0,
-  radius: 18,
-  speed: 3.6,
-  hp: 100,
-  maxHp: 100,
-  stamina: 100,
-  score: 0,
-  attackTimer: 0,
-  swingAnim: 0,
-  dashTimer: 0,
-  invulnTimer: 0,
-  hitFlash: 0,
-  targetPos: null
-};
+      const dog = {
+        x: player.x - 45,
+        y: player.y + 25,
+        radius: 14,
+        speed: 265,
+        attackCooldown: 0,
+        biteAnim: 0,
+        barkTimer: 0
+      };
 
-// Uzak oyuncular (Aynı tarayıcı sekmeleri BroadcastChannel ile, diğer cihazlar için sync)
-const remotePlayers = new Map();
-let broadcastCh = null;
-let lastBroadcastTime = 0;
+      let inventory = [
+        { id: "sword_wood", name: "Balpuz Kılıcı", type: "weapon", plus: 0, atkBonus: 8, count: 1 },
+        { id: "potion_hp", name: "Kırmızı İksir", type: "potion", heal: 45, count: 4 },
+        { id: "stone_upgrade", name: "+Basma Taşı", type: "material", count: 3 }
+      ];
 
-// Dünya kristalleri ve kadim muhafız kristalleri
-let crystals = [];
-let slashEffects = [];
-let particles = [];
-let floatingTexts = [];
-let gameStarted = false;
+      const METIN_TYPES = [
+        { title: "Savaş Metni", color: "#ff595e", glow: "rgba(255,89,94,0.35)", maxHp: 140, xp: 45, gold: 35, stones: 1 },
+        { title: "Gölge Metni", color: "#9b5de5", glow: "rgba(155,93,229,0.35)", maxHp: 210, xp: 70, gold: 55, stones: 2 },
+        { title: "Güneş Metni", color: "#ffca3a", glow: "rgba(255,202,58,0.38)", maxHp: 300, xp: 110, gold: 85, stones: 2 }
+      ];
 
-function initBroadcastChannel() {
-  if (!("BroadcastChannel" in window)) return;
-  try {
-    broadcastCh = new BroadcastChannel(CHANNEL_KEY);
-    broadcastCh.onmessage = (ev) => {
-      const data = ev.data;
-      if (!data || data.server !== SERVER_NAME || data.id === player.id) return;
+      let metinStones = [];
+      let floatingTexts = [];
+      let remotePlayers = new Map();
 
-      if (data.type === "state") {
-        const existed = remotePlayers.has(data.id);
+      function spawnMetinStone(index) {
+        const spots = [
+          { x: 1100, y: 760 },
+          { x: 650, y: 560 },
+          { x: 1560, y: 560 },
+          { x: 680, y: 1050 },
+          { x: 1520, y: 1050 }
+        ];
+        const spot = spots[index % spots.length];
+        const t = METIN_TYPES[index % METIN_TYPES.length];
+        metinStones[index] = {
+          id: "metin_" + index,
+          index,
+          title: t.title,
+          color: t.color,
+          glow: t.glow,
+          x: spot.x + (Math.random() * 60 - 30),
+          y: spot.y + (Math.random() * 60 - 30),
+          radius: 34,
+          hp: t.maxHp,
+          maxHp: t.maxHp,
+          xp: t.xp,
+          gold: t.gold,
+          stones: t.stones,
+          hitFlash: 0,
+          respawnAt: 0
+        };
+      }
+
+      for (let i = 0; i < 5; i++) spawnMetinStone(i);
+
+      function addFloatingText(x, y, text, color = "#ffd166") {
+        floatingTexts.push({ x, y, text, color, life: 1.0, vy: -36 });
+      }
+
+      function getEquippedWeapon() {
+        return inventory.find(i => i.type === "weapon" && i.id === player.equippedWeaponId) || null;
+      }
+
+      function getTotalAtk() {
+        const w = getEquippedWeapon();
+        const plusBonus = w ? (w.plus * 7) : 0;
+        const baseW = w ? w.atkBonus : 0;
+        return player.baseAtk + baseW + plusBonus + (player.level - 1) * 3;
+      }
+
+      function addItem(newItem) {
+        const existing = inventory.find(i => i.id === newItem.id);
+        if (existing) {
+          existing.count += (newItem.count || 1);
+        } else {
+          inventory.push({ ...newItem, count: newItem.count || 1 });
+        }
+        if (document.getElementById("invModal").classList.contains("open")) renderInventory();
+        if (document.getElementById("forgeModal").classList.contains("open")) renderForge();
+      }
+
+      function gainXp(amount) {
+        player.xp += amount;
+        while (player.xp >= player.maxXp) {
+          player.xp -= player.maxXp;
+          player.level += 1;
+          player.maxXp = Math.round(player.maxXp * 1.35);
+          player.maxHp += 20;
+          player.hp = player.maxHp;
+          playTone(660, 0.16, "triangle", 0.1);
+          showToast(`🎉 Seviye Atladın! Yeni Seviye: Lv.${player.level}`);
+          addFloatingText(player.x, player.y - 36, `SEVİYE ${player.level}!`, "#4cc9f0");
+        }
+      }
+
+      function usePotion() {
+        const pot = inventory.find(i => i.id === "potion_hp" && i.count > 0);
+        if (!pot) {
+          showToast("Envanterde Kırmızı İksir kalmadı!");
+          return;
+        }
+        if (player.hp >= player.maxHp) {
+          showToast("Canın zaten dolu!");
+          return;
+        }
+        pot.count -= 1;
+        if (pot.count <= 0) inventory = inventory.filter(i => i.count > 0);
+        const healed = Math.min(player.maxHp - player.hp, pot.heal);
+        player.hp += healed;
+        playTone(520, 0.12, "sine", 0.08);
+        addFloatingText(player.x, player.y - 26, `+${healed} CAN`, "#2ec4b6");
+        updateHud();
+        if (document.getElementById("invModal").classList.contains("open")) renderInventory();
+      }
+
+      function performAttack() {
+        if (player.attackCooldown > 0) return;
+        player.attackCooldown = 0.34;
+        player.slashAnim = 0.18;
+        playTone(230, 0.08, "sawtooth", 0.06);
+
+        const reach = 78;
+        const hitX = player.x + Math.cos(player.facing) * 34;
+        const hitY = player.y + Math.sin(player.facing) * 34;
+        const dmg = getTotalAtk();
+
+        let hitAny = false;
+        for (const m of metinStones) {
+          if (m.hp <= 0) continue;
+          const dist = Math.hypot(m.x - hitX, m.y - hitY);
+          if (dist <= m.radius + reach * 0.65) {
+            damageMetin(m, dmg, "#ffd166");
+            hitAny = true;
+          }
+        }
+
+        for (const [, rp] of remotePlayers) {
+          const dist = Math.hypot(rp.x - hitX, rp.y - hitY);
+          if (dist <= 44) {
+            hitAny = true;
+            addFloatingText(rp.x, rp.y - 24, `-${dmg}`, "#4cc9f0");
+          }
+        }
+
+        if (!hitAny) {
+          playTone(175, 0.06, "triangle", 0.04);
+        }
+        broadcastState();
+      }
+
+      function damageMetin(m, dmg, color) {
+        if (m.hp <= 0) return;
+        m.hp -= dmg;
+        m.hitFlash = 0.12;
+        addFloatingText(m.x + (Math.random() * 20 - 10), m.y - 34, `-${dmg}`, color);
+        playTone(140, 0.08, "square", 0.05);
+
+        if (m.hp <= 0) {
+          m.hp = 0;
+          m.respawnAt = performance.now() + 7000;
+          player.gold += m.gold;
+          gainXp(m.xp);
+          addItem({ id: "stone_upgrade", name: "+Basma Taşı", type: "material", count: m.stones });
+          if (Math.random() < 0.55) {
+            addItem({ id: "potion_hp", name: "Kırmızı İksir", type: "potion", heal: 45, count: 1 });
+          }
+          playTone(440, 0.14, "triangle", 0.09);
+          setTimeout(() => playTone(587, 0.16, "triangle", 0.09), 110);
+          showToast(`💥 ${m.title} kırıldı! +${m.gold} Altın, +${m.xp} XP, +${m.stones} +Basma Taşı`);
+          addFloatingText(m.x, m.y - 50, `+${m.stones} +BASMA TAŞI`, "#ffca3a");
+          updateHud();
+        }
+      }
+
+      function performDash() {
+        if (player.dashCooldown > 0) return;
+        player.dashCooldown = 1.1;
+        const dx = Math.cos(player.facing);
+        const dy = Math.sin(player.facing);
+        player.x = Math.max(40, Math.min(WORLD_W - 40, player.x + dx * 125));
+        player.y = Math.max(40, Math.min(WORLD_H - 40, player.y + dy * 125));
+        playTone(390, 0.09, "sine", 0.07);
+        addFloatingText(player.x, player.y - 24, "ATILMA!", "#4cc9f0");
+      }
+
+      function toggleDogMode() {
+        player.dogCommandFollow = !player.dogCommandFollow;
+        dog.barkTimer = 0.9;
+        playTone(620, 0.08, "sine", 0.07);
+        if (player.dogCommandFollow) {
+          showToast("🐕 Sadık Köpek: Yanında & en yakın Metin Taşına saldırıyor!");
+        } else {
+          showToast("🐕 Sadık Köpek: Bölgeyi koruyor ve havlıyor!");
+        }
+        updateHud();
+      }
+
+      const invModal = document.getElementById("invModal");
+      const forgeModal = document.getElementById("forgeModal");
+
+      function openInventory() {
+        renderInventory();
+        invModal.classList.add("open");
+      }
+
+      function renderInventory() {
+        const grid = document.getElementById("invGrid");
+        grid.innerHTML = "";
+        if (inventory.length === 0) {
+          grid.innerHTML = `<div style="color:var(--text-muted); font-size:13px;">Envanter boş. Metin Taşı kırarak eşya düşürebilirsin.</div>`;
+          return;
+        }
+        inventory.forEach(item => {
+          const slot = document.createElement("div");
+          const isEq = item.type === "weapon" && item.id === player.equippedWeaponId;
+          slot.className = "inv-slot" + (isEq ? " equipped" : "");
+          const titleText = item.type === "weapon" ? `${item.name} +${item.plus}` : item.name;
+          let subText = `Adet: ${item.count}`;
+          if (item.type === "weapon") {
+            subText = `Saldırı: +${item.atkBonus + item.plus * 7} | ${isEq ? "Kuşanıldı" : "Çantada"}`;
+          } else if (item.type === "potion") {
+            subText = `+${item.heal} Can | Adet: ${item.count}`;
+          } else if (item.type === "material") {
+            subText = `Demirci taşı | Adet: ${item.count}`;
+          }
+
+          const btn = document.createElement("button");
+          btn.className = "btn";
+          if (item.type === "weapon") {
+            btn.textContent = isEq ? "Kuşanıldı" : "Kuşan";
+            btn.disabled = isEq;
+            btn.onclick = () => {
+              player.equippedWeaponId = item.id;
+              showToast(`${titleText} kuşandı!`);
+              updateHud();
+              renderInventory();
+            };
+          } else if (item.type === "potion") {
+            btn.textContent = "İç (+Can)";
+            btn.onclick = () => usePotion();
+          } else {
+            btn.textContent = "+Basma'ya Git";
+            btn.onclick = () => {
+              invModal.classList.remove("open");
+              openForge();
+            };
+          }
+
+          slot.innerHTML = `<div><div class="inv-name">${titleText}</div><div class="inv-sub">${subText}</div></div>`;
+          slot.appendChild(btn);
+          grid.appendChild(slot);
+        });
+      }
+
+      function openForge() {
+        renderForge();
+        forgeModal.classList.add("open");
+      }
+
+      function renderForge() {
+        const box = document.getElementById("forgeContent");
+        const weapon = getEquippedWeapon();
+        const stoneItem = inventory.find(i => i.id === "stone_upgrade");
+        const stones = stoneItem ? stoneItem.count : 0;
+
+        if (!weapon) {
+          box.innerHTML = `<div class="forge-item-card">Kuşanılmış silah bulunamadı.</div>`;
+          return;
+        }
+
+        const nextPlus = weapon.plus + 1;
+        const successRate = Math.max(25, 95 - weapon.plus * 10);
+        const goldCost = 25 + weapon.plus * 20;
+        const stoneCost = 1 + Math.floor(weapon.plus / 3);
+
+        box.innerHTML = `
+          <div class="forge-item-card">
+            <div style="font-size:15px; font-weight:800; color:var(--accent-gold); margin-bottom:6px;">
+              ${weapon.name} +${weapon.plus} ➔ +${nextPlus}
+            </div>
+            <div style="font-size:13px; color:var(--text-muted); line-height:1.55;">
+              • Mevcut Silah Hasarı: <strong>+${weapon.atkBonus + weapon.plus * 7}</strong> ➔ Yeni Hasar: <strong>+${weapon.atkBonus + nextPlus * 7}</strong><br/>
+              • Başarı İhtimali: <strong>%${successRate}</strong> (Başarısız olursa silah kırılmaz, sadece taş/altın harcanır)<br/>
+              • Gerekli: <strong>${stoneCost}x +Basma Taşı</strong> (Sende: ${stones}) ve <strong>${goldCost} Altın</strong> (Sende: ${player.gold})
+            </div>
+            <button class="start-btn" id="doUpgradeBtn" style="margin-top:14px;">+BASMA DENEYİMLE (+${nextPlus})</button>
+          </div>
+        `;
+
+        document.getElementById("doUpgradeBtn").onclick = () => {
+          if (stones < stoneCost) {
+            showToast("Yeterli +Basma Taşı yok! Metin Taşı kır.");
+            return;
+          }
+          if (player.gold < goldCost) {
+            showToast("Yeterli altın yok!");
+            return;
+          }
+          player.gold -= goldCost;
+          stoneItem.count -= stoneCost;
+          if (stoneItem.count <= 0) inventory = inventory.filter(i => i.count > 0);
+
+          const roll = Math.random() * 100;
+          if (roll <= successRate) {
+            weapon.plus += 1;
+            playTone(580, 0.14, "triangle", 0.1);
+            setTimeout(() => playTone(780, 0.18, "triangle", 0.1), 110);
+            showToast(`🔨 BAŞARILI! ${weapon.name} +${weapon.plus} seviyesine yükseldi!`);
+            addFloatingText(player.x, player.y - 38, `+${weapon.plus} BAŞARILI!`, "#ffd166");
+          } else {
+            playTone(150, 0.2, "sawtooth", 0.08);
+            showToast(`🔨 +Basma başarısız oldu (${weapon.name} +${weapon.plus} korundu).`);
+            addFloatingText(player.x, player.y - 38, "BAŞARISIZ", "#ff4d6d");
+          }
+          updateHud();
+          renderForge();
+        };
+      }
+
+      document.getElementById("btnInv").onclick = openInventory;
+      document.getElementById("closeInv").onclick = () => invModal.classList.remove("open");
+      document.getElementById("btnForge").onclick = openForge;
+      document.getElementById("closeForge").onclick = () => forgeModal.classList.remove("open");
+
+      const onlineBox = document.getElementById("onlineBox");
+      document.getElementById("btnOnline").onclick = () => {
+        onlineBox.classList.toggle("open");
+        refreshOnlineList();
+      };
+
+      const bc = ("BroadcastChannel" in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+      function broadcastState() {
+        const payload = {
+          type: "state",
+          server: SERVER_NAME,
+          id: player.id,
+          name: player.name,
+          x: player.x,
+          y: player.y,
+          hp: player.hp,
+          maxHp: player.maxHp,
+          level: player.level,
+          weaponPlus: (getEquippedWeapon()?.plus || 0),
+          dogX: dog.x,
+          dogY: dog.y,
+          ts: Date.now()
+        };
+        if (bc) bc.postMessage(payload);
+        try {
+          localStorage.setItem("balpuz_peer_" + player.id, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function handleIncomingPeer(data) {
+        if (!data || data.server !== SERVER_NAME || data.id === player.id) return;
         remotePlayers.set(data.id, {
           ...data,
-          lastSeen: performance.now()
+          lastSeen: Date.now()
         });
-        if (!existed) {
-          pushFeed(`${data.name} (${data.empire}) BALPUZ sunucusuna katıldı.`);
-        }
-      } else if (data.type === "leave") {
-        const prev = remotePlayers.get(data.id);
-        if (prev) pushFeed(`${prev.name} BALPUZ dünyasından ayrıldı.`);
-        remotePlayers.delete(data.id);
-      } else if (data.type === "crystal_collected") {
-        crystals = crystals.filter(c => c.id !== data.crystalId);
-        spawnCrystal();
-      } else if (data.type === "hit_player" && data.targetId === player.id) {
-        applyDamageToLocalPlayer(data.damage, data.attackerName);
-      } else if (data.type === "chat") {
-        pushFeed(data.text);
+        refreshOnlineList();
       }
-    };
-  } catch (_) {}
-}
 
-function broadcastState(force = false) {
-  if (!broadcastCh || !gameStarted) return;
-  const now = performance.now();
-  if (!force && now - lastBroadcastTime < 55) return;
-  lastBroadcastTime = now;
+      if (bc) {
+        bc.onmessage = (ev) => handleIncomingPeer(ev.data);
+      }
 
-  try {
-    broadcastCh.postMessage({
-      type: "state",
-      server: SERVER_NAME,
-      id: player.id,
-      name: player.name,
-      empire: player.empire,
-      mode: activeControlMode,
-      x: Math.round(player.x),
-      y: Math.round(player.y),
-      angle: Number(player.angle.toFixed(2)),
-      hp: Math.round(player.hp),
-      maxHp: player.maxHp,
-      score: player.score,
-      swinging: player.swingAnim > 0,
-      dashing: player.dashTimer > 0
-    });
-  } catch (_) {}
-}
-
-function pruneStaleRemotePlayers() {
-  const now = performance.now();
-  for (const [id, p] of remotePlayers.entries()) {
-    if (now - p.lastSeen > 4500) {
-      remotePlayers.delete(id);
-    }
-  }
-}
-
-function spawnCrystal(customX = null, customY = null) {
-  let x = customX;
-  let y = customY;
-  if (x === null || y === null) {
-    for (let attempt = 0; attempt < 25; attempt++) {
-      x = 140 + Math.random() * (WORLD_W - 280);
-      y = 140 + Math.random() * (WORLD_H - 280);
-      const blocked = OBSTACLES.some(o => Math.hypot(o.x - x, o.y - y) < o.r + 36);
-      if (!blocked) break;
-    }
-  }
-
-  const isRare = Math.random() < 0.25;
-  crystals.push({
-    id: "cr_" + Math.random().toString(36).slice(2, 9),
-    x,
-    y,
-    r: isRare ? 14 : 10,
-    rare: isRare,
-    points: isRare ? 35 : 15,
-    phase: Math.random() * Math.PI * 2
-  });
-}
-
-function seedWorld() {
-  crystals = [];
-  for (let i = 0; i < 24; i++) {
-    spawnCrystal();
-  }
-}
-
-function enterBalpuzServer() {
-  sfx.ensureContext();
-  const input = document.getElementById("nickname-input");
-  const rawName = (input ? input.value : "").trim();
-  player.name = rawName || ("Gezgin_" + Math.floor(100 + Math.random() * 899));
-  player.empire = selectedEmpire;
-  player.hp = player.maxHp;
-  player.stamina = 100;
-  player.score = 0;
-  player.x = WORLD_W * 0.5 + (Math.random() * 140 - 70);
-  player.y = WORLD_H * 0.5 + (Math.random() * 140 - 70);
-
-  document.getElementById("lobby-screen")?.classList.add("hidden");
-  document.getElementById("game-view")?.classList.remove("hidden");
-
-  gameStarted = true;
-  initBroadcastChannel();
-  seedWorld();
-  resizeCanvases();
-  updateDeviceUI();
-  updateHUD();
-  renderPlayerList();
-
-  pushFeed(`BALPUZ sunucusuna bağlandın (${player.empire}).`);
-  broadcastState(true);
-
-  if (broadcastCh) {
-    try {
-      broadcastCh.postMessage({
-        type: "chat",
-        server: SERVER_NAME,
-        id: player.id,
-        text: `⚡ ${player.name} BALPUZ dünyasına giriş yaptı!`
+      window.addEventListener("storage", (ev) => {
+        if (!ev.key || !ev.key.startsWith("balpuz_peer_") || !ev.newValue) return;
+        try {
+          handleIncomingPeer(JSON.parse(ev.newValue));
+        } catch (_) {}
       });
-    } catch (_) {}
-  }
 
-  requestAnimationFrame(loop);
-}
-
-window.addEventListener("beforeunload", () => {
-  if (broadcastCh && gameStarted) {
-    try {
-      broadcastCh.postMessage({ type: "leave", server: SERVER_NAME, id: player.id });
-    } catch (_) {}
-  }
-});
-
-// ==================== 5. KONTROLLER (PC, MOBİL, TV SADECE RAKAMLAR) ====================
-const keysDown = new Set();
-let tvMoveVec = { x: 0, y: 0 };
-let tvMoveTimer = 0;
-let joyVec = { x: 0, y: 0 };
-let joyActive = false;
-
-window.addEventListener("keydown", (e) => {
-  if (!gameStarted) return;
-
-  // TV Modu: Sadece rakam tuşları (0-9 ve Numpad0-9) kullanılır
-  if (activeControlMode === "tv") {
-    const numMatch = e.key.match(/^[0-9]$/);
-    const codeMatch = e.code && e.code.match(/^(?:Digit|Numpad)([0-9])$/);
-    const digitStr = numMatch ? e.key : (codeMatch ? codeMatch[1] : null);
-    if (digitStr !== null) {
-      e.preventDefault();
-      tvAction(parseInt(digitStr, 10));
-    }
-    return;
-  }
-
-  // PC Modu
-  const k = e.key.toLowerCase();
-  keysDown.add(k);
-
-  if (e.code === "Space") {
-    e.preventDefault();
-    triggerAttack();
-  } else if (e.key === "Shift") {
-    e.preventDefault();
-    triggerDash();
-  } else if (k === "e" || k === "f") {
-    triggerCollect();
-  } else if (k === "h") {
-    triggerHeal();
-  }
-});
-
-window.addEventListener("keyup", (e) => {
-  keysDown.delete(e.key.toLowerCase());
-});
-
-// TV Rakam Komutları (0 - 9)
-function tvAction(num) {
-  sfx.ensureContext();
-  const stepDist = 68;
-  const diag = 0.7071;
-
-  switch (num) {
-    case 2: // Yukarı
-      tvMoveVec = { x: 0, y: -1 };
-      tvMoveTimer = 18;
-      player.angle = -Math.PI / 2;
-      break;
-    case 8: // Aşağı
-      tvMoveVec = { x: 0, y: 1 };
-      tvMoveTimer = 18;
-      player.angle = Math.PI / 2;
-      break;
-    case 4: // Sol
-      tvMoveVec = { x: -1, y: 0 };
-      tvMoveTimer = 18;
-      player.angle = Math.PI;
-      break;
-    case 6: // Sağ
-      tvMoveVec = { x: 1, y: 0 };
-      tvMoveTimer = 18;
-      player.angle = 0;
-      break;
-    case 1: // Sol-Yukarı çapraz
-      tvMoveVec = { x: -diag, y: -diag };
-      tvMoveTimer = 18;
-      player.angle = -3 * Math.PI / 4;
-      break;
-    case 3: // Sağ-Yukarı çapraz
-      tvMoveVec = { x: diag, y: -diag };
-      tvMoveTimer = 18;
-      player.angle = -Math.PI / 4;
-      break;
-    case 7: // Atılma
-      triggerDash();
-      break;
-    case 9: // Kristal / Ganimet Topla
-      triggerCollect();
-      break;
-    case 5: // Darbe
-      triggerAttack();
-      break;
-    case 0: // Oyuncu listesini aç/kapat ve ses durumunu bildir
-      togglePlayerList();
-      break;
-    default:
-      break;
-  }
-}
-
-// PC Fare ile yönlenme / tıklama
-const worldCanvas = document.getElementById("worldCanvas");
-const ctx = worldCanvas.getContext("2d");
-const miniCanvas = document.getElementById("minimapCanvas");
-const miniCtx = miniCanvas.getContext("2d");
-
-worldCanvas.addEventListener("pointermove", (e) => {
-  if (!gameStarted || activeControlMode !== "pc") return;
-  const rect = worldCanvas.getBoundingClientRect();
-  const screenX = e.clientX - rect.left;
-  const screenY = e.clientY - rect.top;
-  const camX = player.x - worldCanvas.width / 2;
-  const camY = player.y - worldCanvas.height / 2;
-  const wx = screenX + camX;
-  const wy = screenY + camY;
-  player.angle = Math.atan2(wy - player.y, wx - player.x);
-});
-
-worldCanvas.addEventListener("pointerdown", (e) => {
-  if (!gameStarted || activeControlMode !== "pc") return;
-  const rect = worldCanvas.getBoundingClientRect();
-  const screenX = e.clientX - rect.left;
-  const screenY = e.clientY - rect.top;
-  const camX = player.x - worldCanvas.width / 2;
-  const camY = player.y - worldCanvas.height / 2;
-  const wx = screenX + camX;
-  const wy = screenY + camY;
-
-  player.angle = Math.atan2(wy - player.y, wx - player.x);
-  player.targetPos = { x: wx, y: wy };
-
-  // Yakın bir oyuncu veya kristale tıklandıysa aksiyon al
-  let hitRemote = false;
-  for (const rp of remotePlayers.values()) {
-    if (Math.hypot(rp.x - wx, rp.y - wy) < 36) {
-      hitRemote = true;
-      break;
-    }
-  }
-  if (hitRemote) {
-    triggerAttack();
-  }
-});
-
-// Mobil Sanal Joystick ve Dokunmatik Butonlar
-function setupMobileControls() {
-  const zone = document.getElementById("joystick-zone");
-  const knob = document.getElementById("joystick-knob");
-  if (!zone || !knob) return;
-
-  const maxRadius = 40;
-  let activePointerId = null;
-
-  const updateKnob = (clientX, clientY) => {
-    const r = zone.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    let dx = clientX - cx;
-    let dy = clientY - cy;
-    const dist = Math.hypot(dx, dy);
-    if (dist > maxRadius) {
-      dx = (dx / dist) * maxRadius;
-      dy = (dy / dist) * maxRadius;
-    }
-    knob.style.transform = `translate(${dx}px, ${dy}px)`;
-    joyVec = { x: dx / maxRadius, y: dy / maxRadius };
-    if (dist > 6) {
-      player.angle = Math.atan2(dy, dx);
-    }
-  };
-
-  const resetKnob = () => {
-    joyActive = false;
-    activePointerId = null;
-    joyVec = { x: 0, y: 0 };
-    knob.style.transform = "translate(0px, 0px)";
-  };
-
-  zone.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    sfx.ensureContext();
-    joyActive = true;
-    activePointerId = e.pointerId;
-    zone.setPointerCapture(e.pointerId);
-    updateKnob(e.clientX, e.clientY);
-  });
-
-  zone.addEventListener("pointermove", (e) => {
-    if (!joyActive || e.pointerId !== activePointerId) return;
-    updateKnob(e.clientX, e.clientY);
-  });
-
-  zone.addEventListener("pointerup", (e) => {
-    if (e.pointerId === activePointerId) resetKnob();
-  });
-
-  zone.addEventListener("pointercancel", resetKnob);
-
-  document.getElementById("mob-attack-btn")?.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    triggerAttack();
-  });
-
-  document.getElementById("mob-dash-btn")?.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    triggerDash();
-  });
-
-  document.getElementById("mob-collect-btn")?.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    triggerCollect();
-  });
-}
-
-setupMobileControls();
-
-// ==================== 6. AKSİYONLAR VE SAVAŞ / TOPLAMA ====================
-function triggerAttack() {
-  if (player.attackTimer > 0) return;
-  player.attackTimer = 22;
-  player.swingAnim = 12;
-  sfx.swing();
-
-  // Yakındaki en yakın uzak oyuncuya doğru yönel
-  let nearest = null;
-  let bestDist = 92;
-  for (const rp of remotePlayers.values()) {
-    const d = Math.hypot(rp.x - player.x, rp.y - player.y);
-    if (d < bestDist) {
-      bestDist = d;
-      nearest = rp;
-    }
-  }
-  if (nearest) {
-    player.angle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
-  }
-
-  const reachX = player.x + Math.cos(player.angle) * 34;
-  const reachY = player.y + Math.sin(player.angle) * 34;
-
-  slashEffects.push({
-    x: reachX,
-    y: reachY,
-    angle: player.angle,
-    life: 10,
-    maxLife: 10,
-    color: EMPIRES[player.empire].color
-  });
-
-  // Yakındaki kristalleri de darbeyle toplayabilsin
-  triggerCollect(true);
-
-  // Uzak oyunculara darbe gönder
-  for (const rp of remotePlayers.values()) {
-    const distToSlash = Math.hypot(rp.x - reachX, rp.y - reachY);
-    if (distToSlash <= 46) {
-      const dmg = 18;
-      player.score += 10;
-      addFloatingText(rp.x, rp.y - 26, `-${dmg}`, "#ffd54f");
-      spawnParticles(rp.x, rp.y, EMPIRES[player.empire].color, 10);
-      sfx.hit();
-
-      if (broadcastCh) {
+      function pruneAndSyncPeers() {
+        const now = Date.now();
         try {
-          broadcastCh.postMessage({
-            type: "hit_player",
-            server: SERVER_NAME,
-            attackerId: player.id,
-            attackerName: player.name,
-            targetId: rp.id,
-            damage: dmg
-          });
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("balpuz_peer_") && k !== "balpuz_peer_" + player.id) {
+              const raw = localStorage.getItem(k);
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                if (now - parsed.ts < 5500) {
+                  handleIncomingPeer(parsed);
+                }
+              }
+            }
+          }
         } catch (_) {}
-      }
-      updateHUD();
-    }
-  }
-}
 
-function triggerDash() {
-  if (player.dashTimer > 0 || player.stamina < 30) return;
-  player.stamina -= 30;
-  player.dashTimer = 11;
-  player.invulnTimer = 14;
-  sfx.dash();
-  spawnParticles(player.x, player.y, EMPIRES[player.empire].color, 12);
-  addFloatingText(player.x, player.y - 24, "ATILMA!", "#7dd3fc");
-  updateHUD();
-}
-
-function triggerCollect(silent = false) {
-  let collectedAny = false;
-  for (let i = crystals.length - 1; i >= 0; i--) {
-    const c = crystals[i];
-    if (Math.hypot(c.x - player.x, c.y - player.y) <= c.r + player.radius + 26) {
-      player.score += c.points;
-      // Her kristalde hafif can yenileme
-      player.hp = Math.min(player.maxHp, player.hp + (c.rare ? 15 : 6));
-      spawnParticles(c.x, c.y, c.rare ? "#fde047" : "#34d399", c.rare ? 16 : 9);
-      addFloatingText(c.x, c.y - 14, `+${c.points} Puan`, c.rare ? "#fde047" : "#6ee7b7");
-
-      if (broadcastCh) {
-        try {
-          broadcastCh.postMessage({
-            type: "crystal_collected",
-            server: SERVER_NAME,
-            crystalId: c.id
-          });
-        } catch (_) {}
+        for (const [id, p] of remotePlayers.entries()) {
+          if (now - p.lastSeen > 5500) {
+            remotePlayers.delete(id);
+          }
+        }
+        refreshOnlineList();
       }
 
-      crystals.splice(i, 1);
-      spawnCrystal();
-      collectedAny = true;
-    }
-  }
-
-  if (collectedAny) {
-    sfx.pickup();
-    updateHUD();
-  } else if (!silent) {
-    addFloatingText(player.x, player.y - 20, "Yakında kristal yok", "#cbd5e1");
-  }
-}
-
-function triggerHeal() {
-  if (player.stamina < 25 || player.hp >= player.maxHp) return;
-  player.stamina -= 25;
-  player.hp = Math.min(player.maxHp, player.hp + 25);
-  sfx.heal();
-  spawnParticles(player.x, player.y, "#4ade80", 10);
-  addFloatingText(player.x, player.y - 24, "+25 Can", "#4ade80");
-  updateHUD();
-}
-
-function applyDamageToLocalPlayer(amount, attackerName) {
-  if (player.invulnTimer > 0) return;
-  player.hp = Math.max(0, player.hp - amount);
-  player.invulnTimer = 18;
-  player.hitFlash = 10;
-  spawnParticles(player.x, player.y, "#f87171", 10);
-  addFloatingText(player.x, player.y - 26, `-${amount} (${attackerName})`, "#fca5a5");
-
-  if (player.hp <= 0) {
-    player.hp = player.maxHp;
-    player.stamina = 100;
-    player.x = WORLD_W * 0.5 + (Math.random() * 120 - 60);
-    player.y = WORLD_H * 0.5 + (Math.random() * 120 - 60);
-    player.invulnTimer = 60;
-    pushFeed(`${attackerName} darbesiyle düştün; BALPUZ meydanında yeniden doğdun.`);
-    addFloatingText(player.x, player.y - 30, "YENİDEN DOĞDUN", "#fde047");
-  }
-  updateHUD();
-}
-
-// ==================== 7. FİZİK, GÜNCELLEME VE GRAFİK ÇİZİMİ ====================
-function moveWithCollisions(ent, dx, dy) {
-  const nextX = Math.max(ent.radius + 24, Math.min(WORLD_W - ent.radius - 24, ent.x + dx));
-  const nextY = Math.max(ent.radius + 24, Math.min(WORLD_H - ent.radius - 24, ent.y + dy));
-
-  let resolvedX = nextX;
-  let resolvedY = nextY;
-
-  for (const obs of OBSTACLES) {
-    const minDist = ent.radius + obs.r;
-    const distX = resolvedX - obs.x;
-    const distY = resolvedY - obs.y;
-    const dist = Math.hypot(distX, distY);
-    if (dist < minDist && dist > 0.0001) {
-      const overlap = minDist - dist;
-      resolvedX += (distX / dist) * overlap;
-      resolvedY += (distY / dist) * overlap;
-    }
-  }
-
-  ent.x = resolvedX;
-  ent.y = resolvedY;
-}
-
-function update() {
-  if (!gameStarted) return;
-
-  pruneStaleRemotePlayers();
-
-  // Zamanlayıcılar ve enerji yenilenmesi
-  if (player.attackTimer > 0) player.attackTimer--;
-  if (player.swingAnim > 0) player.swingAnim--;
-  if (player.dashTimer > 0) player.dashTimer--;
-  if (player.invulnTimer > 0) player.invulnTimer--;
-  if (player.hitFlash > 0) player.hitFlash--;
-  player.stamina = Math.min(100, player.stamina + 0.35);
-
-  let moveX = 0;
-  let moveY = 0;
-
-  if (activeControlMode === "pc") {
-    if (keysDown.has("w") || keysDown.has("arrowup")) moveY -= 1;
-    if (keysDown.has("s") || keysDown.has("arrowdown")) moveY += 1;
-    if (keysDown.has("a") || keysDown.has("arrowleft")) moveX -= 1;
-    if (keysDown.has("d") || keysDown.has("arrowright")) moveX += 1;
-
-    if (moveX !== 0 || moveY !== 0) {
-      player.targetPos = null;
-      const len = Math.hypot(moveX, moveY);
-      moveX /= len;
-      moveY /= len;
-      player.angle = Math.atan2(moveY, moveX);
-    } else if (player.targetPos) {
-      const dx = player.targetPos.x - player.x;
-      const dy = player.targetPos.y - player.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 8) {
-        moveX = dx / dist;
-        moveY = dy / dist;
-        player.angle = Math.atan2(dy, dx);
-      } else {
-        player.targetPos = null;
+      function refreshOnlineList() {
+        const total = 1 + remotePlayers.size;
+        document.getElementById("onlineCount").textContent = total;
+        document.getElementById("onlineBadgeCount").textContent = total;
+        const ul = document.getElementById("onlineList");
+        ul.innerHTML = `<li class="online-item"><span>⭐ ${escapeHtml(player.name)} (Sen)</span><span>Lv.${player.level}</span></li>`;
+        for (const [, rp] of remotePlayers) {
+          ul.innerHTML += `<li class="online-item"><span>🟢 ${escapeHtml(rp.name)}</span><span>Lv.${rp.level}</span></li>`;
+        }
       }
-    }
-  } else if (activeControlMode === "mobile") {
-    if (Math.hypot(joyVec.x, joyVec.y) > 0.08) {
-      moveX = joyVec.x;
-      moveY = joyVec.y;
-      player.angle = Math.atan2(moveY, moveX);
-    }
-  } else if (activeControlMode === "tv") {
-    if (tvMoveTimer > 0) {
-      tvMoveTimer--;
-      moveX = tvMoveVec.x;
-      moveY = tvMoveVec.y;
-    }
-  }
 
-  const currentSpeed = player.dashTimer > 0 ? player.speed * 2.8 : player.speed;
-  if (moveX !== 0 || moveY !== 0 || player.dashTimer > 0) {
-    const vx = (moveX !== 0 || moveY !== 0) ? moveX * currentSpeed : Math.cos(player.angle) * currentSpeed;
-    const vy = (moveX !== 0 || moveY !== 0) ? moveY * currentSpeed : Math.sin(player.angle) * currentSpeed;
-    moveWithCollisions(player, vx, vy);
-  }
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
 
-  // Otomatik yakın kristal dokunuş toplama (kolay oynanış için)
-  for (let i = crystals.length - 1; i >= 0; i--) {
-    const c = crystals[i];
-    if (Math.hypot(c.x - player.x, c.y - player.y) <= c.r + player.radius + 6) {
-      triggerCollect(true);
-      break;
-    }
-  }
+      window.addEventListener("beforeunload", () => {
+        try { localStorage.removeItem("balpuz_peer_" + player.id); } catch (_) {}
+      });
 
-  // Efektler ve yüzen yazılar
-  for (let i = slashEffects.length - 1; i >= 0; i--) {
-    slashEffects[i].life--;
-    if (slashEffects[i].life <= 0) slashEffects.splice(i, 1);
-  }
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vx *= 0.93;
-    p.vy *= 0.93;
-    p.life--;
-    if (p.life <= 0) particles.splice(i, 1);
-  }
-  for (let i = floatingTexts.length - 1; i >= 0; i--) {
-    const ft = floatingTexts[i];
-    ft.y -= 0.85;
-    ft.life--;
-    if (ft.life <= 0) floatingTexts.splice(i, 1);
-  }
+      let gameStarted = false;
+      document.getElementById("startGameBtn").addEventListener("click", () => {
+        const rawNick = document.getElementById("nickInput").value.trim();
+        player.name = rawNick || "BALPUZ_Oyuncu";
+        document.getElementById("hudPlayerName").textContent = player.name;
+        document.getElementById("loginOverlay").style.display = "none";
+        gameStarted = true;
+        updateHud();
+        broadcastState();
+        showToast(`🌟 ${SERVER_NAME} sunucusuna hoş geldin, ${player.name}!`);
+      });
 
-  broadcastState(false);
-}
+      const keysDown = new Set();
+      let clickTarget = null;
 
-function drawWorld() {
-  const w = worldCanvas.width;
-  const h = worldCanvas.height;
-  const camX = player.x - w / 2;
-  const camY = player.y - h / 2;
+      const TV_DIR_MAP = {
+        "2": [0, -1],
+        "8": [0, 1],
+        "4": [-1, 0],
+        "6": [1, 0],
+        "1": [-0.707, -0.707],
+        "3": [0.707, -0.707]
+      };
 
-  // Zemin baz rengi
-  ctx.fillStyle = "#172215";
-  ctx.fillRect(0, 0, w, h);
+      window.addEventListener("keydown", (e) => {
+        if (!gameStarted) return;
+        const k = e.key.toLowerCase();
 
-  ctx.save();
-  ctx.translate(-camX, -camY);
+        if (deviceMode === "tv") {
+          if (["1","2","3","4","5","6","7","8","9","0"].includes(e.key)) {
+            e.preventDefault();
+          }
+          if (e.key === "5") { performAttack(); return; }
+          if (e.key === "7") { performDash(); return; }
+          if (e.key === "9") { usePotion(); return; }
+          if (e.key === "0") {
+            if (invModal.classList.contains("open")) invModal.classList.remove("open");
+            else openInventory();
+            return;
+          }
+        }
 
-  // Zemin taş döşeme ızgarası
-  const tileSize = 80;
-  const startX = Math.max(0, Math.floor(camX / tileSize) * tileSize);
-  const endX = Math.min(WORLD_W, Math.ceil((camX + w) / tileSize) * tileSize);
-  const startY = Math.max(0, Math.floor(camY / tileSize) * tileSize);
-  const endY = Math.min(WORLD_H, Math.ceil((camY + h) / tileSize) * tileSize);
+        if (k === "i") {
+          if (invModal.classList.contains("open")) invModal.classList.remove("open");
+          else openInventory();
+          return;
+        }
+        if (k === "u") {
+          if (forgeModal.classList.contains("open")) forgeModal.classList.remove("open");
+          else openForge();
+          return;
+        }
+        if (e.code === "Space") {
+          e.preventDefault();
+          performAttack();
+          return;
+        }
+        if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+          performDash();
+          return;
+        }
+        if (k === "h") {
+          usePotion();
+          return;
+        }
+        if (k === "g") {
+          toggleDogMode();
+          return;
+        }
 
-  for (let gx = startX; gx < endX; gx += tileSize) {
-    for (let gy = startY; gy < endY; gy += tileSize) {
-      const checker = ((gx / tileSize) + (gy / tileSize)) % 2 === 0;
-      ctx.fillStyle = checker ? "#1b2818" : "#162114";
-      ctx.fillRect(gx, gy, tileSize, tileSize);
-      ctx.strokeStyle = "rgba(212, 163, 72, 0.06)";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(gx, gy, tileSize, tileSize);
-    }
-  }
+        keysDown.add(k);
+        clickTarget = null;
+      });
 
-  // Dünya sınır duvarı
-  ctx.strokeStyle = "rgba(243, 198, 95, 0.45)";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(20, 20, WORLD_W - 40, WORLD_H - 40);
+      window.addEventListener("keyup", (e) => {
+        keysDown.delete(e.key.toLowerCase());
+      });
 
-  // Merkez BALPUZ Meydanı ve ışık halkası
-  const cx = WORLD_W * 0.5;
-  const cy = WORLD_H * 0.5;
-  const plazaGrad = ctx.createRadialGradient(cx, cy, 15, cx, cy, 220);
-  plazaGrad.addColorStop(0, "rgba(243, 198, 95, 0.22)");
-  plazaGrad.addColorStop(0.65, "rgba(243, 198, 95, 0.05)");
-  plazaGrad.addColorStop(1, "rgba(243, 198, 95, 0)");
-  ctx.fillStyle = plazaGrad;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 220, 0, Math.PI * 2);
-  ctx.fill();
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!gameStarted || deviceMode === "mobile") return;
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const cam = getCamera();
+        const wx = sx + cam.x;
+        const wy = sy + cam.y;
+        clickTarget = { x: Math.max(30, Math.min(WORLD_W - 30, wx)), y: Math.max(30, Math.min(WORLD_H - 30, wy)) };
+        player.facing = Math.atan2(clickTarget.y - player.y, clickTarget.x - player.x);
+      });
 
-  ctx.strokeStyle = "rgba(243, 198, 95, 0.35)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 175, 0, Math.PI * 2);
-  ctx.stroke();
+      const joyZone = document.getElementById("joystickZone");
+      const joyKnob = document.getElementById("joystickKnob");
+      let joyActiveId = null;
+      let joyVec = { x: 0, y: 0 };
 
-  ctx.fillStyle = "rgba(255, 226, 150, 0.55)";
-  ctx.font = "700 13px Cinzel";
-  ctx.textAlign = "center";
-  ctx.fillText("BALPUZ MEYDANI", cx, cy - 184);
+      joyZone.addEventListener("pointerdown", (e) => {
+        joyActiveId = e.pointerId;
+        joyZone.setPointerCapture(e.pointerId);
+        updateJoystick(e);
+      });
 
-  // Ortam ışık zerrecikleri
-  const t = performance.now() * 0.002;
-  for (const m of AMBIENT_MOTES) {
-    const mx = m.x + Math.cos(t * m.speed + m.phase) * 18;
-    const my = m.y + Math.sin(t * m.speed + m.phase) * 18;
-    ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
-    ctx.beginPath();
-    ctx.arc(mx, my, m.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
+      joyZone.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== joyActiveId) return;
+        updateJoystick(e);
+      });
 
-  // Kristaller
-  for (const c of crystals) {
-    const bob = Math.sin(t * 2.4 + c.phase) * 3.5;
-    const glowR = c.rare ? 26 : 18;
-    const g = ctx.createRadialGradient(c.x, c.y + bob, 2, c.x, c.y + bob, glowR);
-    if (c.rare) {
-      g.addColorStop(0, "rgba(253, 224, 71, 0.65)");
-      g.addColorStop(1, "rgba(253, 224, 71, 0)");
-    } else {
-      g.addColorStop(0, "rgba(52, 211, 153, 0.55)");
-      g.addColorStop(1, "rgba(52, 211, 153, 0)");
-    }
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(c.x, c.y + bob, glowR, 0, Math.PI * 2);
-    ctx.fill();
+      function endJoystick(e) {
+        if (e.pointerId !== joyActiveId) return;
+        joyActiveId = null;
+        joyVec = { x: 0, y: 0 };
+        joyKnob.style.transform = "translate(0px, 0px)";
+      }
 
-    // Elmas / Kristal şekli
-    ctx.fillStyle = c.rare ? "#fde047" : "#34d399";
-    ctx.beginPath();
-    ctx.moveTo(c.x, c.y - c.r + bob);
-    ctx.lineTo(c.x + c.r * 0.75, c.y + bob);
-    ctx.lineTo(c.x, c.y + c.r + bob);
-    ctx.lineTo(c.x - c.r * 0.75, c.y + bob);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-  }
+      joyZone.addEventListener("pointerup", endJoystick);
+      joyZone.addEventListener("pointercancel", endJoystick);
 
-  // Kadim Sütunlar (Gölgeli 2.5D)
-  for (const obs of OBSTACLES) {
-    // Gölge
-    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-    ctx.beginPath();
-    ctx.ellipse(obs.x + 8, obs.y + 12, obs.r * 1.05, obs.r * 0.75, 0, 0, Math.PI * 2);
-    ctx.fill();
+      function updateJoystick(e) {
+        const rect = joyZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = 38;
+        let dx = e.clientX - cx;
+        let dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joyVec.x = dx / maxR;
+        joyVec.y = dy / maxR;
+      }
 
-    const grad = ctx.createRadialGradient(obs.x - obs.r * 0.3, obs.y - obs.r * 0.3, 6, obs.x, obs.y, obs.r);
-    grad.addColorStop(0, "#78716c");
-    grad.addColorStop(0.65, "#44403c");
-    grad.addColorStop(1, "#1c1917");
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(243, 198, 95, 0.32)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
+      document.getElementById("mobAtk").addEventListener("click", performAttack);
+      document.getElementById("mobDash").addEventListener("click", performDash);
+      document.getElementById("mobHeal").addEventListener("click", usePotion);
+      document.getElementById("mobDog").addEventListener("click", toggleDogMode);
 
-  // Uzak oyuncular (Diğer BALPUZ oyuncuları)
-  for (const rp of remotePlayers.values()) {
-    drawCharacter(rp, false);
-  }
+      function updateHud() {
+        document.getElementById("hudLevel").textContent = player.level;
+        document.getElementById("hudHpText").textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+        document.getElementById("hudHpBar").style.width = `${Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100))}%`;
+        document.getElementById("hudXpText").textContent = `${Math.floor(player.xp)} / ${player.maxXp}`;
+        document.getElementById("hudXpBar").style.width = `${Math.max(0, Math.min(100, (player.xp / player.maxXp) * 100))}%`;
+        document.getElementById("hudGold").textContent = player.gold;
+        document.getElementById("hudAtk").textContent = getTotalAtk();
+        document.getElementById("hudDogStatus").textContent = player.dogCommandFollow ? "Saldırıda" : "Koruma";
+      }
 
-  // Yerel oyuncu
-  drawCharacter(player, true);
+      function getCamera() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = Math.max(0, Math.min(WORLD_W - w, player.x - w / 2));
+        const cy = Math.max(0, Math.min(WORLD_H - h, player.y - h / 2));
+        return { x: cx, y: cy };
+      }
 
-  // Kılıç / Darbe yay efekti
-  for (const s of slashEffects) {
-    const alpha = s.life / s.maxLife;
-    ctx.save();
-    ctx.translate(s.x, s.y);
-    ctx.rotate(s.angle);
-    ctx.strokeStyle = s.color;
-    ctx.globalAlpha = alpha;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(0, 0, 26, -0.85, 0.85);
-    ctx.stroke();
-    ctx.restore();
-  }
+      let lastTime = performance.now();
+      let syncTimer = 0;
 
-  // Partiküller
-  for (const p of particles) {
-    ctx.globalAlpha = Math.max(0, p.life / 28);
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size || 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
+      function update(dt) {
+        if (!gameStarted) return;
 
-  // Yüzen yazılar
-  for (const ft of floatingTexts) {
-    ctx.globalAlpha = Math.min(1, ft.life / 20);
-    ctx.font = "700 13px Inter";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#000000";
-    ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
-    ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, ft.x, ft.y);
-  }
-  ctx.globalAlpha = 1;
+        player.attackCooldown = Math.max(0, player.attackCooldown - dt);
+        player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+        player.slashAnim = Math.max(0, player.slashAnim - dt);
+        dog.attackCooldown = Math.max(0, dog.attackCooldown - dt);
+        dog.biteAnim = Math.max(0, dog.biteAnim - dt);
+        dog.barkTimer = Math.max(0, dog.barkTimer - dt);
 
-  ctx.restore();
+        const now = performance.now();
+        for (const m of metinStones) {
+          if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
+          if (m.hp <= 0 && m.respawnAt > 0 && now >= m.respawnAt) {
+            spawnMetinStone(m.index);
+            addFloatingText(metinStones[m.index].x, metinStones[m.index].y - 44, `${metinStones[m.index].title} DÜŞTÜ!`, "#ff595e");
+          }
+        }
 
-  // Hafif vinyet gölgelendirme
-  const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.32, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-  vig.addColorStop(0, "rgba(0,0,0,0)");
-  vig.addColorStop(1, "rgba(0,0,0,0.42)");
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, w, h);
+        let mx = 0;
+        let my = 0;
 
-  drawMinimap();
-}
+        if (deviceMode === "tv") {
+          for (const [k, vec] of Object.entries(TV_DIR_MAP)) {
+            if (keysDown.has(k)) {
+              mx += vec[0];
+              my += vec[1];
+            }
+          }
+        } else if (deviceMode === "mobile") {
+          mx = joyVec.x;
+          my = joyVec.y;
+        } else {
+          if (keysDown.has("w") || keysDown.has("arrowup")) my -= 1;
+          if (keysDown.has("s") || keysDown.has("arrowdown")) my += 1;
+          if (keysDown.has("a") || keysDown.has("arrowleft")) mx -= 1;
+          if (keysDown.has("d") || keysDown.has("arrowright")) mx += 1;
+        }
 
-function drawCharacter(ent, isLocal) {
-  const emp = EMPIRES[ent.empire] || EMPIRES.Shinsoo;
-  const r = ent.radius || 18;
+        const mag = Math.hypot(mx, my);
+        if (mag > 0.05) {
+          const nx = mx / mag;
+          const ny = my / mag;
+          const factor = deviceMode === "mobile" ? Math.min(1, mag) : 1;
+          player.x += nx * player.speed * factor * dt;
+          player.y += ny * player.speed * factor * dt;
+          player.facing = Math.atan2(ny, nx);
+        } else if (clickTarget) {
+          const dx = clickTarget.x - player.x;
+          const dy = clickTarget.y - player.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 6) {
+            player.x += (dx / d) * player.speed * dt;
+            player.y += (dy / d) * player.speed * dt;
+            player.facing = Math.atan2(dy, dx);
+          } else {
+            clickTarget = null;
+          }
+        }
 
-  // Zemin gölgesi
-  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-  ctx.beginPath();
-  ctx.ellipse(ent.x, ent.y + r * 0.85, r * 0.95, r * 0.45, 0, 0, Math.PI * 2);
-  ctx.fill();
+        player.x = Math.max(32, Math.min(WORLD_W - 32, player.x));
+        player.y = Math.max(32, Math.min(WORLD_H - 32, player.y));
+        for (const p of pillars) {
+          const dx = player.x - p.x;
+          const dy = player.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = player.radius + p.r;
+          if (dist < minDist && dist > 0.001) {
+            player.x = p.x + (dx / dist) * minDist;
+            player.y = p.y + (dy / dist) * minDist;
+          }
+        }
 
-  // Atılma izi halkası
-  if (ent.dashTimer > 0 || ent.dashing) {
-    ctx.strokeStyle = "rgba(125, 211, 252, 0.75)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(ent.x, ent.y, r + 8, 0, Math.PI * 2);
-    ctx.stroke();
-  }
+        let targetStone = null;
+        if (player.dogCommandFollow) {
+          let bestDist = 360;
+          for (const m of metinStones) {
+            if (m.hp <= 0) continue;
+            const d = Math.hypot(m.x - dog.x, m.y - dog.y);
+            if (d < bestDist) {
+              bestDist = d;
+              targetStone = m;
+            }
+          }
+        }
 
-  // Gövde
-  const grad = ctx.createRadialGradient(ent.x - r * 0.3, ent.y - r * 0.35, 3, ent.x, ent.y, r);
-  if (ent.hitFlash > 0) {
-    grad.addColorStop(0, "#ffffff");
-    grad.addColorStop(1, "#ef4444");
-  } else {
-    grad.addColorStop(0, "#ffffff");
-    grad.addColorStop(0.32, emp.color);
-    grad.addColorStop(1, "#120c08");
-  }
+        if (targetStone) {
+          const dx = targetStone.x - dog.x;
+          const dy = targetStone.y - dog.y;
+          const dist = Math.hypot(dx, dy);
+          const attackRange = targetStone.radius + dog.radius + 14;
+          if (dist > attackRange) {
+            dog.x += (dx / dist) * dog.speed * dt;
+            dog.y += (dy / dist) * dog.speed * dt;
+          } else if (dog.attackCooldown <= 0) {
+            dog.attackCooldown = 0.85;
+            dog.biteAnim = 0.2;
+            const dogDmg = Math.max(6, Math.round(getTotalAtk() * 0.45));
+            damageMetin(targetStone, dogDmg, "#ffca3a");
+          }
+        } else {
+          const followX = player.x - Math.cos(player.facing) * 44;
+          const followY = player.y - Math.sin(player.facing) * 44 + 14;
+          const dx = followX - dog.x;
+          const dy = followY - dog.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 16) {
+            dog.x += (dx / dist) * Math.min(dog.speed, dist * 5.2) * dt;
+            dog.y += (dy / dist) * Math.min(dog.speed, dist * 5.2) * dt;
+          }
+        }
 
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(ent.x, ent.y, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = isLocal ? "#fde68a" : "#f8fafc";
-  ctx.lineWidth = isLocal ? 2.5 : 1.8;
-  ctx.stroke();
+        for (const pt of ambientParticles) {
+          pt.y += pt.vy * dt;
+          if (pt.y < 0) {
+            pt.y = WORLD_H;
+            pt.x = Math.random() * WORLD_W;
+          }
+        }
 
-  // Silah / yön göstergesi
-  const swingOffset = (ent.swingAnim > 0 || ent.swinging) ? Math.sin(performance.now() * 0.05) * 0.65 : 0;
-  const ang = (ent.angle || 0) + swingOffset;
-  const wx = ent.x + Math.cos(ang) * (r + 12);
-  const wy = ent.y + Math.sin(ang) * (r + 12);
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.life -= dt * 1.15;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
 
-  ctx.strokeStyle = "#f8fafc";
-  ctx.lineWidth = 3.5;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(ent.x + Math.cos(ang) * (r * 0.5), ent.y + Math.sin(ang) * (r * 0.5));
-  ctx.lineTo(wx, wy);
-  ctx.stroke();
+        syncTimer += dt;
+        if (syncTimer >= 0.14) {
+          syncTimer = 0;
+          broadcastState();
+          pruneAndSyncPeers();
+        }
+      }
 
-  // İsim etiketi
-  ctx.font = isLocal ? "700 12px Inter" : "600 11.5px Inter";
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#000000";
-  ctx.fillText(ent.name, ent.x + 1, ent.y - r - 12);
-  ctx.fillStyle = isLocal ? "#fde047" : "#f1f5f9";
-  ctx.fillText(ent.name, ent.x, ent.y - r - 13);
+      function render() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const cam = getCamera();
 
-  // Uzak oyuncuda mini can çubuğu
-  if (!isLocal && typeof ent.hp === "number" && ent.maxHp) {
-    const bw = 34;
-    const ratio = Math.max(0, Math.min(1, ent.hp / ent.maxHp));
-    ctx.fillStyle = "rgba(0,0,0,0.75)";
-    ctx.fillRect(ent.x - bw / 2, ent.y - r - 8, bw, 4);
-    ctx.fillStyle = "#ef4444";
-    ctx.fillRect(ent.x - bw / 2, ent.y - r - 8, bw * ratio, 4);
-  }
-}
+        ctx.save();
+        ctx.translate(-cam.x, -cam.y);
 
-function drawMinimap() {
-  const mw = miniCanvas.width;
-  const mh = miniCanvas.height;
-  miniCtx.fillStyle = "#0c130a";
-  miniCtx.fillRect(0, 0, mw, mh);
+        const bgGrad = ctx.createRadialGradient(WORLD_W / 2, WORLD_H / 2, 120, WORLD_W / 2, WORLD_H / 2, 1300);
+        bgGrad.addColorStop(0, "#152540");
+        bgGrad.addColorStop(0.6, "#0d172a");
+        bgGrad.addColorStop(1, "#070c17");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-  const sx = mw / WORLD_W;
-  const sy = mh / WORLD_H;
+        const tile = 90;
+        ctx.strokeStyle = "rgba(130, 185, 255, 0.055)";
+        ctx.lineWidth = 1;
+        const startX = Math.floor(cam.x / tile) * tile;
+        const endX = Math.min(WORLD_W, cam.x + canvas.width + tile);
+        const startY = Math.floor(cam.y / tile) * tile;
+        const endY = Math.min(WORLD_H, cam.y + canvas.height + tile);
 
-  // Kristaller
-  for (const c of crystals) {
-    miniCtx.fillStyle = c.rare ? "#fde047" : "#34d399";
-    miniCtx.fillRect(c.x * sx - 1, c.y * sy - 1, 2.5, 2.5);
-  }
+        for (let x = startX; x <= endX; x += tile) {
+          ctx.beginPath();
+          ctx.moveTo(x, startY);
+          ctx.lineTo(x, endY);
+          ctx.stroke();
+        }
+        for (let y = startY; y <= endY; y += tile) {
+          ctx.beginPath();
+          ctx.moveTo(startX, y);
+          ctx.lineTo(endX, y);
+          ctx.stroke();
+        }
 
-  // Diğer oyuncular
-  for (const rp of remotePlayers.values()) {
-    miniCtx.fillStyle = EMPIRES[rp.empire]?.color || "#ffffff";
-    miniCtx.beginPath();
-    miniCtx.arc(rp.x * sx, rp.y * sy, 3, 0, Math.PI * 2);
-    miniCtx.fill();
-  }
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 209, 102, 0.22)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(WORLD_W / 2, WORLD_H / 2, 230, 0, Math.PI * 2);
+        ctx.stroke();
 
-  // Yerel oyuncu
-  miniCtx.fillStyle = "#fde047";
-  miniCtx.beginPath();
-  miniCtx.arc(player.x * sx, player.y * sy, 3.8, 0, Math.PI * 2);
-  miniCtx.fill();
-}
+        ctx.fillStyle = "rgba(255, 209, 102, 0.04)";
+        ctx.beginPath();
+        ctx.arc(WORLD_W / 2, WORLD_H / 2, 230, 0, Math.PI * 2);
+        ctx.fill();
 
-// ==================== 8. HUD, LİSTE VE KAYIT GÜNCELLEMELERİ ====================
-function updateHUD() {
-  const nameEl = document.getElementById("hud-player-name");
-  const dotEl = document.getElementById("hud-empire-dot");
-  const hpText = document.getElementById("hud-hp-text");
-  const hpBar = document.getElementById("hud-hp-bar");
-  const stamText = document.getElementById("hud-stamina-text");
-  const stamBar = document.getElementById("hud-stamina-bar");
-  const scoreEl = document.getElementById("hud-score");
-  const countEl = document.getElementById("hud-online-count");
+        ctx.fillStyle = "rgba(255, 209, 102, 0.35)";
+        ctx.font = "800 22px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("BALPUZ MEYDANI", WORLD_W / 2, WORLD_H / 2 - 185);
+        ctx.restore();
 
-  if (nameEl) nameEl.textContent = player.name;
-  if (dotEl) dotEl.style.backgroundColor = EMPIRES[player.empire].color;
+        ctx.strokeStyle = "rgba(76, 201, 240, 0.45)";
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, WORLD_W - 8, WORLD_H - 8);
 
-  const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
-  if (hpText) hpText.textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
-  if (hpBar) hpBar.style.width = `${hpPct}%`;
+        for (const pt of ambientParticles) {
+          ctx.fillStyle = `rgba(180, 225, 255, ${pt.alpha})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
-  const stamPct = Math.max(0, Math.min(100, player.stamina));
-  if (stamText) stamText.textContent = `${Math.floor(stamPct)}%`;
-  if (stamBar) stamBar.style.width = `${stamPct}%`;
+        for (const p of pillars) {
+          ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+          ctx.beginPath();
+          ctx.ellipse(p.x + 6, p.y + 12, p.r * 1.05, p.r * 0.75, 0, 0, Math.PI * 2);
+          ctx.fill();
 
-  if (scoreEl) scoreEl.textContent = String(player.score);
-  if (countEl) countEl.textContent = String(1 + remotePlayers.size);
-}
+          const colGrad = ctx.createRadialGradient(p.x - 8, p.y - 8, 4, p.x, p.y, p.r);
+          colGrad.addColorStop(0, "#475d82");
+          colGrad.addColorStop(1, "#1b273d");
+          ctx.fillStyle = colGrad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(155, 195, 255, 0.3)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
 
-function togglePlayerList() {
-  const panel = document.getElementById("player-list-panel");
-  if (!panel) return;
-  panel.classList.toggle("hidden");
-  renderPlayerList();
-}
+        const pulse = 0.85 + Math.sin(performance.now() * 0.005) * 0.15;
+        for (const m of metinStones) {
+          if (m.hp <= 0) continue;
 
-function renderPlayerList() {
-  const ul = document.getElementById("online-players-ul");
-  if (!ul) return;
-  ul.innerHTML = "";
+          const aura = ctx.createRadialGradient(m.x, m.y, m.radius * 0.4, m.x, m.y, m.radius * 2.1 * pulse);
+          aura.addColorStop(0, m.glow);
+          aura.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.radius * 2.1 * pulse, 0, Math.PI * 2);
+          ctx.fill();
 
-  const all = [
-    { name: player.name + " (Sen)", empire: player.empire, score: player.score, mode: activeControlMode },
-    ...Array.from(remotePlayers.values()).map(p => ({
-      name: p.name,
-      empire: p.empire,
-      score: p.score || 0,
-      mode: p.mode || "pc"
-    }))
-  ];
+          ctx.fillStyle = m.hitFlash > 0 ? "#ffffff" : m.color;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#fff3b0";
+          ctx.stroke();
 
-  all.forEach(item => {
-    const li = document.createElement("li");
-    li.className = "flex items-center justify-between bg-black/40 rounded-lg px-2 py-1.5 border border-amber-500/15";
-    const c = EMPIRES[item.empire]?.color || "#f3c65f";
-    const mIcon = item.mode === "tv" ? "📺" : (item.mode === "mobile" ? "📱" : "💻");
-    li.innerHTML = `
-      <span class="flex items-center gap-1.5 truncate">
-        <span class="w-2 h-2 rounded-full shrink-0" style="background:${c}"></span>
-        <span class="truncate text-amber-100 font-medium">${item.name}</span>
-      </span>
-      <span class="text-[11px] text-amber-300 font-semibold shrink-0 ml-1">${mIcon} ${item.score}p</span>
-    `;
-    ul.appendChild(li);
-  });
-}
+          ctx.strokeStyle = "rgba(15, 20, 35, 0.65)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(m.x - 14, m.y);
+          ctx.lineTo(m.x + 14, m.y);
+          ctx.moveTo(m.x, m.y - 14);
+          ctx.lineTo(m.x, m.y + 14);
+          ctx.stroke();
 
-function pushFeed(text) {
-  const box = document.getElementById("feed-messages");
-  if (!box) return;
-  const row = document.createElement("div");
-  row.className = "text-amber-100/90";
-  row.textContent = "• " + text;
-  box.appendChild(row);
-  while (box.children.length > 18) {
-    box.removeChild(box.firstChild);
-  }
-  box.scrollTop = box.scrollHeight;
-}
+          const bw = 76;
+          const bh = 7;
+          const bx = m.x - bw / 2;
+          const by = m.y - m.radius - 20;
+          ctx.fillStyle = "rgba(0,0,0,0.65)";
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillRect(bx, by, bw * Math.max(0, m.hp / m.maxHp), bh);
 
-function addFloatingText(x, y, text, color) {
-  floatingTexts.push({ x, y, text, color, life: 48 });
-}
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 12px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${m.title} (${m.hp})`, m.x, by - 5);
+        }
 
-function spawnParticles(x, y, color, count) {
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const spd = 1.2 + Math.random() * 3.4;
-    particles.push({
-      x, y,
-      vx: Math.cos(a) * spd,
-      vy: Math.sin(a) * spd,
-      color,
-      size: 2 + Math.random() * 2.5,
-      life: 26 + Math.floor(Math.random() * 10)
-    });
-  }
-}
+        for (const [, rp] of remotePlayers) {
+          ctx.fillStyle = "rgba(46, 196, 182, 0.25)";
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, 24, 0, Math.PI * 2);
+          ctx.fill();
 
-function resizeCanvases() {
-  worldCanvas.width = window.innerWidth;
-  worldCanvas.height = window.innerHeight;
-}
+          ctx.fillStyle = "#2ec4b6";
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, 19, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#e0fbfc";
+          ctx.stroke();
 
-window.addEventListener("resize", () => {
-  detectedDevice = detectDeviceType();
-  resizeCanvases();
-  updateDeviceUI();
-});
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 12px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${rp.name} [Lv.${rp.level}]`, rp.x, rp.y - 26);
+        }
 
-let lastUiSync = 0;
-function loop(now) {
-  update();
-  drawWorld();
+        const dogScale = dog.biteAnim > 0 ? 1.18 : 1;
+        ctx.save();
+        ctx.translate(dog.x, dog.y);
+        ctx.scale(dogScale, dogScale);
 
-  if (now - lastUiSync > 220) {
-    lastUiSync = now;
-    updateHUD();
-    const listPanel = document.getElementById("player-list-panel");
-    if (listPanel && !listPanel.classList.contains("hidden")) {
-      renderPlayerList();
-    }
-  }
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.beginPath();
+        ctx.ellipse(0, 10, 15, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-  requestAnimationFrame(loop);
-}
+        ctx.fillStyle = "#d4a373";
+        ctx.beginPath();
+        ctx.arc(0, 0, dog.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#faedcd";
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
-// Sayfa yüklendiğinde cihaz algılamasını ve varsayılan ismi ayarla
-randomizeName();
-updateDeviceUI();
-</script>
+        ctx.fillStyle = "#8d5b4c";
+        ctx.beginPath();
+        ctx.arc(-9, -9, 5, 0, Math.PI * 2);
+        ctx.arc(9, -9, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.arc(-4, -2, 2.2, 0, Math.PI * 2);
+        ctx.arc(4, -2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffd166";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(dog.barkTimer > 0 ? "Hav! 🐕" : "Sadık Köpek", 0, -20);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(player.x, player.y);
+
+        if (player.slashAnim > 0) {
+          ctx.save();
+          ctx.rotate(player.facing);
+          ctx.strokeStyle = "rgba(255, 209, 102, 0.9)";
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(12, 0, 44, -0.75, 0.75);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = "rgba(76, 201, 240, 0.22)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 27, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pGrad = ctx.createRadialGradient(-5, -5, 4, 0, 0, player.radius);
+        pGrad.addColorStop(0, "#90e0ef");
+        pGrad.addColorStop(1, "#0077b6");
+        ctx.fillStyle = pGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#ffd166";
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(Math.cos(player.facing) * 14, Math.sin(player.facing) * 14, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const wPlus = getEquippedWeapon()?.plus || 0;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${player.name} (+${wPlus})`, 0, -28);
+        ctx.restore();
+
+        for (const ft of floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life);
+          ctx.fillStyle = ft.color;
+          ctx.font = "800 14px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        renderMinimap();
+      }
+
+      function renderMinimap() {
+        const mw = miniCanvas.width;
+        const mh = miniCanvas.height;
+        const sx = mw / WORLD_W;
+        const sy = mh / WORLD_H;
+
+        mctx.clearRect(0, 0, mw, mh);
+        mctx.fillStyle = "#091120";
+        mctx.fillRect(0, 0, mw, mh);
+
+        mctx.strokeStyle = "rgba(255, 209, 102, 0.35)";
+        mctx.beginPath();
+        mctx.arc((WORLD_W / 2) * sx, (WORLD_H / 2) * sy, 230 * sx, 0, Math.PI * 2);
+        mctx.stroke();
+
+        for (const m of metinStones) {
+          if (m.hp <= 0) continue;
+          mctx.fillStyle = m.color;
+          mctx.beginPath();
+          mctx.arc(m.x * sx, m.y * sy, 3.5, 0, Math.PI * 2);
+          mctx.fill();
+        }
+
+        for (const [, rp] of remotePlayers) {
+          mctx.fillStyle = "#2ec4b6";
+          mctx.beginPath();
+          mctx.arc(rp.x * sx, rp.y * sy, 3.5, 0, Math.PI * 2);
+          mctx.fill();
+        }
+
+        mctx.fillStyle = "#ffd166";
+        mctx.fillRect(dog.x * sx - 1.5, dog.y * sy - 1.5, 3, 3);
+
+        mctx.fillStyle = "#4cc9f0";
+        mctx.beginPath();
+        mctx.arc(player.x * sx, player.y * sy, 4.2, 0, Math.PI * 2);
+        mctx.fill();
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
 </body>
 </html>
