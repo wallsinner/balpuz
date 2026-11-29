@@ -26,7 +26,7 @@
     touch-action: none;
   }
 
-  /* ==================== GİRİŞ EKRANI ==================== */
+  /* ==================== GİRİŞ & KAYIT EKRANI ==================== */
   #login-screen {
     position: absolute;
     inset: 0;
@@ -34,10 +34,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     z-index: 200;
     overflow-y: auto;
-    padding: 16px;
+    padding: 20px 16px;
     touch-action: pan-y;
   }
 
@@ -57,7 +57,7 @@
     font-size: clamp(10px, 2vw, 13px);
     color: #c7ad82;
     letter-spacing: 3px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     text-transform: uppercase;
     text-align: center;
   }
@@ -69,6 +69,40 @@
     padding: 20px 24px;
     border-radius: 6px;
     width: min(560px, 96vw);
+  }
+
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .auth-tab {
+    background: #140e0a;
+    border: 1px solid #6e5028;
+    color: #d9b878;
+    padding: 9px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-weight: bold;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .auth-tab.active {
+    background: linear-gradient(180deg, #7a4b14, #3b2208);
+    border-color: #f3c65f;
+    color: #fff7e0;
+  }
+
+  .auth-msg {
+    min-height: 18px;
+    font-size: 12px;
+    margin-top: 8px;
+    text-align: center;
+    font-weight: bold;
   }
 
   .form-group {
@@ -199,7 +233,6 @@
     height: 100%;
   }
 
-  /* Sol Üst Karakter HUD */
   #hud-top-left {
     position: absolute;
     top: 10px;
@@ -280,7 +313,6 @@
     color: #ffd573;
   }
 
-  /* Üst Orta Hedef Barı */
   #target-hud {
     position: absolute;
     top: 10px;
@@ -300,7 +332,6 @@
   #target-hp-bg { width: 100%; height: 11px; background: #140808; border: 1px solid #662424; }
   #target-hp-bar { height: 100%; background: linear-gradient(90deg, #9e1414, #ff3b3b); transition: width 0.1s; }
 
-  /* Sağ Üst Mini Harita, Online & Evren Işınlayıcı */
   #hud-top-right {
     position: absolute;
     top: 10px;
@@ -340,7 +371,6 @@
   .btn-small:hover { background: #4a341d; border-color: #f3c65f; }
   .btn-small:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  /* Online Oyuncular Açılır Kutusu */
   #online-panel {
     position: absolute;
     top: 195px;
@@ -357,7 +387,6 @@
     overflow-y: auto;
   }
 
-  /* Alt Beceri ve Hızlı Erişim Barı */
   #hud-bottom {
     position: absolute;
     bottom: 10px;
@@ -396,7 +425,6 @@
     font-size: 12px; font-weight: bold; display: none; align-items: center; justify-content: center;
   }
 
-  /* Sağ Alt Sistem Menüsü */
   #menu-dock {
     position: absolute;
     bottom: 10px;
@@ -418,7 +446,6 @@
   }
   .dock-btn:hover { border-color: #ffe08c; background: #5c3d1e; }
 
-  /* Sol Alt Sohbet & Sistem Logları */
   #chat-box {
     position: absolute;
     bottom: 10px;
@@ -668,7 +695,6 @@
     border-radius: 3px;
   }
 
-  /* 5. Seviye Eğitim Modalı */
   #doctrine-modal {
     position: absolute;
     inset: 0;
@@ -705,62 +731,79 @@
 </head>
 <body>
 
-<!-- ==================== GİRİŞ & KARAKTER OLUŞTURMA ==================== -->
+<!-- ==================== HESAP GİRİŞ & KAYIT EKRANI ==================== -->
 <div id="login-screen">
   <div class="logo-title">BALPUZ 2</div>
-  <div class="logo-sub">Ejderha Tanrısının Nefesi • Online, Mobil & TV</div>
+  <div class="logo-sub">Ejderha Tanrısının Nefesi • Hesap Sistemi & Online</div>
 
   <div class="login-box">
-    <div class="form-group">
-      <label>Karakter Adı</label>
-      <input type="text" id="input-charname" value="BalpuzSavaşçı" maxlength="16">
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">GİRİŞ YAP</div>
+      <div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">KAYIT OL</div>
     </div>
 
     <div class="form-group">
-      <label>1. Krallık (Bayrak) Seçimi</label>
-      <div class="empire-grid">
-        <div class="empire-card selected" data-emp="Shinsoo" onclick="selectEmpire(this)">
-          <div style="color:#ff5252; font-weight:bold; font-size:12px;">🚩 Shinsoo</div>
-          <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Fazla Yang</div>
-        </div>
-        <div class="empire-card" data-emp="Chunjo" onclick="selectEmpire(this)">
-          <div style="color:#ffd740; font-weight:bold; font-size:12px;">🚩 Chunjo</div>
-          <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Skill & XP</div>
-        </div>
-        <div class="empire-card" data-emp="Jinno" onclick="selectEmpire(this)">
-          <div style="color:#448aff; font-weight:bold; font-size:12px;">🚩 Jinno</div>
-          <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Fiziksel Hasar</div>
+      <label>Kullanıcı / Karakter Adı</label>
+      <input type="text" id="input-charname" placeholder="Kullanıcı adını gir..." maxlength="16" autocomplete="username">
+    </div>
+
+    <div class="form-group">
+      <label>Şifre</label>
+      <input type="password" id="input-password" placeholder="Şifreni gir..." maxlength="32" autocomplete="current-password">
+    </div>
+
+    <div id="register-fields" style="display:none;">
+      <div class="form-group">
+        <label>Şifre Tekrar</label>
+        <input type="password" id="input-password-confirm" placeholder="Şifreni tekrar gir..." maxlength="32" autocomplete="new-password">
+      </div>
+
+      <div class="form-group">
+        <label>1. Krallık (Bayrak) Seçimi</label>
+        <div class="empire-grid">
+          <div class="empire-card selected" data-emp="Shinsoo" onclick="selectEmpire(this)">
+            <div style="color:#ff5252; font-weight:bold; font-size:12px;">Shinsoo</div>
+            <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Fazla Yang</div>
+          </div>
+          <div class="empire-card" data-emp="Chunjo" onclick="selectEmpire(this)">
+            <div style="color:#ffd740; font-weight:bold; font-size:12px;">Chunjo</div>
+            <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Skill & XP</div>
+          </div>
+          <div class="empire-card" data-emp="Jinno" onclick="selectEmpire(this)">
+            <div style="color:#448aff; font-weight:bold; font-size:12px;">Jinno</div>
+            <div style="font-size:10px; color:#ccc; margin-top:2px;">+%10 Fiziksel Hasar</div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="form-group">
-      <label>2. Ana Sınıf Seçimi (5. Seviyede Eğitim Açılır)</label>
-      <div class="class-grid">
-        <div class="class-card selected" data-cls="Savaşçı" onclick="selectClass(this)">
-          <div style="font-size:20px;">⚔️</div>
-          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Savaşçı</div>
-          <div style="font-size:9px; color:#aaa;">Bedensel/Zihinsel</div>
-        </div>
-        <div class="class-card" data-cls="Ninja" onclick="selectClass(this)">
-          <div style="font-size:20px;">🗡️</div>
-          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Ninja</div>
-          <div style="font-size:9px; color:#aaa;">Yakın/Okçu</div>
-        </div>
-        <div class="class-card" data-cls="Sura" onclick="selectClass(this)">
-          <div style="font-size:20px;">🔮</div>
-          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Sura</div>
-          <div style="font-size:9px; color:#aaa;">Büyülü/Kara</div>
-        </div>
-        <div class="class-card" data-cls="Şaman" onclick="selectClass(this)">
-          <div style="font-size:20px;">🎐</div>
-          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Şaman</div>
-          <div style="font-size:9px; color:#aaa;">Ejderha/Şifa</div>
-        </div>
-        <div class="class-card" data-cls="Lycan" onclick="selectClass(this)">
-          <div style="font-size:20px;">🐺</div>
-          <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Lycan</div>
-          <div style="font-size:9px; color:#aaa;">İçgüdü</div>
+      <div class="form-group">
+        <label>2. Ana Sınıf Seçimi (5. Seviyede Eğitim Açılır)</label>
+        <div class="class-grid">
+          <div class="class-card selected" data-cls="Savaşçı" onclick="selectClass(this)">
+            <div style="font-size:16px;">⚔️</div>
+            <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Savaşçı</div>
+            <div style="font-size:9px; color:#aaa;">Bedensel/Zihinsel</div>
+          </div>
+          <div class="class-card" data-cls="Ninja" onclick="selectClass(this)">
+            <div style="font-size:16px;">🗡️</div>
+            <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Ninja</div>
+            <div style="font-size:9px; color:#aaa;">Yakın/Okçu</div>
+          </div>
+          <div class="class-card" data-cls="Sura" onclick="selectClass(this)">
+            <div style="font-size:16px;">🔮</div>
+            <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Sura</div>
+            <div style="font-size:9px; color:#aaa;">Büyülü/Kara</div>
+          </div>
+          <div class="class-card" data-cls="Şaman" onclick="selectClass(this)">
+            <div style="font-size:16px;">✨</div>
+            <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Şaman</div>
+            <div style="font-size:9px; color:#aaa;">Ejderha/Şifa</div>
+          </div>
+          <div class="class-card" data-cls="Lycan" onclick="selectClass(this)">
+            <div style="font-size:16px;">🐺</div>
+            <div style="font-size:11px; font-weight:bold; color:#f3c65f;">Lycan</div>
+            <div style="font-size:9px; color:#aaa;">İçgüdü</div>
+          </div>
         </div>
       </div>
     </div>
@@ -768,13 +811,14 @@
     <div class="form-group">
       <label>3. Cihaz & Kontrol Modu</label>
       <div class="device-grid">
-        <div class="device-card selected" data-dev="pc" onclick="selectDevice(this)">💻 PC / Klavye</div>
-        <div class="device-card" data-dev="mobile" onclick="selectDevice(this)">📱 Mobil Dokunmatik</div>
-        <div class="device-card" data-dev="tv" onclick="selectDevice(this)">📺 TV Kumanda (2/4/6/8/5)</div>
+        <div class="device-card selected" data-dev="pc" onclick="selectDevice(this)">PC / Klavye</div>
+        <div class="device-card" data-dev="mobile" onclick="selectDevice(this)">Mobil Dokunmatik</div>
+        <div class="device-card" data-dev="tv" onclick="selectDevice(this)">TV Kumanda</div>
       </div>
     </div>
 
-    <button class="btn-mt2" onclick="startGame()">BALPUZ2 ONLİNE EVRENİNE BAŞLA</button>
+    <button class="btn-mt2" id="btn-auth-submit" onclick="handleAuthSubmit()">HESABA GİRİŞ YAP</button>
+    <div class="auth-msg" id="auth-message"></div>
   </div>
 </div>
 
@@ -791,9 +835,8 @@
 <div id="game-container">
   <canvas id="gameCanvas"></canvas>
 
-  <!-- TV KUMANDA REHBER ÇUBUĞU -->
   <div id="tv-remote-bar">
-    📺 TV MODU: <b>2</b> Yukarı • <b>8</b> Aşağı • <b>4</b> Sol • <b>6</b> Sağ • <b>1/3/7/9</b> Çapraz • <b>5 / OK</b> Saldırı • <b>0</b> Envanter
+    TV MODU: <b>2</b> Yukarı • <b>8</b> Aşağı • <b>4</b> Sol • <b>6</b> Sağ • <b>1/3/7/9</b> Çapraz • <b>5 / OK</b> Saldırı • <b>0</b> Envanter
   </div>
 
   <!-- SOL ÜST KARAKTER HUD -->
@@ -802,9 +845,9 @@
       <div style="overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
         <span class="lvl-badge" id="hud-lvl">Lv. 1</span>
         <span class="champ-badge" id="hud-champ">Şamp. 1</span>
-        <strong style="font-size:12.5px; color:#fff; margin-left:3px;" id="hud-name">Balpuz</strong>
+        <strong style="font-size:12.5px; color:#fff; margin-left:3px;" id="hud-name"></strong>
       </div>
-      <span id="hud-empire" style="font-size:10px; padding:2px 5px; border-radius:2px; font-weight:bold;">Shinsoo</span>
+      <span id="hud-empire" style="font-size:10px; padding:2px 5px; border-radius:2px; font-weight:bold;"></span>
     </div>
 
     <div class="bar-wrap">
@@ -827,12 +870,13 @@
       <span class="tag-pill" id="tag-karma">Derece: 0</span>
       <span class="tag-pill" id="tag-mount">Binek: Yaya</span>
       <span class="tag-pill" id="tag-device" onclick="cycleDeviceMode()" style="cursor:pointer; border-color:#69f0ae; color:#69f0ae;">Mod: PC</span>
+      <span class="tag-pill" onclick="logoutAccount()" style="cursor:pointer; border-color:#ff8a8a; color:#ff8a8a;">Çıkış</span>
     </div>
   </div>
 
   <!-- HEDEF HUD -->
   <div id="target-hud">
-    <div id="target-name">Aç Yabani Köpek (Lv.1)</div>
+    <div id="target-name"></div>
     <div id="target-hp-bg"><div id="target-hp-bar" style="width:100%;"></div></div>
   </div>
 
@@ -840,13 +884,13 @@
   <div id="hud-top-right">
     <div id="map-title">1. Köy - Yongan</div>
     <div id="online-bar-mini" onclick="toggleOnlinePanel()" title="Aynı haritadaki çevrimiçi oyuncuları gör">
-      <span>🌐 Online (Harita)</span>
+      <span>Online (Harita)</span>
       <b id="online-count-badge">1</b>
     </div>
     <canvas id="minimap-canvas" width="200" height="105"></canvas>
     <div style="display:flex; gap:3px; justify-content:center;">
-      <button class="btn-small" style="flex:1;" onclick="openWindow('win-portal')">🌀 Portal</button>
-      <button class="btn-small" id="btn-tower-next" style="display:none; background:#5e2222;" onclick="advanceTowerFloor()">🏰 Kat+</button>
+      <button class="btn-small" style="flex:1;" onclick="openWindow('win-portal')">Portal</button>
+      <button class="btn-small" id="btn-tower-next" style="display:none; background:#5e2222;" onclick="advanceTowerFloor()">Kat+</button>
     </div>
   </div>
 
@@ -854,9 +898,9 @@
   <div id="online-panel">
     <div style="font-weight:bold; color:#69f0ae; margin-bottom:6px; border-bottom:1px solid #2b593c; padding-bottom:4px; display:flex; justify-content:space-between;">
       <span>BALPUZ2 Online Odalar</span>
-      <span style="cursor:pointer; color:#ff7a7a;" onclick="toggleOnlinePanel()">✕</span>
+      <span style="cursor:pointer; color:#ff7a7a;" onclick="toggleOnlinePanel()">X</span>
     </div>
-    <div id="online-player-list">Henüz başka sekme/oyuncu yok.</div>
+    <div id="online-player-list"></div>
   </div>
 
   <!-- SOL ALT SOHBET & LOG -->
@@ -874,27 +918,27 @@
       <div id="joystick-knob"></div>
     </div>
     <div id="mobile-action-pad">
-      <button class="mob-act-btn primary" ontouchstart="event.preventDefault(); autoAttack=true; performAttack();" onclick="autoAttack=true; performAttack();">⚔️ VUR</button>
-      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(0);" onclick="useSkill(0)">🔥 S1</button>
-      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(1);" onclick="useSkill(1)">🌪️ S2</button>
-      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(2);" onclick="useSkill(2)">⚡ S3</button>
-      <button class="mob-act-btn" ontouchstart="event.preventDefault(); toggleMount();" onclick="toggleMount()">🐎 AT</button>
-      <button class="mob-act-btn" ontouchstart="event.preventDefault(); pickupDrops(false);" onclick="pickupDrops(false)">🧲 AL</button>
-      <button class="mob-act-btn" ontouchstart="event.preventDefault(); usePotion('hp');" onclick="usePotion('hp')">🧪 HP</button>
-      <button class="mob-act-btn" ontouchstart="event.preventDefault(); usePotion('sp');" onclick="usePotion('sp')">💧 SP</button>
-      <button class="mob-act-btn" ontouchstart="event.preventDefault(); openWindow('win-inv');" onclick="openWindow('win-inv')">🎒 ÇANTA</button>
+      <button class="mob-act-btn primary" ontouchstart="event.preventDefault(); autoAttack=true; performAttack();" onclick="autoAttack=true; performAttack();">VUR</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(0);" onclick="useSkill(0)">S1</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(1);" onclick="useSkill(1)">S2</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); useSkill(2);" onclick="useSkill(2)">S3</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); toggleMount();" onclick="toggleMount()">AT</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); pickupDrops(false);" onclick="pickupDrops(false)">AL</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); usePotion('hp');" onclick="usePotion('hp')">HP</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); usePotion('sp');" onclick="usePotion('sp')">SP</button>
+      <button class="mob-act-btn" ontouchstart="event.preventDefault(); openWindow('win-inv');" onclick="openWindow('win-inv')">ÇANTA</button>
     </div>
   </div>
 
   <!-- ALT BECERİ VE İKSİR BARI -->
   <div id="hud-bottom">
     <div class="slot-box" onclick="useSkill(0)" id="skill-slot-0">
-      <span class="slot-key">1</span>🔥
+      <span class="slot-key">1</span>⚔️
       <span class="slot-count" id="skill-lvl-0">1</span>
       <div class="cooldown-overlay" id="cd-0"></div>
     </div>
     <div class="slot-box" onclick="useSkill(1)" id="skill-slot-1">
-      <span class="slot-key">2</span>🌪️
+      <span class="slot-key">2</span>🔥
       <span class="slot-count" id="skill-lvl-1">1</span>
       <div class="cooldown-overlay" id="cd-1"></div>
     </div>
@@ -911,14 +955,14 @@
     <div style="width:2px; height:36px; background:#594121;"></div>
     <div class="slot-box" onclick="usePotion('hp')" title="Kırmızı İksir (F1)">
       <span class="slot-key">F1</span>🧪
-      <span class="slot-count" id="red-pot-count">30</span>
+      <span class="slot-count" id="red-pot-count">0</span>
     </div>
     <div class="slot-box" onclick="usePotion('sp')" title="Mavi İksir (F2)">
       <span class="slot-key">F2</span>💧
-      <span class="slot-count" id="blue-pot-count">20</span>
+      <span class="slot-count" id="blue-pot-count">0</span>
     </div>
     <div class="slot-box" onclick="pickupDrops(false)" title="Yerdeki Ganimeti Topla (Z)">
-      <span class="slot-key">Z</span>🧲
+      <span class="slot-key">Z</span>💰
     </div>
   </div>
 
@@ -935,8 +979,6 @@
   </div>
 
   <!-- ==================== AÇILIR PENCERELER ==================== -->
-
-  <!-- 1. STATÜ PENCERESİ -->
   <div class="mt2-window" id="win-char">
     <div class="win-header"><span>Karakter Statüleri & SungMa İradesi</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
@@ -965,21 +1007,19 @@
     </div>
   </div>
 
-  <!-- 2. SKILL GELİŞİM PENCERESİ (1 -> M1..M10 -> G1 -> P) -->
   <div class="mt2-window" id="win-skill">
-    <div class="win-header"><span>Beceri Gelişimi (1 → Master → Grand → Perfect)</span><span class="win-close" onclick="closeWindows()">X</span></div>
+    <div class="win-header"><span>Beceri Gelişimi (1 › Master › Grand › Perfect)</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
       <div style="margin-bottom:8px; color:#ffd54f;">Kalan Beceri Puanı: <b id="skill-points">0</b></div>
       <div id="skill-list-ui"></div>
       <div style="margin-top:8px; font-size:11px; color:#aaa;">
         • 17 puanda M1 (Master) olur.<br>
-        • M1 → M10 arası Beceri Kitabı (BK) ile gelişir.<br>
-        • M10'dan sonra G1 olur; G1 → P için Ruh Taşı okunur (Derece puanı düşer).
+        • M1 › M10 arası Beceri Kitabı (BK) ile gelişir.<br>
+        • M10'dan sonra G1 olur; G1 › P için Ruh Taşı okunur (Derece puanı düşer).
       </div>
     </div>
   </div>
 
-  <!-- 3. ENVANTER & EKİPMAN -->
   <div class="mt2-window" id="win-inv">
     <div class="win-header"><span>Balpuz Envanter & Ekipman</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
@@ -997,51 +1037,46 @@
       <div class="inv-grid" id="inv-grid"></div>
 
       <div class="currency-bar">
-        <span style="color:#ffd54f;" id="yang-display">500 Yang</span>
+        <span style="color:#ffd54f;" id="yang-display">0 Yang</span>
         <span style="color:#6be3ff;" id="won-display">0 Won</span>
-        <button class="btn-small" onclick="convertYangToWon()" title="100.000.000 Yang = 1 Won">100M → 1 Won</button>
+        <button class="btn-small" onclick="convertYangToWon()" title="100.000.000 Yang = 1 Won">100M › 1 Won</button>
       </div>
     </div>
   </div>
 
-  <!-- 4. DEMİRCİ, EFSUN VE ZİHİN TAŞLARI -->
   <div class="mt2-window" id="win-smith">
     <div class="win-header"><span>Demirci (+ Basma), Efsunlama & Zihin Taşları</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
       <div style="display:flex; gap:4px; margin-bottom:8px;">
-        <button class="btn-small" style="flex:1;" onclick="setSmithTab('plus')">🔨 + Basma</button>
-        <button class="btn-small" style="flex:1;" onclick="setSmithTab('efsun')">✨ Efsunla</button>
-        <button class="btn-small" style="flex:1;" onclick="setSmithTab('stone')">💎 Zihin Taşı</button>
+        <button class="btn-small" style="flex:1;" onclick="setSmithTab('plus')">+ Basma</button>
+        <button class="btn-small" style="flex:1;" onclick="setSmithTab('efsun')">Efsunla</button>
+        <button class="btn-small" style="flex:1;" onclick="setSmithTab('stone')">Zihin Taşı</button>
       </div>
       <div id="smith-content"></div>
     </div>
   </div>
 
-  <!-- 5. SATICI & PAZAR -->
   <div class="mt2-window" id="win-shop">
     <div class="win-header"><span>Balpuz Satıcı & Oyuncu Pazarı</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
       <div style="display:flex; gap:4px; margin-bottom:8px;">
-        <button class="btn-small" style="flex:1;" onclick="setShopTab('npc')">🏪 NPC Satıcı</button>
-        <button class="btn-small" style="flex:1;" onclick="setShopTab('sell')">💰 Eşya Sat (Pazar)</button>
+        <button class="btn-small" style="flex:1;" onclick="setShopTab('npc')">NPC Satıcı</button>
+        <button class="btn-small" style="flex:1;" onclick="setShopTab('sell')">Eşya Sat (Pazar)</button>
       </div>
       <div id="shop-content"></div>
     </div>
   </div>
 
-  <!-- 6. BİYOLOG CHAEGIRAB GÖREVLERİ -->
   <div class="mt2-window" id="win-biologist">
     <div class="win-header"><span>Biyolog Chaegirab Araştırmaları (Lv. 30+)</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body" id="biologist-content"></div>
   </div>
 
-  <!-- 7. EJDERHA TAŞI SİMYASI, KUŞAK VE PET -->
   <div class="mt2-window" id="win-alchemy">
     <div class="win-header"><span>Ejderha Taşı Simyası & Omuz Kuşağı Emişi</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body" id="alchemy-content"></div>
   </div>
 
-  <!-- 8. EVREN PORTALI (IŞINLAYICI) -->
   <div class="mt2-window" id="win-portal">
     <div class="win-header"><span>Evrenler ve Harita İlerleme Zinciri</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body" id="portal-list"></div>
@@ -1142,44 +1177,44 @@ const ITEM_DB = {
   "kilic_1": { name: "Balpuz Acemi Kılıcı", type: "weapon", icon: "🗡️", atk: 16, reqLvl: 1, price: 150 },
   "dolunay": { name: "Dolunay Kılıcı", type: "weapon", icon: "⚔️", atk: 68, reqLvl: 20, price: 8500, isAvgWeapon: true },
   "su_perisi": { name: "Su Perisi Kılıcı", type: "weapon", icon: "🔱", atk: 165, reqLvl: 45, price: 32000 },
-  "zehir": { name: "Zehir Kılıcı", type: "weapon", icon: "🐲", atk: 340, reqLvl: 75, price: 140000, isAvgWeapon: true },
+  "zehir": { name: "Zehir Kılıcı", type: "weapon", icon: "☠️", atk: 340, reqLvl: 75, price: 140000, isAvgWeapon: true },
   "yilan_kilic": { name: "Yılan Kılıcı (Şampiyon)", type: "weapon", icon: "🐍", atk: 680, reqLvl: 115, price: 480000, isAvgWeapon: true },
 
   "zirh_1": { name: "Keşiş Plaka Zırh", type: "armor", icon: "🥋", def: 10, reqLvl: 1, price: 150 },
   "olumcul": { name: "Ölümcül Plaka Zırh", type: "armor", icon: "🛡️", def: 42, reqLvl: 20, price: 7500 },
-  "ejderha_tanri": { name: "Ejderha Tanrısı Zırh", type: "armor", icon: "🦺", def: 105, reqLvl: 45, price: 29000 },
-  "siyah_celik": { name: "Siyah Çelik Zırh", type: "armor", icon: "🦾", def: 220, reqLvl: 70, price: 120000 },
-  "yilan_zirh": { name: "Yılan Zırhı (Şampiyon)", type: "armor", icon: "🐉", def: 460, reqLvl: 115, price: 450000 },
+  "ejderha_tanri": { name: "Ejderha Tanrısı Zırh", type: "armor", icon: "🐉", def: 105, reqLvl: 45, price: 29000 },
+  "siyah_celik": { name: "Siyah Çelik Zırh", type: "armor", icon: "🖤", def: 220, reqLvl: 70, price: 120000 },
+  "yilan_zirh": { name: "Yılan Zırhı (Şampiyon)", type: "armor", icon: "🔰", def: 460, reqLvl: 115, price: 450000 },
 
   "kask_1": { name: "Geleneksel Miğfer", type: "helmet", icon: "🪖", def: 6, reqLvl: 1, price: 120 },
   "demir_kask": { name: "Demir Kask", type: "helmet", icon: "⛑️", def: 32, reqLvl: 25, price: 6500 },
-  "korku_maskesi": { name: "Korku Maskesi", type: "helmet", icon: "🎭", def: 85, reqLvl: 60, price: 45000 },
-  "abanoz_set": { name: "Abanoz Küpe & Cennet Kolye", type: "accessory", icon: "💍", atk: 24, def: 18, reqLvl: 25, price: 12000 },
-  "ruh_kristali": { name: "Ruh Kristali Takı Seti", type: "accessory", icon: "💠", atk: 75, def: 55, reqLvl: 75, price: 95000 },
+  "korku_maskesi": { name: "Korku Maskesi", type: "helmet", icon: "👹", def: 85, reqLvl: 60, price: 45000 },
+  "abanoz_set": { name: "Abanoz Küpe & Cennet Kolye", type: "accessory", icon: "📿", atk: 24, def: 18, reqLvl: 25, price: 12000 },
+  "ruh_kristali": { name: "Ruh Kristali Takı Seti", type: "accessory", icon: "💎", atk: 75, def: 55, reqLvl: 75, price: 95000 },
 
   "kusak_1": { name: "Hakim Kuşağı (Basit)", type: "sash", icon: "🧣", absorb: 0.10, reqLvl: 1, price: 15000 },
   "kusak_2": { name: "Kral Kuşağı (Kişiye Özel)", type: "sash", icon: "🎗️", absorb: 0.25, reqLvl: 50, price: 95000 },
   "pet_maymun": { name: "Yavru Maymun & Üçüncü El", type: "pet", icon: "🐒", autoLoot: true, bonusHp: 800, bonusAtk: 25, reqLvl: 1, price: 12000 },
-  "pet_razador": { name: "Minik Razadör & Yağma Peti", type: "pet", icon: "🐕‍🦺", autoLoot: true, bonusHp: 2500, bonusAtk: 95, reqLvl: 40, price: 85000 },
+  "pet_razador": { name: "Minik Razadör & Yağma Peti", type: "pet", icon: "🦁", autoLoot: true, bonusHp: 2500, bonusAtk: 95, reqLvl: 40, price: 85000 },
 
   "ayi_safrasi": { name: "Ayı Safrası", type: "mat", icon: "🧪", desc: "+5 ve üzeri basmada kullanılır.", price: 400 },
   "ork_disi": { name: "Ork Dişi", type: "mat", icon: "🦷", desc: "+ Basma ve 30. Lv Biyolog görevi nesnesi.", price: 1200 },
-  "lanet_kitabi": { name: "Lanet Kitabı", type: "mat", icon: "📓", desc: "40. Lv Biyolog görevi nesnesi.", price: 2200 },
+  "lanet_kitabi": { name: "Lanet Kitabı", type: "mat", icon: "📕", desc: "40. Lv Biyolog görevi nesnesi.", price: 2200 },
   "seytan_hatirasi": { name: "Şeytan Hatırası", type: "mat", icon: "💀", desc: "+ Basma ve 50. Lv Biyolog görevi nesnesi.", price: 3500 },
-  "inci": { name: "Beyaz / Mavi İnci", type: "mat", icon: "⚪", desc: "Yüksek seviye +7/+8/+9 basma malzemesi.", price: 9000 },
+  "inci": { name: "Beyaz / Mavi İnci", type: "mat", icon: "🔮", desc: "Yüksek seviye +7/+8/+9 basma malzemesi.", price: 9000 },
 
-  "bk": { name: "Beceri Kitabı (BK)", type: "consumable", icon: "📕", desc: "Master (M1-M10) beceriyi 1 seviye artırır.", price: 3000 },
-  "ruh_tasi": { name: "Ruh Taşı", type: "consumable", icon: "🔮", desc: "Grand (G1+) beceriyi Perfect'e (P) taşır. Derece düşürür.", price: 12000 },
-  "kotu_ruh": { name: "Kötü Ruh & Münzevi Seti", type: "consumable", icon: "🧿", desc: "BK ve Ruh Taşı okuma şansını %100 yapar.", price: 4500 },
-  "kutsama": { name: "Kutsama Kağıdı", type: "scroll", icon: "📜", desc: "+ Basarken yanarsa eşya yok olmaz, 1 seviye düşer.", price: 3500 },
-  "buyulu_metal": { name: "Büyülü Metal", type: "scroll", icon: "💠", desc: "+ Basarken yanarsa eşyanın seviyesi bile düşmez!", price: 18000 },
+  "bk": { name: "Beceri Kitabı (BK)", type: "consumable", icon: "📘", desc: "Master (M1-M10) beceriyi 1 seviye artırır.", price: 3000 },
+  "ruh_tasi": { name: "Ruh Taşı", type: "consumable", icon: "💠", desc: "Grand (G1+) beceriyi Perfect'e (P) taşır. Derece düşürür.", price: 12000 },
+  "kotu_ruh": { name: "Kötü Ruh & Münzevi Seti", type: "consumable", icon: "📜", desc: "BK ve Ruh Taşı okuma şansını %100 yapar.", price: 4500 },
+  "kutsama": { name: "Kutsama Kağıdı", type: "scroll", icon: "📃", desc: "+ Basarken yanarsa eşya yok olmaz, 1 seviye düşer.", price: 3500 },
+  "buyulu_metal": { name: "Büyülü Metal", type: "scroll", icon: "🪙", desc: "+ Basarken yanarsa eşyanın seviyesi bile düşmez!", price: 18000 },
   "arttirma": { name: "Arttırma Kağıdı", type: "efsun", icon: "📄", desc: "Eşyaya yeni efsun ekler (en fazla 4 efsun).", price: 2500 },
-  "kutsama_kuresi": { name: "Kutsama Küresi", type: "efsun", icon: "🔮", desc: "4 efsunlu eşyaya 5. efsunu ekler.", price: 6000 },
+  "kutsama_kuresi": { name: "Kutsama Küresi", type: "efsun", icon: "🌐", desc: "4 efsunlu eşyaya 5. efsunu ekler.", price: 6000 },
   "efsun_nesnesi": { name: "Efsun Nesnesi", type: "efsun", icon: "✨", desc: "Eşyadaki mevcut efsunları rastgele değiştirir.", price: 2000 },
-  "tas_canavar": { name: "Canavardan Korunma Taşı +4", type: "stone", icon: "💎", stat: "mob", val: 8, desc: "Silaha basılır: Canavarlara Karşı Güç +%8", price: 5000 },
-  "tas_darbe": { name: "Öldürücü Darbe Taşı +4", type: "stone", icon: "💎", stat: "crit", val: 8, desc: "Silaha basılır: Kritik Vuruş Şansı +%8", price: 5000 },
-  "tas_savunma": { name: "Savunma Taşı +4", type: "stone", icon: "💎", stat: "def", val: 25, desc: "Zırha basılır: Savunma +25", price: 5000 },
-  "tas_hiz": { name: "Hız Taşı +4", type: "stone", icon: "💎", stat: "spd", val: 15, desc: "Zırha basılır: Hareket Hızı +%15", price: 5000 },
+  "tas_canavar": { name: "Canavardan Korunma Taşı +4", type: "stone", icon: "♦️", stat: "mob", val: 8, desc: "Silaha basılır: Canavarlara Karşı Güç +%8", price: 5000 },
+  "tas_darbe": { name: "Öldürücü Darbe Taşı +4", type: "stone", icon: "🔸", stat: "crit", val: 8, desc: "Silaha basılır: Kritik Vuruş Şansı +%8", price: 5000 },
+  "tas_savunma": { name: "Savunma Taşı +4", type: "stone", icon: "🔷", stat: "def", val: 25, desc: "Zırha basılır: Savunma +25", price: 5000 },
+  "tas_hiz": { name: "Hız Taşı +4", type: "stone", icon: "🔹", stat: "spd", val: 15, desc: "Zırha basılır: Hareket Hızı +%15", price: 5000 },
   "tas_temizleme": { name: "Taş Sanatı Kitabı", type: "stone", icon: "🧹", desc: "Ekipmandaki Kırık Taş Parçalarını temizler.", price: 2500 },
   "cor_draconis": { name: "Cor Draconis (Ham)", type: "consumable", icon: "🐉", desc: "Açılarak Ejderha Taşı Simyası parçası verir.", price: 4000 },
   "sandik": { name: "Boss / Azrail Sandığı", type: "consumable", icon: "🎁", desc: "İçinden değerli + basma, BK, Ruh Taşı ve eşya çıkar.", price: 8000 }
@@ -1207,12 +1242,221 @@ const DOCTRINES = {
   ]
 };
 
-// ==================== 3. OYUNCU DURUMU & CİHAZ / ONLİNE SİSTEMİ ====================
+// ==================== 3. GÜVENLİ KAYIT & GİRİŞ SİSTEMİ ====================
+const ACCOUNTS_STORAGE_KEY = "BALPUZ2_ACCOUNTS_DB_V1";
+const SESSION_STORAGE_KEY = "BALPUZ2_ACTIVE_SESSION_V1";
+let authMode = "login";
+let currentAccountKey = null;
+
+function switchAuthTab(mode) {
+  authMode = mode;
+  document.getElementById("tab-login").classList.toggle("active", mode === "login");
+  document.getElementById("tab-register").classList.toggle("active", mode === "register");
+  document.getElementById("register-fields").style.display = mode === "register" ? "block" : "none";
+  document.getElementById("btn-auth-submit").innerText = mode === "register" ? "KAYIT OL VE BAŞLA" : "HESABA GİRİŞ YAP";
+  setAuthMessage("", "");
+}
+
+function setAuthMessage(text, color) {
+  const el = document.getElementById("auth-message");
+  el.innerText = text;
+  el.style.color = color || "#ffd573";
+}
+
+function generateSaltHex(len = 16) {
+  const arr = new Uint8Array(len);
+  crypto.getRandomValues(arr);
+  return Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function hashPassword(password, salt) {
+  const enc = new TextEncoder().encode(salt + "::" + password);
+  const digest = await crypto.subtle.digest("SHA-256", enc);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function loadAccountsDB() {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveAccountsDB(db) {
+  try {
+    localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(db));
+  } catch (_) {}
+}
+
+function createFreshPlayerState(charName, empire, charClass) {
+  const state = {
+    id: peerId,
+    name: charName,
+    empire: empire,
+    charClass: charClass,
+    doctrine: null,
+    lvl: 1,
+    exp: 0,
+    maxExp: 120,
+    champLvl: 0,
+    champExp: 0,
+    maxChampExp: 1000,
+    hp: 500, maxHp: 500,
+    sp: 200, maxSp: 200,
+    vit: 5, int: 5, str: 5, dex: 5,
+    statPoints: 0,
+    champPoints: 0,
+    sungma: { str: 0, vit: 0, res: 0, int: 0 },
+    skillPoints: 0,
+    skills: [
+      { name: "Temel Güçlenme", lvl: 1, cd: 0, maxCd: 900, sp: 30 },
+      { name: "Alan Saldırısı", lvl: 1, cd: 0, maxCd: 300, sp: 40 },
+      { name: "Ağır Darbe", lvl: 1, cd: 0, maxCd: 360, sp: 50 }
+    ],
+    buffTimer: 0,
+    munzeviActive: false,
+    karma: 0,
+    yang: 0,
+    won: 0,
+    redPots: 35,
+    bluePots: 25,
+    x: 1100, y: 1100,
+    speed: 3.4,
+    attackRange: 65,
+    attackCd: 0,
+    mounted: false,
+    horseTier: 0,
+    unlockedKeys: [],
+    currentMap: 0,
+    towerFloor: 1,
+    biologistStep: 0,
+    biologistCount: 0,
+    biologistBonuses: { spd: 0, atkPct: 0, def: 0 },
+    alchemy: { yakut: 0, elmas: 0, yesim: 0, safir: 0, grena: 0, oniks: 0 },
+    petLvl: 1,
+    petExp: 0,
+    equipment: {
+      weapon: { id: "kilic_1", plus: 0, efsun: [], stones: [null, null] },
+      armor: { id: "zirh_1", plus: 0, efsun: [], stones: [null, null] },
+      helmet: null,
+      accessory: null,
+      sash: null,
+      pet: null
+    },
+    inventory: []
+  };
+
+  if (charClass === "Savaşçı") { state.str += 4; state.vit += 2; }
+  if (charClass === "Ninja") { state.dex += 5; state.str += 1; }
+  if (charClass === "Sura") { state.int += 4; state.str += 2; }
+  if (charClass === "Şaman") { state.int += 5; state.vit += 1; }
+  if (charClass === "Lycan") { state.dex += 3; state.str += 3; }
+
+  return state;
+}
+
+function saveCurrentAccountProgress() {
+  if (!gameStarted || !currentAccountKey || !player) return;
+  const db = loadAccountsDB();
+  const acc = db[currentAccountKey];
+  if (!acc) return;
+
+  player.currentMap = currentMap;
+  acc.saveData = JSON.parse(JSON.stringify(player));
+  acc.updatedAt = Date.now();
+  saveAccountsDB(db);
+}
+
+async function handleAuthSubmit() {
+  const rawName = document.getElementById("input-charname").value.trim();
+  const password = document.getElementById("input-password").value;
+
+  if (rawName.length < 3) {
+    setAuthMessage("Kullanıcı adı en az 3 karakter olmalıdır.", "#ff6b6b");
+    return;
+  }
+  if (password.length < 4) {
+    setAuthMessage("Şifre en az 4 karakter olmalıdır.", "#ff6b6b");
+    return;
+  }
+
+  const key = rawName.toLowerCase();
+  const db = loadAccountsDB();
+
+  if (authMode === "register") {
+    const confirmPass = document.getElementById("input-password-confirm").value;
+    if (password !== confirmPass) {
+      setAuthMessage("Girdiğin şifreler uyuşmuyor!", "#ff6b6b");
+      return;
+    }
+    if (db[key]) {
+      setAuthMessage("Bu kullanıcı adı zaten kayıtlı! Giriş Yap sekmesini kullan.", "#ff6b6b");
+      return;
+    }
+
+    const salt = generateSaltHex();
+    const passHash = await hashPassword(password, salt);
+    const freshPlayer = createFreshPlayerState(rawName, selEmpire, selClass);
+
+    db[key] = {
+      username: rawName,
+      salt: salt,
+      passHash: passHash,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      saveData: freshPlayer
+    };
+    saveAccountsDB(db);
+
+    document.getElementById("input-password").value = "";
+    document.getElementById("input-password-confirm").value = "";
+    currentAccountKey = key;
+    sessionStorage.setItem(SESSION_STORAGE_KEY, key);
+    launchWithPlayerData(freshPlayer, true);
+  } else {
+    const acc = db[key];
+    if (!acc) {
+      setAuthMessage("Böyle bir hesap bulunamadı. Önce Kayıt Ol sekmesinden hesap oluştur.", "#ff6b6b");
+      return;
+    }
+    const candidateHash = await hashPassword(password, acc.salt);
+    if (candidateHash !== acc.passHash) {
+      setAuthMessage("Hatalı şifre! Lütfen şifreni kontrol et.", "#ff6b6b");
+      return;
+    }
+
+    document.getElementById("input-password").value = "";
+    currentAccountKey = key;
+    sessionStorage.setItem(SESSION_STORAGE_KEY, key);
+    const loadedState = Object.assign(
+      createFreshPlayerState(acc.username, acc.saveData.empire || "Shinsoo", acc.saveData.charClass || "Savaşçı"),
+      acc.saveData
+    );
+    loadedState.id = peerId;
+    launchWithPlayerData(loadedState, false);
+  }
+}
+
+function logoutAccount() {
+  saveCurrentAccountProgress();
+  sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  sendOnlinePayload({ kind: "bye" });
+  gameStarted = false;
+  currentAccountKey = null;
+  document.getElementById("game-container").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+  setAuthMessage("Hesabın güvenle kaydedildi ve çıkış yapıldı.", "#69f0ae");
+}
+
+// ==================== 4. OYUNCU DURUMU & CİHAZ / ONLİNE SİSTEMİ ====================
 const peerId = "p_" + Math.random().toString(36).slice(2, 10);
 let selEmpire = "Shinsoo";
 let selClass = "Savaşçı";
 let deviceMode = detectDeviceMode();
 let gameStarted = false;
+let loopStarted = false;
 
 function detectDeviceMode() {
   const ua = navigator.userAgent || "";
@@ -1245,66 +1489,7 @@ function cycleDeviceMode() {
   addChat(`Kontrol modu değiştirildi: ${next.toUpperCase()}`, "msg-info");
 }
 
-let player = {
-  id: peerId,
-  name: "BalpuzSavaşçı",
-  empire: "Shinsoo",
-  charClass: "Savaşçı",
-  doctrine: null,
-  lvl: 1,
-  exp: 0,
-  maxExp: 120,
-  champLvl: 0,
-  champExp: 0,
-  maxChampExp: 1000,
-  hp: 500, maxHp: 500,
-  sp: 200, maxSp: 200,
-  vit: 5, int: 5, str: 5, dex: 5,
-  statPoints: 0,
-  champPoints: 0,
-  sungma: { str: 0, vit: 0, res: 0, int: 0 },
-  skillPoints: 0,
-  skills: [
-    { name: "Temel Güçlenme", lvl: 1, cd: 0, maxCd: 900, sp: 30 },
-    { name: "Alan Saldırısı", lvl: 1, cd: 0, maxCd: 300, sp: 40 },
-    { name: "Ağır Darbe", lvl: 1, cd: 0, maxCd: 360, sp: 50 }
-  ],
-  buffTimer: 0,
-  munzeviActive: false,
-  karma: 0,
-  yang: 1000,
-  won: 0,
-  redPots: 35,
-  bluePots: 25,
-  x: 1100, y: 1100,
-  speed: 3.4,
-  attackRange: 65,
-  attackCd: 0,
-  mounted: false,
-  horseTier: 0,
-  unlockedKeys: [],
-  towerFloor: 1,
-  biologistStep: 0,
-  biologistCount: 0,
-  biologistBonuses: { spd: 0, atkPct: 0, def: 0 },
-  alchemy: { yakut: 0, elmas: 0, yesim: 0, safir: 0, grena: 0, oniks: 0 },
-  petLvl: 1,
-  petExp: 0,
-  equipment: {
-    weapon: { id: "kilic_1", plus: 0, efsun: [], stones: [null, null] },
-    armor: { id: "zirh_1", plus: 0, efsun: [], stones: [null, null] },
-    helmet: null,
-    accessory: null,
-    sash: null,
-    pet: null
-  },
-  inventory: [
-    { id: "kutsama", qty: 2 },
-    { id: "arttirma", qty: 2 },
-    { id: "efsun_nesnesi", qty: 2 }
-  ]
-};
-
+let player = null;
 let currentMap = 0;
 let entities = [];
 let drops = [];
@@ -1315,7 +1500,6 @@ let autoAttack = false;
 let smithTab = "plus";
 let shopTab = "npc";
 
-// Online Çok Oyunculu Durumu (BroadcastChannel + localStorage heartbeat)
 const ONLINE_CHANNEL = "BALPUZ2_ONLINE_SYNC_V1";
 const bcChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(ONLINE_CHANNEL) : null;
 const remotePlayers = new Map();
@@ -1332,7 +1516,7 @@ function sendOnlinePayload(payload) {
 }
 
 function broadcastPresence(force = false) {
-  if (!gameStarted) return;
+  if (!gameStarted || !player) return;
   const now = Date.now();
   if (!force && now - lastBroadcastTime < 120) return;
   lastBroadcastTime = now;
@@ -1420,6 +1604,7 @@ function getSameMapOnlinePlayers() {
 }
 
 function updateOnlineUI() {
+  if (!player) return;
   const sameMap = getSameMapOnlinePlayers();
   const badge = document.getElementById("online-count-badge");
   if (badge) badge.innerText = `${1 + sameMap.length} (${1 + remotePlayers.size} Toplam)`;
@@ -1430,11 +1615,11 @@ function updateOnlineUI() {
     panel.innerHTML = `<div style="color:#aaa;">Başka sekme/pencere algılanmadı. Aynı dosyayı yeni sekmede açarak çok oyunculu test edebilirsin!</div>`;
     return;
   }
-  let html = `<div style="color:#ffd573; margin-bottom:4px;"><b>${player.name}</b> (Sen • ${UNIVERSES[currentMap].name})</div>`;
+  let html = `<div style="color:#ffd573; margin-bottom:4px;"><b>${escapeHtml(player.name)}</b> (Sen • ${UNIVERSES[currentMap].name})</div>`;
   for (const [, p] of remotePlayers.entries()) {
     const same = p.mapId === currentMap;
     html += `<div style="padding:3px 0; border-bottom:1px solid #222; color:${same ? '#69f0ae' : '#bbb'};">
-      ${same ? "🟢" : "🔵"} <b>${escapeHtml(p.name)}</b> (Lv.${p.lvl} ${p.empire})<br>
+      <b>${escapeHtml(p.name)}</b> (Lv.${p.lvl} ${p.empire})<br>
       <span style="font-size:10px; color:#999;">${UNIVERSES[p.mapId]?.name || ""}</span>
     </div>`;
   }
@@ -1466,6 +1651,7 @@ function escapeHtml(s) {
 }
 
 window.addEventListener("beforeunload", () => {
+  saveCurrentAccountProgress();
   sendOnlinePayload({ kind: "bye" });
   try { localStorage.removeItem("balpuz2_online_" + peerId); } catch (_) {}
 });
@@ -1477,7 +1663,7 @@ const miniCanvas = document.getElementById("minimap-canvas");
 const miniCtx = miniCanvas.getContext("2d");
 const keys = {};
 
-// ==================== GİRİŞ EKRANI ====================
+// ==================== GİRİŞ EKRANI YARDIMCILARI ====================
 function selectEmpire(el) {
   document.querySelectorAll(".empire-card").forEach(c => c.classList.remove("selected"));
   el.classList.add("selected");
@@ -1490,35 +1676,36 @@ function selectClass(el) {
   selClass = el.dataset.cls;
 }
 
-function startGame() {
-  player.name = document.getElementById("input-charname").value.trim() || "BalpuzKahraman";
-  player.empire = selEmpire;
-  player.charClass = selClass;
-
-  if (selClass === "Savaşçı") { player.str += 4; player.vit += 2; }
-  if (selClass === "Ninja") { player.dex += 5; player.str += 1; }
-  if (selClass === "Sura") { player.int += 4; player.str += 2; }
-  if (selClass === "Şaman") { player.int += 5; player.vit += 1; }
-  if (selClass === "Lycan") { player.dex += 3; player.str += 3; }
-
+function launchWithPlayerData(playerData, isNewAccount) {
+  player = playerData;
   applyDeviceMode(deviceMode);
   document.getElementById("login-screen").style.display = "none";
   document.getElementById("game-container").style.display = "block";
+  document.getElementById("chat-messages").innerHTML = "";
   gameStarted = true;
 
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);
 
-  recalcStats(true);
-  loadMap(0);
+  recalcStats(isNewAccount);
+  loadMap(player.currentMap || 0, !isNewAccount);
   updateHUD();
   broadcastPresence(true);
   pollOnlinePeers();
+  saveCurrentAccountProgress();
 
-  addChat(`Balpuz2 Online dünyasına hoş geldin ${player.name}! (${player.empire} - ${player.charClass})`, "msg-sys");
-  addChat("5. Seviyeye ulaştığında Öğretmen Eğitimi (Bedensel/Zihinsel vb.) açılacak!", "msg-info");
+  if (isNewAccount) {
+    addChat(`Hesabın oluşturuldu ${player.name}! (${player.empire} - ${player.charClass})`, "msg-sys");
+    addChat("İlerlemen otomatik kaydedilir. 5. Seviyede Öğretmen Eğitimi açılacak!", "msg-info");
+  } else {
+    addChat(`Tekrar hoş geldin ${player.name}! Kayıtlı hesabın yüklendi (Lv.${player.lvl}, ${player.yang.toLocaleString()} Yang).`, "msg-drop");
+  }
+  checkDoctrineUnlock();
 
-  requestAnimationFrame(gameLoop);
+  if (!loopStarted) {
+    loopStarted = true;
+    requestAnimationFrame(gameLoop);
+  }
 }
 
 function resizeCanvas() {
@@ -1669,6 +1856,7 @@ function addStat(s) {
   player.statPoints--;
   recalcStats(false);
   updateHUD();
+  saveCurrentAccountProgress();
 }
 
 function addSungMa(s) {
@@ -1676,6 +1864,7 @@ function addSungMa(s) {
   player.sungma[s]++;
   player.champPoints--;
   recalcStats(false);
+  saveCurrentAccountProgress();
 }
 
 // ==================== 5. SEVİYE EĞİTİM SEÇİMİ ====================
@@ -1701,6 +1890,7 @@ function checkDoctrineUnlock() {
         modal.style.display = "none";
         recalcStats(false);
         updateHUD();
+        saveCurrentAccountProgress();
         addChat(`Eğitim seçildi: ${opt.name}! Yeni becerilerin aktif!`, "msg-rare");
       };
       box.appendChild(card);
@@ -1710,17 +1900,20 @@ function checkDoctrineUnlock() {
 }
 
 // ==================== HARİTA, PORTAL VE ŞEYTAN KULESİ ====================
-function loadMap(idx) {
+function loadMap(idx, preservePos = false) {
   currentMap = idx;
+  player.currentMap = idx;
   const u = UNIVERSES[idx];
-  player.x = 1100;
-  player.y = 1100;
+  if (!preservePos) {
+    player.x = 1100;
+    player.y = 1100;
+  }
   targetEntity = null;
   autoAttack = false;
   drops = [];
 
   if (u.isTower) {
-    player.towerFloor = 1;
+    if (!preservePos) player.towerFloor = 1;
     document.getElementById("map-title").innerText = `Şeytan Kulesi - ${player.towerFloor}. Kat`;
     document.getElementById("btn-tower-next").style.display = "inline-block";
   } else {
@@ -1732,6 +1925,7 @@ function loadMap(idx) {
   closeWindows();
   updateOnlineUI();
   broadcastPresence(true);
+  saveCurrentAccountProgress();
   addChat(`${u.name} bölgesine ışınlandın.`, "msg-sys");
 }
 
@@ -1745,6 +1939,7 @@ function advanceTowerFloor() {
   document.getElementById("map-title").innerText = `Şeytan Kulesi - ${player.towerFloor}. Kat`;
   spawnEntitiesForMap();
   broadcastPresence(true);
+  saveCurrentAccountProgress();
   addChat(`Şeytan Kulesi ${player.towerFloor}. Kata çıkıldı!`, "msg-sys");
 }
 
@@ -1941,6 +2136,7 @@ function toggleMount() {
   recalcStats(false);
   updateHUD();
   broadcastPresence(true);
+  saveCurrentAccountProgress();
   const names = ["", "Acemi At (Lv.25)", "Zırhlı At (Lv.35)", "Asker At (Lv.50)"];
   addChat(player.mounted ? `${names[player.horseTier]} çağrıldı!` : "Attan inildi.", "msg-info");
 }
@@ -2009,6 +2205,8 @@ function killEntity(ent) {
     }
   }
 
+  saveCurrentAccountProgress();
+
   setTimeout(() => {
     if (UNIVERSES[currentMap]) {
       createEntity(ent, 1, ent.tier === 4);
@@ -2039,6 +2237,7 @@ function pickupDrops(isAutoPet) {
   if (picked) {
     renderInventory();
     updateHUD();
+    saveCurrentAccountProgress();
   }
 }
 
@@ -2105,7 +2304,7 @@ function renderInventory() {
       el.innerHTML = `
         ${db.icon}
         ${eq.plus !== undefined ? `<span class="item-plus">+${eq.plus}</span>` : ""}
-        ${eq.efsun && eq.efsun.length > 0 ? `<span class="item-efsun">★${eq.efsun.length}</span>` : ""}
+        ${eq.efsun && eq.efsun.length > 0 ? `<span class="item-efsun">*${eq.efsun.length}</span>` : ""}
       `;
       el.onmouseenter = (e) => showItemTooltip(e, eq, "Çıkarmak için tıkla");
       el.onmouseleave = hideTooltip;
@@ -2125,7 +2324,7 @@ function renderInventory() {
     div.innerHTML = `
       ${db.icon}
       ${it.plus !== undefined ? `<span class="item-plus">+${it.plus}</span>` : ""}
-      ${it.efsun && it.efsun.length > 0 ? `<span class="item-efsun">★${it.efsun.length}</span>` : ""}
+      ${it.efsun && it.efsun.length > 0 ? `<span class="item-efsun">*${it.efsun.length}</span>` : ""}
       ${it.qty > 1 ? `<span class="item-qty">${it.qty}</span>` : ""}
     `;
     div.onclick = () => clickInventoryItem(idx);
@@ -2194,6 +2393,7 @@ function clickInventoryItem(idx) {
     }
     renderInventory();
     updateHUD();
+    saveCurrentAccountProgress();
     hideTooltip();
     return;
   }
@@ -2211,6 +2411,7 @@ function clickInventoryItem(idx) {
     renderInventory();
     updateHUD();
     broadcastPresence(true);
+    saveCurrentAccountProgress();
     hideTooltip();
   } else {
     addChat("Bu nesne Demirci veya Biyolog penceresinde kullanılır.", "msg-info");
@@ -2231,6 +2432,7 @@ function unequip(slot) {
   renderInventory();
   updateHUD();
   broadcastPresence(true);
+  saveCurrentAccountProgress();
   hideTooltip();
 }
 
@@ -2242,6 +2444,7 @@ function convertYangToWon() {
   player.yang -= 100000000;
   player.won += 1;
   renderInventory();
+  saveCurrentAccountProgress();
   addChat("100.000.000 Yang -> 1 Won'a dönüştürüldü!", "msg-sys");
 }
 
@@ -2316,7 +2519,7 @@ function renderSmith() {
       const db = ITEM_DB[entry.item.id];
       const s0 = entry.item.stones[0];
       const s1 = entry.item.stones[1];
-      const label = (s) => s === "broken" ? "❌ Kırık Taş" : (s ? `💎 ${ITEM_DB[s].name}` : "⭕ Boş Soket");
+      const label = (s) => s === "broken" ? "Kırık Taş" : (s ? `${ITEM_DB[s].name}` : "Boş Soket");
 
       const row = document.createElement("div");
       row.className = "card-row";
@@ -2379,6 +2582,7 @@ function doUpgrade(src, key) {
   renderInventory();
   updateHUD();
   broadcastPresence(true);
+  saveCurrentAccountProgress();
 }
 
 function generateRandomEfsun() {
@@ -2431,6 +2635,7 @@ function doEfsun(src, key, mode) {
   recalcStats(false);
   renderSmith();
   renderInventory();
+  saveCurrentAccountProgress();
 }
 
 function socketStone(src, key) {
@@ -2456,6 +2661,7 @@ function socketStone(src, key) {
   recalcStats(false);
   renderSmith();
   renderInventory();
+  saveCurrentAccountProgress();
 }
 
 function cleanBrokenStone(src, key) {
@@ -2470,6 +2676,7 @@ function cleanBrokenStone(src, key) {
   item.stones[brokenIdx] = null;
   addChat("Kırık Taş Parçası temizlendi!", "msg-drop");
   renderSmith();
+  saveCurrentAccountProgress();
 }
 
 // ==================== BECERİ GELİŞİM UI ====================
@@ -2508,6 +2715,7 @@ function upgradeSkillPoint(idx) {
   }
   renderSkillWindow();
   updateHUD();
+  saveCurrentAccountProgress();
 }
 
 // ==================== SATICI, BİYOLOG, SİMYA & PORTAL ====================
@@ -2523,11 +2731,11 @@ function renderShop() {
     const stock = [
       { id: "pot_r", name: "Kırmızı İksir (30 Adet)", icon: "🧪", price: 250 },
       { id: "pot_b", name: "Mavi İksir (30 Adet)", icon: "💧", price: 250 },
-      { id: "kutsama", name: "Kutsama Kağıdı", icon: "📜", price: 3500 },
+      { id: "kutsama", name: "Kutsama Kağıdı", icon: "📃", price: 3500 },
       { id: "arttirma", name: "Arttırma Kağıdı", icon: "📄", price: 2500 },
       { id: "efsun_nesnesi", name: "Efsun Nesnesi", icon: "✨", price: 2000 },
-      { id: "kutsama_kuresi", name: "Kutsama Küresi (5. Efsun)", icon: "🔮", price: 6000 },
-      { id: "kotu_ruh", name: "Kötü Ruh & Münzevi Seti", icon: "🧿", price: 4500 },
+      { id: "kutsama_kuresi", name: "Kutsama Küresi (5. Efsun)", icon: "🌐", price: 6000 },
+      { id: "kotu_ruh", name: "Kötü Ruh & Münzevi Seti", icon: "📜", price: 4500 },
       { id: "tas_temizleme", name: "Taş Sanatı Kitabı", icon: "🧹", price: 2500 },
       { id: "pet_maymun", name: "Yavru Maymun & Üçüncü El", icon: "🐒", price: 12000 },
       { id: "kusak_1", name: "Hakim Kuşağı (%10 Emiş)", icon: "🧣", price: 15000 }
@@ -2570,6 +2778,7 @@ function buyNpcItem(id, price) {
   else addItem(id, 0, 1);
   renderInventory();
   updateHUD();
+  saveCurrentAccountProgress();
   addChat("Satıcıdan satın alındı.", "msg-drop");
 }
 
@@ -2579,6 +2788,7 @@ function sellMarketItem(idx, price) {
   renderShop();
   renderInventory();
   updateHUD();
+  saveCurrentAccountProgress();
   addChat(`Pazarda eşya satıldı: +${price.toLocaleString()} Yang`, "msg-drop");
 }
 
@@ -2625,6 +2835,7 @@ function deliverBiologistItem(itemId, need) {
     addChat(`Biyolog: Harika bir örnek! (${player.biologistCount}/${need})`, "msg-drop");
   }
   renderBiologist();
+  saveCurrentAccountProgress();
 }
 
 function renderAlchemy() {
@@ -2633,16 +2844,16 @@ function renderAlchemy() {
   box.innerHTML = `
     <div style="font-weight:bold; color:#f3c65f; margin-bottom:6px;">Ejderha Taşı Simyası (Cor Draconis ile Yükselir)</div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px; font-size:11.5px;">
-      <div class="card-row"><span>🔴 Yakut (+${a.yakut})</span><span>+${a.yakut * 45} Saldırı</span></div>
-      <div class="card-row"><span>💎 Elmas (+${a.elmas})</span><span>+%${a.elmas * 3} Kritik</span></div>
-      <div class="card-row"><span>🟢 Yeşim (+${a.yesim})</span><span>+${a.yesim * 450} HP</span></div>
-      <div class="card-row"><span>🔵 Safir (+${a.safir})</span><span>+%${a.safir * 3} Savuşturma</span></div>
-      <div class="card-row"><span>🟠 Grena (+${a.grena})</span><span>+%${a.grena * 4} Canavar</span></div>
-      <div class="card-row"><span>⚫ Oniks (+${a.oniks})</span><span>+${a.oniks * 35} Savunma</span></div>
+      <div class="card-row"><span>Yakut (+${a.yakut})</span><span>+${a.yakut * 45} Saldırı</span></div>
+      <div class="card-row"><span>Elmas (+${a.elmas})</span><span>+%${a.elmas * 3} Kritik</span></div>
+      <div class="card-row"><span>Yeşim (+${a.yesim})</span><span>+${a.yesim * 450} HP</span></div>
+      <div class="card-row"><span>Safir (+${a.safir})</span><span>+%${a.safir * 3} Savuşturma</span></div>
+      <div class="card-row"><span>Grena (+${a.grena})</span><span>+%${a.grena * 4} Canavar</span></div>
+      <div class="card-row"><span>Oniks (+${a.oniks})</span><span>+${a.oniks * 35} Savunma</span></div>
     </div>
     <div style="font-weight:bold; color:#f3c65f; margin-bottom:6px;">Omuz Kuşağı Emiş Sistemi</div>
     <p style="font-size:11px; color:#ccc; margin-bottom:8px;">Kuşak takılıyken çantandaki en güçlü silahın saldırı değerini kuşağa emdirebilirsin.</p>
-    <button class="btn-small" onclick="absorbWeaponToSash()">🧣 Çantadaki Silahı Kuşağa Emdir</button>
+    <button class="btn-small" onclick="absorbWeaponToSash()">Çantadaki Silahı Kuşağa Emdir</button>
   `;
 }
 
@@ -2658,6 +2869,7 @@ function absorbWeaponToSash() {
   player.inventory.splice(wIdx, 1);
   recalcStats(false);
   renderAlchemy();
+  saveCurrentAccountProgress();
   addChat(`Silah kuşağa emdirildi! (+${Math.floor(wAtk * ITEM_DB[sash.id].absorb)} kalıcı saldırı)`, "msg-rare");
 }
 
@@ -2675,7 +2887,7 @@ function renderPortals() {
       <div>
         <div style="font-weight:bold; color:${unlocked ? '#f3c65f' : '#888'};">${idx + 1}. ${u.name}</div>
         <div style="font-size:10.5px; color:#aaa;">
-          Gerekli: Lv.${u.reqLvl} ${u.reqKey ? (hasKey ? "✅ Boss Anahtarı Var" : "🔒 Önceki Boss Anahtarı Gerekli") : ""}
+          Gerekli: Lv.${u.reqLvl} ${u.reqKey ? (hasKey ? "Boss Anahtarı Var" : "Önceki Boss Anahtarı Gerekli") : ""}
         </div>
       </div>
       <button class="btn-small" ${!unlocked ? "disabled" : ""} onclick="loadMap(${idx})">Işınlan</button>
@@ -2789,6 +3001,7 @@ function usePotion(type) {
 }
 
 function updateHUD() {
+  if (!player) return;
   document.getElementById("hud-lvl").innerText = `Lv. ${player.lvl}`;
   document.getElementById("hud-name").innerText = player.name;
 
@@ -2796,6 +3009,8 @@ function updateHUD() {
   if (player.lvl >= 120) {
     champEl.style.display = "inline-block";
     champEl.innerText = `Şamp. ${player.champLvl || 1}`;
+  } else {
+    champEl.style.display = "none";
   }
 
   const emp = document.getElementById("hud-empire");
@@ -2812,6 +3027,7 @@ function updateHUD() {
     const pct = (player.exp / player.maxExp) * 100;
     document.getElementById("exp-label").innerText = "EXP";
     document.getElementById("exp-bar").style.width = `${pct}%`;
+    document.getElementById("exp-bar").style.background = "linear-gradient(90deg, #996b08, #f5be22)";
     document.getElementById("exp-text").innerText = `${pct.toFixed(2)}%`;
   } else {
     const pct = (player.champExp / player.maxChampExp) * 100;
@@ -2909,7 +3125,6 @@ window.addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   keys[k] = true;
 
-  // TV Uzaktan Kumanda Rakam & OK Tuşları
   if (deviceMode === "tv") {
     if (["1","2","3","4","5","6","7","8","9","0","enter"].includes(k)) {
       e.preventDefault();
@@ -2966,12 +3181,12 @@ canvas.addEventListener("pointerdown", e => {
 let animTick = 0;
 
 function update() {
+  if (!gameStarted || !player) return;
   animTick++;
   let dx = joyVec.x;
   let dy = joyVec.y;
 
   if (deviceMode === "tv") {
-    // 2=Yukarı, 8=Aşağı, 4=Sol, 6=Sağ, 1/3/7/9=Çapraz
     if (keys["2"] || keys["arrowup"]) dy -= 1;
     if (keys["8"] || keys["arrowdown"]) dy += 1;
     if (keys["4"] || keys["arrowleft"]) dx -= 1;
@@ -3058,6 +3273,7 @@ function update() {
           } else {
             addChat("Öldün! Güvenli bölgede yeniden dirildin.", "msg-dmg");
           }
+          saveCurrentAccountProgress();
         }
       }
     }
@@ -3078,9 +3294,11 @@ function update() {
 
   broadcastPresence(false);
   if (animTick % 60 === 0) pollOnlinePeers();
+  if (animTick % 300 === 0) saveCurrentAccountProgress();
 }
 
 function draw() {
+  if (!gameStarted || !player) return;
   const u = UNIVERSES[currentMap];
   const camX = player.x - canvas.width / 2;
   const camY = player.y - canvas.height / 2;
@@ -3196,7 +3414,6 @@ function draw() {
     ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 10, bw * Math.max(0, ent.hp / ent.maxHp), 4.5);
   });
 
-  // Aynı Haritadaki Çevrimiçi Uzak Oyuncular
   getSameMapOnlinePlayers().forEach(rp => {
     ctx.fillStyle = "rgba(0,0,0,0.45)";
     ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 15, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
@@ -3222,7 +3439,7 @@ function draw() {
     ctx.fillStyle = "#69f0ae";
     ctx.font = "bold 11.5px Roboto";
     ctx.textAlign = "center";
-    ctx.fillText(`🌐 Lv.${rp.lvl} ${rp.name}`, rp.x, rp.y - 24);
+    ctx.fillText(`Lv.${rp.lvl} ${rp.name}`, rp.x, rp.y - 24);
   });
 
   drawPlayerAndCompanions();
@@ -3348,6 +3565,24 @@ function gameLoop() {
   updateHUD();
   requestAnimationFrame(gameLoop);
 }
+
+// Oturum açıkken sayfa yenilenirse hesabı otomatik geri yükle
+window.addEventListener("DOMContentLoaded", () => {
+  const activeKey = sessionStorage.getItem(SESSION_STORAGE_KEY);
+  if (activeKey) {
+    const db = loadAccountsDB();
+    const acc = db[activeKey];
+    if (acc && acc.saveData) {
+      currentAccountKey = activeKey;
+      const loadedState = Object.assign(
+        createFreshPlayerState(acc.username, acc.saveData.empire || "Shinsoo", acc.saveData.charClass || "Savaşçı"),
+        acc.saveData
+      );
+      loadedState.id = peerId;
+      launchWithPlayerData(loadedState, false);
+    }
+  }
+});
 </script>
 </body>
 </html>
