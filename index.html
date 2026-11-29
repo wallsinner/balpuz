@@ -696,21 +696,21 @@
     border-radius: 3px;
   }
 
-  #doctrine-modal {
+  #doctrine-modal, #race-modal {
     position: absolute;
     inset: 0;
-    background: rgba(0,0,0,0.82);
+    background: rgba(0,0,0,0.84);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 150;
+    z-index: 155;
   }
   .doctrine-box {
     background: #1c140e;
     border: 2px solid #f3c65f;
     padding: 20px;
     border-radius: 6px;
-    width: min(440px, 94vw);
+    width: min(460px, 94vw);
     text-align: center;
   }
 
@@ -778,7 +778,7 @@
       </div>
 
       <div class="form-group">
-        <label>2. Ana Sınıf Seçimi (5. Seviyede Eğitim Açılır)</label>
+        <label>2. Ana Sınıf / Irk Seçimi (5. Seviyede Eğitim Açılır)</label>
         <div class="class-grid">
           <div class="class-card selected" data-cls="Savaşçı" onclick="selectClass(this)">
             <div style="font-size:16px;">⚔️</div>
@@ -832,6 +832,18 @@
   </div>
 </div>
 
+<!-- IRK / SINIF DEĞİŞTİRME PENCERESİ (1 WON) -->
+<div id="race-modal">
+  <div class="doctrine-box">
+    <h3 style="color:#6be3ff; font-family:'Cinzel',serif; margin-bottom:6px;">Irk & Sınıf Değiştirme Parşömeni</h3>
+    <p style="font-size:11.5px; color:#ccc; margin-bottom:12px;">
+      Geçmek istediğin yeni ırkı/sınıfı seç! Seviyen, ekipmanların, statülerin ve beceri kademelerin korunur.
+    </p>
+    <div id="race-options" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;"></div>
+    <button class="btn-small" style="width:100%; padding:7px; border-color:#ff7a7a; color:#ff7a7a;" onclick="closeRaceModal()">Vazgeç (Parşömen Harcanmaz)</button>
+  </div>
+</div>
+
 <!-- ==================== ANA OYUN EKRANI ==================== -->
 <div id="game-container">
   <canvas id="gameCanvas"></canvas>
@@ -867,6 +879,7 @@
     </div>
 
     <div class="status-tags" id="hud-tags">
+      <span class="tag-pill" id="tag-class">Irk: Savaşçı</span>
       <span class="tag-pill" id="tag-doctrine">Eğitim: Yok</span>
       <span class="tag-pill" id="tag-karma">Derece: 0</span>
       <span class="tag-pill" id="tag-mount">Binek: Yaya</span>
@@ -1064,11 +1077,12 @@
   </div>
 
   <div class="mt2-window" id="win-shop">
-    <div class="win-header"><span>Balpuz Satıcı & Oyuncu Pazarı</span><span class="win-close" onclick="closeWindows()">X</span></div>
+    <div class="win-header"><span>Balpuz Satıcı, Irk Değişimi & Oyuncu Pazarı</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body">
       <div style="display:flex; gap:4px; margin-bottom:8px;">
         <button class="btn-small" style="flex:1;" onclick="setShopTab('npc')">NPC Satıcı</button>
-        <button class="btn-small" style="flex:1;" onclick="setShopTab('sell')">Eşya Sat (Pazar)</button>
+        <button class="btn-small" style="flex:1;" onclick="setShopTab('special')">Irk & Bayrak (1 Won)</button>
+        <button class="btn-small" style="flex:1;" onclick="setShopTab('sell')">Eşya Sat</button>
       </div>
       <div id="shop-content"></div>
     </div>
@@ -1175,82 +1189,82 @@ const UNIVERSES = [
     id: 0, name: "1. Köy - Yongan", reqLvl: 1, reqKey: null,
     bg: "#2b3d22", grid: "#22311b", ambient: "rgba(180,220,140,0.04)",
     mobs: [
-      { name: "Aç Yabani Köpek", tier: 1, behavior: "passive", lvl: 2, hp: 90, atk: 7, def: 1, exp: 30, yang: [25, 55], color: "#8c6d46", size: 14 },
-      { name: "Aç Alfa Kurt", tier: 1, behavior: "aggressive", aggroRange: 170, lvl: 5, hp: 180, atk: 14, def: 3, exp: 60, yang: [45, 90], color: "#6c757d", size: 16 },
-      { name: "Yaban Domuzu & Ayı", tier: 2, behavior: "aggressive", aggroRange: 185, lvl: 10, hp: 420, atk: 26, def: 7, exp: 130, yang: [90, 170], color: "#5c3822", size: 19, mat: "ayi_safrasi" },
-      { name: "Beyaz Yeminli Elit", tier: 2, behavior: "aggressive", aggroRange: 210, lvl: 15, hp: 750, atk: 40, def: 12, exp: 230, yang: [150, 280], color: "#d8dee9", size: 19, mat: "ayi_safrasi" },
-      { name: "Üzüntü / Dövüş Metini", tier: 3, behavior: "stone", lvl: 15, hp: 1400, atk: 0, def: 6, exp: 550, yang: [400, 800], color: "#6a1b9a", size: 28 },
-      { name: "Lykos / Tigris (BOSS)", tier: 4, behavior: "boss", aggroRange: 260, lvl: 20, hp: 3200, atk: 75, def: 20, exp: 1600, yang: [1500, 2800], color: "#c62828", size: 32, dropKey: "key_1" }
+      { name: "Aç Yabani Köpek", shape: "canine", tier: 1, behavior: "passive", lvl: 2, hp: 90, atk: 7, def: 1, exp: 30, yang: [25, 55], color: "#8c6d46", size: 14 },
+      { name: "Aç Alfa Kurt", shape: "canine", tier: 1, behavior: "aggressive", aggroRange: 170, lvl: 5, hp: 180, atk: 14, def: 3, exp: 60, yang: [45, 90], color: "#6c757d", size: 16 },
+      { name: "Yaban Domuzu & Ayı", shape: "beast", tier: 2, behavior: "aggressive", aggroRange: 185, lvl: 10, hp: 420, atk: 26, def: 7, exp: 130, yang: [90, 170], color: "#5c3822", size: 19, mat: "ayi_safrasi" },
+      { name: "Beyaz Yeminli Elit", shape: "humanoid", tier: 2, behavior: "aggressive", aggroRange: 210, lvl: 15, hp: 750, atk: 40, def: 12, exp: 230, yang: [150, 280], color: "#d8dee9", size: 19, mat: "ayi_safrasi" },
+      { name: "Üzüntü / Dövüş Metini", shape: "stone", tier: 3, behavior: "stone", lvl: 15, hp: 1400, atk: 0, def: 6, exp: 550, yang: [400, 800], color: "#6a1b9a", size: 28 },
+      { name: "Lykos / Tigris (BOSS)", shape: "canine", tier: 4, behavior: "boss", aggroRange: 260, lvl: 20, hp: 3200, atk: 75, def: 20, exp: 1600, yang: [1500, 2800], color: "#c62828", size: 32, dropKey: "key_1" }
     ]
   },
   {
     id: 1, name: "2. Köy - Bakura", reqLvl: 20, reqKey: "key_1",
     bg: "#3b3c20", grid: "#303119", ambient: "rgba(230,210,120,0.05)",
     mobs: [
-      { name: "Yabani Uşak", tier: 1, behavior: "passive", lvl: 22, hp: 1300, atk: 65, def: 18, exp: 420, yang: [300, 550], color: "#795548", size: 17 },
-      { name: "Vahşi Uzman", tier: 2, behavior: "aggressive", aggroRange: 210, lvl: 28, hp: 2400, atk: 98, def: 28, exp: 820, yang: [550, 950], color: "#2e7d32", size: 20, specialDrop: "dolunay", mat: "ork_disi" },
-      { name: "Siyah / Karanlık Metin", tier: 3, behavior: "stone", lvl: 30, hp: 4800, atk: 0, def: 18, exp: 2100, yang: [1400, 2500], color: "#311b92", size: 30 },
-      { name: "Vahşi Yüzbaşı (BOSS)", tier: 4, behavior: "boss", aggroRange: 270, lvl: 35, hp: 9500, atk: 165, def: 45, exp: 5200, yang: [4000, 7500], color: "#b71c1c", size: 34, dropKey: "key_2" }
+      { name: "Yabani Uşak", shape: "humanoid", tier: 1, behavior: "passive", lvl: 22, hp: 1300, atk: 65, def: 18, exp: 420, yang: [300, 550], color: "#795548", size: 17 },
+      { name: "Vahşi Uzman", shape: "humanoid", tier: 2, behavior: "aggressive", aggroRange: 210, lvl: 28, hp: 2400, atk: 98, def: 28, exp: 820, yang: [550, 950], color: "#2e7d32", size: 20, specialDrop: "dolunay", mat: "ork_disi" },
+      { name: "Siyah / Karanlık Metin", shape: "stone", tier: 3, behavior: "stone", lvl: 30, hp: 4800, atk: 0, def: 18, exp: 2100, yang: [1400, 2500], color: "#311b92", size: 30 },
+      { name: "Vahşi Yüzbaşı (BOSS)", shape: "humanoid", tier: 4, behavior: "boss", aggroRange: 270, lvl: 35, hp: 9500, atk: 165, def: 45, exp: 5200, yang: [4000, 7500], color: "#b71c1c", size: 34, dropKey: "key_2" }
     ]
   },
   {
     id: 2, name: "Seungryong Vadisi", reqLvl: 35, reqKey: "key_2",
     bg: "#21382c", grid: "#192b22", ambient: "rgba(100,220,170,0.05)",
     mobs: [
-      { name: "Elit Ork Gözcüsü", tier: 1, behavior: "aggressive", aggroRange: 190, lvl: 38, hp: 3600, atk: 145, def: 40, exp: 1350, yang: [900, 1600], color: "#388e3c", size: 20 },
-      { name: "Siyah Ork", tier: 2, behavior: "aggressive", aggroRange: 220, lvl: 44, hp: 6200, atk: 210, def: 60, exp: 2600, yang: [1600, 2800], color: "#1b5e20", size: 23, mat: "ork_disi" },
-      { name: "Gölge Metini", tier: 3, behavior: "stone", lvl: 45, hp: 12000, atk: 0, def: 35, exp: 5800, yang: [3500, 6000], color: "#4a148c", size: 32 },
-      { name: "Ork Reisi (BOSS)", tier: 4, behavior: "boss", aggroRange: 280, lvl: 50, hp: 22000, atk: 320, def: 85, exp: 14000, yang: [10000, 18000], color: "#d32f2f", size: 36, dropKey: "key_3" }
+      { name: "Elit Ork Gözcüsü", shape: "orc", tier: 1, behavior: "aggressive", aggroRange: 190, lvl: 38, hp: 3600, atk: 145, def: 40, exp: 1350, yang: [900, 1600], color: "#388e3c", size: 20 },
+      { name: "Siyah Ork", shape: "orc", tier: 2, behavior: "aggressive", aggroRange: 220, lvl: 44, hp: 6200, atk: 210, def: 60, exp: 2600, yang: [1600, 2800], color: "#1b5e20", size: 23, mat: "ork_disi" },
+      { name: "Gölge Metini", shape: "stone", tier: 3, behavior: "stone", lvl: 45, hp: 12000, atk: 0, def: 35, exp: 5800, yang: [3500, 6000], color: "#4a148c", size: 32 },
+      { name: "Ork Reisi (BOSS)", shape: "orc", tier: 4, behavior: "boss", aggroRange: 280, lvl: 50, hp: 22000, atk: 320, def: 85, exp: 14000, yang: [10000, 18000], color: "#d32f2f", size: 36, dropKey: "key_3" }
     ]
   },
   {
     id: 3, name: "Örümcek Zindanı 1. & 2. Kat", reqLvl: 50, reqKey: "key_3",
     bg: "#36271c", grid: "#291d14", ambient: "rgba(220,160,90,0.06)",
     mobs: [
-      { name: "Zehirli Örümcek", tier: 1, behavior: "aggressive", aggroRange: 210, canPoison: true, lvl: 54, hp: 8500, atk: 280, def: 75, exp: 3800, yang: [2800, 4800], color: "#6d4c41", size: 20 },
-      { name: "Pençe Örümceği", tier: 2, behavior: "aggressive", aggroRange: 230, lvl: 64, hp: 14500, atk: 390, def: 105, exp: 6800, yang: [5000, 8500], color: "#4e342e", size: 23, mat: "seytan_hatirasi" },
-      { name: "Ölüm Metini", tier: 3, behavior: "stone", lvl: 65, hp: 24000, atk: 0, def: 55, exp: 12500, yang: [8000, 14000], color: "#880e4f", size: 34 },
-      { name: "Örümcek Barones (BOSS)", tier: 4, behavior: "boss", aggroRange: 300, canPoison: true, lvl: 75, hp: 48000, atk: 540, def: 140, exp: 32000, yang: [22000, 38000], color: "#ad1457", size: 38, dropKey: "key_4" }
+      { name: "Zehirli Örümcek", shape: "spider", tier: 1, behavior: "aggressive", aggroRange: 210, canPoison: true, lvl: 54, hp: 8500, atk: 280, def: 75, exp: 3800, yang: [2800, 4800], color: "#6d4c41", size: 20 },
+      { name: "Pençe Örümceği", shape: "spider", tier: 2, behavior: "aggressive", aggroRange: 230, lvl: 64, hp: 14500, atk: 390, def: 105, exp: 6800, yang: [5000, 8500], color: "#4e342e", size: 23, mat: "seytan_hatirasi" },
+      { name: "Ölüm Metini", shape: "stone", tier: 3, behavior: "stone", lvl: 65, hp: 24000, atk: 0, def: 55, exp: 12500, yang: [8000, 14000], color: "#880e4f", size: 34 },
+      { name: "Örümcek Barones (BOSS)", shape: "spider", tier: 4, behavior: "boss", aggroRange: 300, canPoison: true, lvl: 75, hp: 48000, atk: 540, def: 140, exp: 32000, yang: [22000, 38000], color: "#ad1457", size: 38, dropKey: "key_4" }
     ]
   },
   {
     id: 4, name: "Şeytan Kulesi (9 Katlı Zindan)", reqLvl: 40, reqKey: "key_2", isTower: true,
     bg: "#1f1c26", grid: "#16141c", ambient: "rgba(150,120,255,0.06)",
     mobs: [
-      { name: "Şeytan Askeri", tier: 1, behavior: "aggressive", aggroRange: 220, lvl: 52, hp: 9000, atk: 300, def: 80, exp: 4000, yang: [2500, 4500], color: "#546e7a", size: 20 },
-      { name: "Vahşi Şeytan Okçusu", tier: 2, behavior: "aggressive", aggroRange: 250, lvl: 60, hp: 15000, atk: 410, def: 110, exp: 7000, yang: [4500, 7500], color: "#37474f", size: 22, mat: "seytan_hatirasi" },
-      { name: "Dayanıklılık Metini (Kat Görevi)", tier: 3, behavior: "stone", lvl: 65, hp: 22000, atk: 0, def: 50, exp: 11000, yang: [7000, 12000], color: "#4527a0", size: 33 },
-      { name: "Lusifer / Azrail (9. Kat BOSS)", tier: 4, behavior: "boss", aggroRange: 320, lvl: 75, hp: 65000, atk: 650, def: 165, exp: 45000, yang: [30000, 55000], color: "#6a1b9a", size: 40, dropKey: "key_5" }
+      { name: "Şeytan Askeri", shape: "humanoid", tier: 1, behavior: "aggressive", aggroRange: 220, lvl: 52, hp: 9000, atk: 300, def: 80, exp: 4000, yang: [2500, 4500], color: "#546e7a", size: 20 },
+      { name: "Vahşi Şeytan Okçusu", shape: "humanoid", tier: 2, behavior: "aggressive", aggroRange: 250, lvl: 60, hp: 15000, atk: 410, def: 110, exp: 7000, yang: [4500, 7500], color: "#37474f", size: 22, mat: "seytan_hatirasi" },
+      { name: "Dayanıklılık Metini (Kat Görevi)", shape: "stone", tier: 3, behavior: "stone", lvl: 65, hp: 22000, atk: 0, def: 50, exp: 11000, yang: [7000, 12000], color: "#4527a0", size: 33 },
+      { name: "Lusifer / Azrail (9. Kat BOSS)", shape: "dragon", tier: 4, behavior: "boss", aggroRange: 320, lvl: 75, hp: 65000, atk: 650, def: 165, exp: 45000, yang: [30000, 55000], color: "#6a1b9a", size: 40, dropKey: "key_5" }
     ]
   },
   {
     id: 5, name: "Sürgün Mağarası 1. & 2. Kat", reqLvl: 75, reqKey: "key_4",
     bg: "#172b38", grid: "#112029", ambient: "rgba(100,200,255,0.08)",
     mobs: [
-      { name: "Setaou Savaşçısı", tier: 1, behavior: "aggressive", aggroRange: 230, lvl: 80, hp: 24000, atk: 580, def: 150, exp: 12000, yang: [8000, 14000], color: "#0277bd", size: 22 },
-      { name: "Yeraltı Buz Golemi", tier: 2, behavior: "aggressive", aggroRange: 240, lvl: 86, hp: 38000, atk: 740, def: 195, exp: 19500, yang: [13000, 22000], color: "#4fc3f7", size: 25, mat: "inci" },
-      { name: "Güçlü Buz Cadısı (Ara Boss)", tier: 3, behavior: "boss", aggroRange: 280, lvl: 89, hp: 75000, atk: 920, def: 230, exp: 42000, yang: [28000, 45000], color: "#00bcd4", size: 32 },
-      { name: "Mavi Ejderha Beran-Setaou", tier: 4, behavior: "boss", aggroRange: 340, lvl: 95, hp: 140000, atk: 1250, def: 310, exp: 95000, yang: [65000, 110000], color: "#01579b", size: 44, dropKey: "key_6" }
+      { name: "Setaou Savaşçısı", shape: "humanoid", tier: 1, behavior: "aggressive", aggroRange: 230, lvl: 80, hp: 24000, atk: 580, def: 150, exp: 12000, yang: [8000, 14000], color: "#0277bd", size: 22 },
+      { name: "Yeraltı Buz Golemi", shape: "beast", tier: 2, behavior: "aggressive", aggroRange: 240, lvl: 86, hp: 38000, atk: 740, def: 195, exp: 19500, yang: [13000, 22000], color: "#4fc3f7", size: 25, mat: "inci" },
+      { name: "Güçlü Buz Cadısı (Ara Boss)", shape: "humanoid", tier: 3, behavior: "boss", aggroRange: 280, lvl: 89, hp: 75000, atk: 920, def: 230, exp: 42000, yang: [28000, 45000], color: "#00bcd4", size: 32 },
+      { name: "Mavi Ejderha Beran-Setaou", shape: "dragon", tier: 4, behavior: "boss", aggroRange: 340, lvl: 95, hp: 140000, atk: 1250, def: 310, exp: 95000, yang: [65000, 110000], color: "#01579b", size: 44, dropKey: "key_6" }
     ]
   },
   {
     id: 6, name: "Büyülü Orman & Razadör / Nemere", reqLvl: 95, reqKey: "key_6",
     bg: "#1b3326", grid: "#13261c", ambient: "rgba(120,255,180,0.07)",
     mobs: [
-      { name: "En-Tai Savaşçısı", tier: 1, behavior: "aggressive", aggroRange: 240, lvl: 100, hp: 55000, atk: 1150, def: 280, exp: 28000, yang: [18000, 30000], color: "#2e7d32", size: 23 },
-      { name: "Alev & Buz Muhafızı", tier: 2, behavior: "aggressive", aggroRange: 260, lvl: 108, hp: 85000, atk: 1450, def: 350, exp: 45000, yang: [28000, 48000], color: "#ef6c00", size: 26, mat: "inci" },
-      { name: "Orman Metini", tier: 3, behavior: "stone", lvl: 112, hp: 150000, atk: 0, def: 220, exp: 85000, yang: [50000, 85000], color: "#00897b", size: 36 },
-      { name: "Jotun Thrym / Razadör / Nemere", tier: 4, behavior: "boss", aggroRange: 350, lvl: 120, hp: 320000, atk: 2100, def: 480, exp: 220000, yang: [140000, 240000], color: "#d84315", size: 46, dropKey: "key_yohara" }
+      { name: "En-Tai Savaşçısı", shape: "orc", tier: 1, behavior: "aggressive", aggroRange: 240, lvl: 100, hp: 55000, atk: 1150, def: 280, exp: 28000, yang: [18000, 30000], color: "#2e7d32", size: 23 },
+      { name: "Alev & Buz Muhafızı", shape: "beast", tier: 2, behavior: "aggressive", aggroRange: 260, lvl: 108, hp: 85000, atk: 1450, def: 350, exp: 45000, yang: [28000, 48000], color: "#ef6c00", size: 26, mat: "inci" },
+      { name: "Orman Metini", shape: "stone", tier: 3, behavior: "stone", lvl: 112, hp: 150000, atk: 0, def: 220, exp: 85000, yang: [50000, 85000], color: "#00897b", size: 36 },
+      { name: "Jotun Thrym / Razadör / Nemere", shape: "dragon", tier: 4, behavior: "boss", aggroRange: 350, lvl: 120, hp: 320000, atk: 2100, def: 480, exp: 220000, yang: [140000, 240000], color: "#d84315", size: 46, dropKey: "key_yohara" }
     ]
   },
   {
     id: 7, name: "Yohara Kıtası (Şampiyon Evreni)", reqLvl: 120, reqKey: "key_yohara", isYohara: true,
     bg: "#2b1629", grid: "#1f0f1e", ambient: "rgba(255,100,200,0.08)",
     mobs: [
-      { name: "SungMa Trol Savaşçısı", tier: 1, behavior: "aggressive", aggroRange: 250, lvl: 125, hp: 160000, atk: 2400, def: 550, exp: 45000, yang: [35000, 60000], color: "#8e24aa", size: 24 },
-      { name: "Karanlık Ejderha Nöbetçisi", tier: 2, behavior: "aggressive", aggroRange: 270, lvl: 135, hp: 280000, atk: 3200, def: 720, exp: 80000, yang: [60000, 100000], color: "#5e35b1", size: 27, mat: "inci" },
-      { name: "SungMa Lanet Metini", tier: 3, behavior: "stone", lvl: 140, hp: 480000, atk: 0, def: 450, exp: 160000, yang: [110000, 190000], color: "#c2185b", size: 38 },
-      { name: "Kuzey Rüzgarı Ejderhası ALASTOR", tier: 4, behavior: "boss", aggroRange: 380, lvl: 150, hp: 950000, atk: 4600, def: 980, exp: 450000, yang: [300000, 500000], color: "#ff1744", size: 50 }
+      { name: "SungMa Trol Savaşçısı", shape: "orc", tier: 1, behavior: "aggressive", aggroRange: 250, lvl: 125, hp: 160000, atk: 2400, def: 550, exp: 45000, yang: [35000, 60000], color: "#8e24aa", size: 24 },
+      { name: "Karanlık Ejderha Nöbetçisi", shape: "beast", tier: 2, behavior: "aggressive", aggroRange: 270, lvl: 135, hp: 280000, atk: 3200, def: 720, exp: 80000, yang: [60000, 100000], color: "#5e35b1", size: 27, mat: "inci" },
+      { name: "SungMa Lanet Metini", shape: "stone", tier: 3, behavior: "stone", lvl: 140, hp: 480000, atk: 0, def: 450, exp: 160000, yang: [110000, 190000], color: "#c2185b", size: 38 },
+      { name: "Kuzey Rüzgarı Ejderhası ALASTOR", shape: "dragon", tier: 4, behavior: "boss", aggroRange: 380, lvl: 150, hp: 950000, atk: 4600, def: 980, exp: 450000, yang: [300000, 500000], color: "#ff1744", size: 50 }
     ]
   }
 ];
@@ -1289,6 +1303,7 @@ const ITEM_DB = {
   "bk": { name: "Beceri Kitabı (BK)", type: "consumable", icon: "📘", desc: "Master (M1-M10) beceriyi 1 seviye artırır.", price: 3000 },
   "ruh_tasi": { name: "Ruh Taşı", type: "consumable", icon: "💠", desc: "Grand (G1+) beceriyi Perfect'e (P) taşır. Derece düşürür.", price: 12000 },
   "kotu_ruh": { name: "Kötü Ruh & Münzevi Seti", type: "consumable", icon: "📜", desc: "BK ve Ruh Taşı okuma şansını %100 yapar.", price: 4500 },
+  "irk_parsomeni": { name: "Irk / Sınıf Değiştirme Parşömeni", type: "consumable", icon: "🧬", desc: "Kullanıldığında yeni ırk/sınıf ve eğitim seçmeni sağlar.", price: 100000000 },
   "kutsama": { name: "Kutsama Kağıdı", type: "scroll", icon: "📃", desc: "+ Basarken yanarsa eşya yok olmaz, 1 seviye düşer.", price: 3500 },
   "buyulu_metal": { name: "Büyülü Metal", type: "scroll", icon: "🪙", desc: "+ Basarken yanarsa eşyanın seviyesi bile düşmez!", price: 18000 },
   "arttirma": { name: "Arttırma Kağıdı", type: "efsun", icon: "📄", desc: "Eşyaya yeni efsun ekler (en fazla 4 efsun).", price: 2500 },
@@ -1408,6 +1423,8 @@ function createFreshPlayerState(charName, empire, charClass) {
     redPots: 35,
     bluePots: 25,
     x: 1100, y: 1100,
+    facing: 1,
+    isMoving: false,
     speed: 3.4,
     attackRange: 65,
     attackCd: 0,
@@ -1588,6 +1605,7 @@ let autoAttack = false;
 let smithTab = "plus";
 let shopTab = "npc";
 let portalCooldown = 0;
+let pendingRaceScrollIdx = null;
 
 const ONLINE_CHANNEL = "BALPUZ2_ONLINE_SYNC_V1";
 const bcChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(ONLINE_CHANNEL) : null;
@@ -1622,6 +1640,8 @@ function broadcastPresence(force = false) {
     towerFloor: player.towerFloor,
     x: player.x,
     y: player.y,
+    facing: player.facing || 1,
+    isMoving: player.isMoving || false,
     hp: player.hp,
     maxHp: player.maxHp,
     mounted: player.mounted,
@@ -1771,6 +1791,8 @@ function launchWithPlayerData(playerData, isNewAccount) {
   player = playerData;
   player.stunTimer = 0;
   player.poisonTimer = 0;
+  player.facing = player.facing || 1;
+  player.isMoving = false;
   applyDeviceMode(deviceMode);
   document.getElementById("login-screen").style.display = "none";
   document.getElementById("game-container").style.display = "block";
@@ -1975,7 +1997,7 @@ function addSungMa(s) {
   saveCurrentAccountProgress();
 }
 
-// ==================== 5. SEVİYE EĞİTİM SEÇİMİ ====================
+// ==================== 5. SEVİYE EĞİTİM & IRK DEĞİŞTİRME ====================
 function checkDoctrineUnlock() {
   if (player.lvl >= 5 && !player.doctrine) {
     const modal = document.getElementById("doctrine-modal");
@@ -2005,6 +2027,76 @@ function checkDoctrineUnlock() {
     });
     modal.style.display = "flex";
   }
+}
+
+function openRaceChangeModal(invIdx) {
+  pendingRaceScrollIdx = invIdx;
+  const modal = document.getElementById("race-modal");
+  const box = document.getElementById("race-options");
+  box.innerHTML = "";
+
+  const allRaces = [
+    { cls: "Savaşçı", icon: "⚔️", note: "Bedensel / Zihinsel • +Sersemletme" },
+    { cls: "Ninja", icon: "🗡️", note: "Yakın Dövüş / Okçu • +Zehirleme" },
+    { cls: "Sura", icon: "🔮", note: "Büyülü Silah / Kara Büyü • +HP Emme" },
+    { cls: "Şaman", icon: "✨", note: "Ejderha Gücü / İyileştirme • +Kritik" },
+    { cls: "Lycan", icon: "🐺", note: "Kurt Adam İçgüdüsü • +Kanama & Delici" }
+  ];
+
+  allRaces.forEach(r => {
+    const isCurrent = player.charClass === r.cls;
+    const card = document.createElement("div");
+    card.style.cssText = `background:${isCurrent ? '#181410' : '#261b12'}; border:1px solid ${isCurrent ? '#555' : '#6be3ff'}; padding:10px; border-radius:4px; cursor:${isCurrent ? 'not-allowed' : 'pointer'}; opacity:${isCurrent ? 0.5 : 1};`;
+    card.innerHTML = `
+      <div style="font-size:18px; margin-bottom:2px;">${r.icon}</div>
+      <div style="color:#f3c65f; font-weight:bold; font-size:13px;">${r.cls} ${isCurrent ? "(Mevcut)" : ""}</div>
+      <div style="font-size:10px; color:#ccc; margin-top:3px;">${r.note}</div>
+    `;
+    if (!isCurrent) {
+      card.onclick = () => applyRaceChange(r.cls);
+    }
+    box.appendChild(card);
+  });
+
+  modal.style.display = "flex";
+}
+
+function closeRaceModal() {
+  pendingRaceScrollIdx = null;
+  document.getElementById("race-modal").style.display = "none";
+}
+
+function applyRaceChange(newClass) {
+  if (pendingRaceScrollIdx !== null && player.inventory[pendingRaceScrollIdx]) {
+    consumeInv(pendingRaceScrollIdx);
+  }
+  pendingRaceScrollIdx = null;
+  document.getElementById("race-modal").style.display = "none";
+
+  player.charClass = newClass;
+  player.doctrine = null;
+  player.buffTimer = 0;
+
+  if (player.lvl >= 5) {
+    const defaultDoc = DOCTRINES[newClass][0];
+    player.doctrine = defaultDoc.name;
+    player.skills[0].name = defaultDoc.skills[0];
+    player.skills[1].name = defaultDoc.skills[1];
+    player.skills[2].name = defaultDoc.skills[2];
+    checkDoctrineUnlock();
+  } else {
+    player.skills[0].name = "Temel Güçlenme";
+    player.skills[1].name = "Alan Saldırısı";
+    player.skills[2].name = "Ağır Darbe";
+  }
+
+  recalcStats(true);
+  renderInventory();
+  updateHUD();
+  broadcastPresence(true);
+  saveCurrentAccountProgress();
+  playSfx("levelup");
+  addChat(`Irk değişimi tamamlandı! Yeni ırkın ve sınıfın: ${newClass}!`, "msg-rare");
 }
 
 // ==================== HARİTA, PORTAL GEÇİTLERİ VE ŞEYTAN KULESİ ====================
@@ -2123,6 +2215,7 @@ function createEntity(tpl, mult, isCornerBoss) {
     atk: Math.floor(tpl.atk * mult),
     exp: Math.floor(tpl.exp * mult),
     x: ex, y: ey,
+    facing: Math.random() < 0.5 ? -1 : 1,
     aggro: false,
     atkCd: 0,
     bleedTimer: 0,
@@ -2146,6 +2239,8 @@ function performAttack() {
   if (!targetEntity || targetEntity.hp <= 0) findNearestTarget();
   if (!targetEntity) return;
 
+  player.facing = targetEntity.x >= player.x ? 1 : -1;
+
   const range = player.doctrine === "Okçu Ninja" ? 240 : player.attackRange;
   const dist = Math.hypot(targetEntity.x - player.x, targetEntity.y - player.y);
 
@@ -2153,9 +2248,11 @@ function performAttack() {
     const ang = Math.atan2(targetEntity.y - player.y, targetEntity.x - player.x);
     player.x += Math.cos(ang) * player.speed;
     player.y += Math.sin(ang) * player.speed;
+    player.isMoving = true;
     return;
   }
 
+  player.isMoving = false;
   player.attackCd = player.mounted ? 20 : 26;
   dealDamage(targetEntity, 1.0, false);
 }
@@ -2225,6 +2322,7 @@ function dealDamage(ent, mult, isSkill) {
           hp: guardTpl.hp, maxHp: guardTpl.hp,
           x: ent.x + (Math.random() * 80 - 40),
           y: ent.y + (Math.random() * 80 - 40),
+          facing: 1,
           aggro: true, atkCd: 0, bleedTimer: 0, poisonTimer: 0, stunTimer: 0
         });
       }
@@ -2507,7 +2605,12 @@ function clickInventoryItem(idx) {
   const db = ITEM_DB[it.id];
 
   if (db.type === "consumable") {
-    if (it.id === "kotu_ruh") {
+    if (it.id === "irk_parsomeni") {
+      closeWindows();
+      hideTooltip();
+      openRaceChangeModal(idx);
+      return;
+    } else if (it.id === "kotu_ruh") {
       player.munzeviActive = true;
       consumeInv(idx);
       addChat("Kötü Ruh Kovma & Münzevi Tavsiyesi aktif! Bir sonraki BK/Ruh Taşı %100 geçecek.", "msg-info");
@@ -3015,7 +3118,7 @@ function leaveGuild() {
   addChat("Loncadan ayrıldın.", "msg-info");
 }
 
-// ==================== SATICI, BİYOLOG, SİMYA & PORTAL ====================
+// ==================== SATICI, IRK DEĞİŞİMİ (1 WON), BİYOLOG, SİMYA & PORTAL ====================
 function setShopTab(t) {
   shopTab = t;
   renderShop();
@@ -3046,6 +3149,26 @@ function renderShop() {
       `;
       box.appendChild(row);
     });
+  } else if (shopTab === "special") {
+    box.innerHTML = `
+      <div style="font-size:11.5px; color:#6be3ff; margin-bottom:8px;">
+        Mevcut Won Bakiyen: <b>${player.won} Won</b> (100M Yang = 1 Won)
+      </div>
+      <div class="card-row">
+        <div>
+          <div style="font-weight:bold; color:#f3c65f;">🧬 Irk / Sınıf Değiştirme Parşömeni</div>
+          <div style="font-size:11px; color:#ccc;">Savaşçı, Ninja, Sura, Şaman veya Lycan ırkına geçiş yapar.</div>
+        </div>
+        <button class="btn-small" style="border-color:#6be3ff; color:#6be3ff;" onclick="buyRaceScrollWithWon()">1 Won Al</button>
+      </div>
+      <div class="card-row">
+        <div>
+          <div style="font-weight:bold; color:#f3c65f;">🚩 Krallık (Bayrak) Değiştirme</div>
+          <div style="font-size:11px; color:#ccc;">Shinsoo, Chunjo veya Jinno krallıkları arasında geçiş yapar.</div>
+        </div>
+        <button class="btn-small" style="border-color:#6be3ff; color:#6be3ff;" onclick="cycleEmpireWithWon()">1 Won Değiş</button>
+      </div>
+    `;
   } else {
     if (player.inventory.length === 0) {
       box.innerHTML = "<div style='color:#999;'>Pazarda satılacak eşya yok.</div>";
@@ -3065,6 +3188,35 @@ function renderShop() {
       box.appendChild(row);
     });
   }
+}
+
+function buyRaceScrollWithWon() {
+  if (player.won < 1) {
+    addChat("Irk Değiştirme Parşömeni için en az 1 Won gerekli! (Envanterden 100M Yang'ı 1 Won'a çevirebilirsin)", "msg-dmg");
+    return;
+  }
+  player.won -= 1;
+  addItem("irk_parsomeni", 0, 1);
+  renderInventory();
+  renderShop();
+  saveCurrentAccountProgress();
+  addChat("1 Won karşılığında Irk / Sınıf Değiştirme Parşömeni satın alındı! Çantandan kullanabilirsin.", "msg-rare");
+}
+
+function cycleEmpireWithWon() {
+  if (player.won < 1) {
+    addChat("Krallık değişimi için 1 Won gerekli!", "msg-dmg");
+    return;
+  }
+  player.won -= 1;
+  const order = ["Shinsoo", "Chunjo", "Jinno"];
+  player.empire = order[(order.indexOf(player.empire) + 1) % order.length];
+  recalcStats(false);
+  updateHUD();
+  renderShop();
+  broadcastPresence(true);
+  saveCurrentAccountProgress();
+  addChat(`1 Won karşılığında yeni krallığına geçtin: ${player.empire}!`, "msg-rare");
 }
 
 function buyNpcItem(id, price) {
@@ -3259,15 +3411,15 @@ function addFloatingText(x, y, text, color) {
 }
 
 function spawnHitParticles(x, y, color) {
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 6; i++) {
     const ang = Math.random() * Math.PI * 2;
-    const spd = 1.5 + Math.random() * 3;
+    const spd = 1.5 + Math.random() * 2.5;
     particles.push({
       x, y,
       vx: Math.cos(ang) * spd,
       vy: Math.sin(ang) * spd,
       color,
-      life: 22
+      life: 20
     });
   }
 }
@@ -3335,6 +3487,7 @@ function updateHUD() {
     document.getElementById("exp-text").innerText = `${pct.toFixed(2)}%`;
   }
 
+  document.getElementById("tag-class").innerText = `Irk: ${player.charClass}`;
   document.getElementById("tag-doctrine").innerText = `Eğitim: ${player.doctrine || "Yok"}`;
   const karmaLabel = player.karma >= 0 ? `Derece: ${player.karma}` : `Zalim (${player.karma})`;
   document.getElementById("tag-karma").innerText = karmaLabel;
@@ -3492,6 +3645,7 @@ canvas.addEventListener("pointerdown", e => {
     autoAttack = false;
     if (player.stunTimer <= 0) {
       const ang = Math.atan2(wy - player.y, wx - player.x);
+      player.facing = Math.cos(ang) >= 0 ? 1 : -1;
       player.x = Math.max(40, Math.min(WORLD_SIZE - 40, player.x + Math.cos(ang) * 40));
       player.y = Math.max(40, Math.min(WORLD_SIZE - 40, player.y + Math.sin(ang) * 40));
     }
@@ -3537,13 +3691,17 @@ function update() {
 
   if ((dx !== 0 || dy !== 0) && player.stunTimer <= 0) {
     autoAttack = false;
+    player.isMoving = true;
+    if (dx > 0.05) player.facing = 1;
+    else if (dx < -0.05) player.facing = -1;
     const mag = Math.min(1, Math.hypot(dx, dy));
     const len = Math.hypot(dx, dy) || 1;
     player.x = Math.max(30, Math.min(WORLD_SIZE - 30, player.x + (dx / len) * player.speed * mag));
     player.y = Math.max(30, Math.min(WORLD_SIZE - 30, player.y + (dy / len) * player.speed * mag));
+  } else if (!autoAttack) {
+    player.isMoving = false;
   }
 
-  // Harita üzerindeki fiziksel portalları kontrol et
   if (portalCooldown <= 0) {
     for (const p of mapPortals) {
       if (Math.hypot(player.x - p.x, player.y - p.y) <= p.r) {
@@ -3620,7 +3778,6 @@ function update() {
     const dist = Math.hypot(player.x - ent.x, player.y - ent.y);
     const inSafeZone = Math.hypot(player.x - 1100, player.y - 1100) < 150;
 
-    // Agresif slotlar görüş alanına girildiğinde otomatik saldırır
     if (!ent.aggro && !inSafeZone && (ent.behavior === "aggressive" || ent.behavior === "boss")) {
       if (dist <= (ent.aggroRange || 200)) {
         ent.aggro = true;
@@ -3629,6 +3786,7 @@ function update() {
     if (inSafeZone) ent.aggro = false;
 
     if (ent.aggro && dist < 500) {
+      ent.facing = player.x >= ent.x ? 1 : -1;
       if (dist > ent.size + 26) {
         const ang = Math.atan2(player.y - ent.y, player.x - ent.x);
         const mobSpd = ent.behavior === "boss" ? 2.25 : 2.0;
@@ -3692,6 +3850,294 @@ function update() {
   broadcastPresence(false);
   if (animTick % 60 === 0) pollOnlinePeers();
   if (animTick % 300 === 0) saveCurrentAccountProgress();
+}
+
+// ==================== FPS DOSTU İNSAN VE HAYVAN ÇİZİM YARDIMCILARI ====================
+function drawHumanCharacter(opts) {
+  const { x, y, facing, isMoving, empire, charClass, mounted, horseTier, hasSash, weaponPlus, attackCd, buffTimer, poisonTimer } = opts;
+  const dir = facing || 1;
+  const step = isMoving ? Math.sin(animTick * 0.28) * 4 : 0;
+
+  // Zemin gölgesi
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 18, mounted ? 22 : 13, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Buff aurası
+  if (buffTimer > 0) {
+    ctx.strokeStyle = "rgba(255, 200, 60, 0.65)";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(x, y, 25, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  let bodyOffsetY = 0;
+
+  // Binek at çizimi (Hayvan silüeti)
+  if (mounted) {
+    bodyOffsetY = -7;
+    const horseColor = horseTier === 3 ? "#2b303a" : (horseTier === 2 ? "#cfd8dc" : "#795548");
+    ctx.fillStyle = horseColor;
+    // At gövdesi
+    ctx.beginPath();
+    ctx.ellipse(x, y + 7, 19, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // At boynu ve başı
+    ctx.beginPath();
+    ctx.moveTo(x + dir * 12, y + 4);
+    ctx.lineTo(x + dir * 21, y - 9);
+    ctx.lineTo(x + dir * 27, y - 4);
+    ctx.lineTo(x + dir * 16, y + 9);
+    ctx.closePath();
+    ctx.fill();
+    // At bacakları
+    ctx.strokeStyle = horseColor;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x - 11, y + 12); ctx.lineTo(x - 12 - step, y + 21);
+    ctx.moveTo(x + 11, y + 12); ctx.lineTo(x + 12 + step, y + 21);
+    ctx.stroke();
+    // Yele / kuyruk
+    ctx.strokeStyle = "#f3c65f";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - dir * 18, y + 5);
+    ctx.lineTo(x - dir * 25, y + 14);
+    ctx.stroke();
+  }
+
+  const py = y + bodyOffsetY;
+  const armorColor = empire === "Shinsoo" ? "#c62828" : (empire === "Chunjo" ? "#d49b1a" : "#1565c0");
+
+  // Omuz Kuşağı / Pelerin
+  if (hasSash) {
+    ctx.fillStyle = "rgba(255, 64, 129, 0.78)";
+    ctx.beginPath();
+    ctx.moveTo(x - dir * 4, py - 6);
+    ctx.lineTo(x - dir * 16, py + 11);
+    ctx.lineTo(x - dir * 6, py + 11);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Bacaklar (yaya iken)
+  if (!mounted) {
+    ctx.strokeStyle = "#262220";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(x - 3, py + 6); ctx.lineTo(x - 4 + step, py + 17);
+    ctx.moveTo(x + 3, py + 6); ctx.lineTo(x + 4 - step, py + 17);
+    ctx.stroke();
+  }
+
+  // İnsan Gövdesi (Zırh)
+  ctx.fillStyle = armorColor;
+  ctx.strokeStyle = "#1a120b";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(x - 7, py - 7, 14, 14, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  // Omuz zırhı detayı
+  ctx.fillStyle = "#cfd8dc";
+  ctx.fillRect(x - 8, py - 7, 16, 3.5);
+
+  // İnsan Başı (Ten rengi + saç/kulak)
+  ctx.fillStyle = poisonTimer > 0 ? "#80e27e" : "#f2c6a0";
+  ctx.beginPath();
+  ctx.arc(x, py - 13, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Saç / Miğfer / Lycan Kurt Kulakları
+  if (charClass === "Lycan") {
+    ctx.fillStyle = "#5d4037";
+    ctx.beginPath();
+    ctx.moveTo(x - 5, py - 16); ctx.lineTo(x - 3, py - 24); ctx.lineTo(x - 1, py - 17);
+    ctx.moveTo(x + 1, py - 17); ctx.lineTo(x + 3, py - 24); ctx.lineTo(x + 5, py - 16);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = charClass === "Sura" ? "#e0e0e0" : (charClass === "Şaman" ? "#ffd54f" : "#212121");
+    ctx.beginPath();
+    ctx.arc(x, py - 14.5, 5.5, Math.PI, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Göz (baktığı yön)
+  ctx.fillStyle = "#111";
+  ctx.fillRect(x + dir * 2, py - 14, 1.8, 1.8);
+
+  // Ön Kol ve Kılıç / Silah
+  const swing = attackCd > 14 ? Math.sin(attackCd * 0.4) * 16 : 0;
+  ctx.strokeStyle = "#f2c6a0";
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(x + dir * 5, py - 4);
+  ctx.lineTo(x + dir * 12, py + 1);
+  ctx.stroke();
+
+  ctx.strokeStyle = weaponPlus >= 7 ? "#ff5252" : (weaponPlus >= 4 ? "#40c4ff" : "#eceff1");
+  ctx.lineWidth = weaponPlus >= 7 ? 3.5 : 2.5;
+  ctx.beginPath();
+  ctx.moveTo(x + dir * 12, py + 1);
+  ctx.lineTo(x + dir * 26, py - 14 + swing);
+  ctx.stroke();
+}
+
+function drawCreatureEntity(ent) {
+  const s = ent.size;
+  const dir = ent.facing || 1;
+  const walk = ent.aggro ? Math.sin(animTick * 0.25) * 3 : 0;
+
+  // Zemin gölgesi
+  ctx.fillStyle = "rgba(0,0,0,0.42)";
+  ctx.beginPath();
+  ctx.ellipse(ent.x, ent.y + s * 0.85, s * 0.9, s * 0.38, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (targetEntity === ent) {
+    ctx.strokeStyle = "#ff1744";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(ent.x, ent.y + s * 0.65, s + 10, (s + 10) * 0.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  if (ent.shape === "stone") {
+    // Metin Taşı kristali
+    ctx.fillStyle = ent.color;
+    ctx.beginPath();
+    ctx.moveTo(ent.x, ent.y - s * 1.15);
+    ctx.lineTo(ent.x + s * 0.82, ent.y - s * 0.15);
+    ctx.lineTo(ent.x + s * 0.58, ent.y + s * 0.88);
+    ctx.lineTo(ent.x - s * 0.58, ent.y + s * 0.88);
+    ctx.lineTo(ent.x - s * 0.82, ent.y - s * 0.15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#ea80fc";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    return;
+  }
+
+  if (ent.shape === "canine" || ent.shape === "beast") {
+    // Kurt / Köpek / Ayı / Domuz (4 bacaklı hayvan silüeti)
+    ctx.strokeStyle = ent.color;
+    ctx.lineWidth = ent.shape === "beast" ? 4 : 2.8;
+    ctx.beginPath();
+    ctx.moveTo(ent.x - s * 0.55, ent.y + s * 0.2); ctx.lineTo(ent.x - s * 0.65 - walk, ent.y + s * 0.85);
+    ctx.moveTo(ent.x + s * 0.55, ent.y + s * 0.2); ctx.lineTo(ent.x + s * 0.65 + walk, ent.y + s * 0.85);
+    ctx.stroke();
+
+    // Kuyruk
+    ctx.beginPath();
+    ctx.moveTo(ent.x - dir * s * 0.85, ent.y);
+    ctx.lineTo(ent.x - dir * s * 1.25, ent.y - s * 0.35);
+    ctx.stroke();
+
+    // Gövde
+    ctx.fillStyle = ent.color;
+    ctx.beginPath();
+    ctx.ellipse(ent.x, ent.y, s * 0.9, s * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Baş ve sivri kulaklar
+    const hx = ent.x + dir * s * 0.78;
+    const hy = ent.y - s * 0.22;
+    ctx.beginPath();
+    ctx.arc(hx, hy, s * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Kulaklar
+    ctx.beginPath();
+    ctx.moveTo(hx - 3, hy - s * 0.35); ctx.lineTo(hx - 1, hy - s * 0.8); ctx.lineTo(hx + 2, hy - s * 0.35);
+    ctx.fill();
+
+    // Parlayan hayvan gözü
+    ctx.fillStyle = ent.behavior === "passive" ? "#ffd54f" : "#ff1744";
+    ctx.fillRect(hx + dir * s * 0.15, hy - 2, 2.5, 2.5);
+    return;
+  }
+
+  if (ent.shape === "spider") {
+    // Örümcek silüeti (Gövde + 6 bacak)
+    ctx.strokeStyle = ent.color;
+    ctx.lineWidth = 2.2;
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(ent.x, ent.y);
+      ctx.lineTo(ent.x - s * 1.15, ent.y + i * s * 0.45 + walk);
+      ctx.moveTo(ent.x, ent.y);
+      ctx.lineTo(ent.x + s * 1.15, ent.y + i * s * 0.45 - walk);
+      ctx.stroke();
+    }
+    ctx.fillStyle = ent.color;
+    ctx.beginPath();
+    ctx.arc(ent.x, ent.y, s * 0.65, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#76ff03";
+    ctx.fillRect(ent.x - 4, ent.y - 3, 2.5, 2.5);
+    ctx.fillRect(ent.x + 2, ent.y - 3, 2.5, 2.5);
+    return;
+  }
+
+  if (ent.shape === "dragon") {
+    // Ejderha / Azrail Boss (Kanat + boynuzlu baş)
+    ctx.fillStyle = "rgba(180, 40, 40, 0.45)";
+    ctx.beginPath();
+    ctx.moveTo(ent.x, ent.y - 4);
+    ctx.lineTo(ent.x - s * 1.35, ent.y - s * 0.85 + walk);
+    ctx.lineTo(ent.x - s * 0.6, ent.y + s * 0.25);
+    ctx.moveTo(ent.x, ent.y - 4);
+    ctx.lineTo(ent.x + s * 1.35, ent.y - s * 0.85 - walk);
+    ctx.lineTo(ent.x + s * 0.6, ent.y + s * 0.25);
+    ctx.fill();
+
+    ctx.fillStyle = ent.color;
+    ctx.beginPath();
+    ctx.ellipse(ent.x, ent.y, s * 0.85, s * 0.75, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ff8a80";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Boynuzlar
+    ctx.fillStyle = "#ffe082";
+    ctx.beginPath();
+    ctx.moveTo(ent.x - 7, ent.y - s * 0.65); ctx.lineTo(ent.x - 13, ent.y - s * 1.2); ctx.lineTo(ent.x - 2, ent.y - s * 0.7);
+    ctx.moveTo(ent.x + 7, ent.y - s * 0.65); ctx.lineTo(ent.x + 13, ent.y - s * 1.2); ctx.lineTo(ent.x + 2, ent.y - s * 0.7);
+    ctx.fill();
+    return;
+  }
+
+  // Humanoid / Ork savaşçılar
+  ctx.strokeStyle = "#1c1815";
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.moveTo(ent.x - 4, ent.y + s * 0.35); ctx.lineTo(ent.x - 5 + walk, ent.y + s * 0.85);
+  ctx.moveTo(ent.x + 4, ent.y + s * 0.35); ctx.lineTo(ent.x + 5 - walk, ent.y + s * 0.85);
+  ctx.stroke();
+
+  ctx.fillStyle = ent.color;
+  ctx.beginPath();
+  ctx.roundRect(ent.x - s * 0.55, ent.y - s * 0.35, s * 1.1, s * 0.8, 3);
+  ctx.fill();
+
+  ctx.fillStyle = ent.shape === "orc" ? "#66bb6a" : "#d7ccc8";
+  ctx.beginPath();
+  ctx.arc(ent.x, ent.y - s * 0.62, s * 0.36, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Silah sopası/kılıcı
+  ctx.strokeStyle = "#bdbdbd";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(ent.x + dir * s * 0.5, ent.y);
+  ctx.lineTo(ent.x + dir * s * 1.1, ent.y - s * 0.55);
+  ctx.stroke();
 }
 
 function draw() {
@@ -3775,57 +4221,15 @@ function draw() {
     ctx.fillText(d.label, d.x, d.y - 9 + pulse);
   });
 
-  // Canavarlar ve Metinler
+  // Canavarlar ve Hayvanlar
   entities.forEach(ent => {
-    ctx.fillStyle = "rgba(0,0,0,0.45)";
-    ctx.beginPath();
-    ctx.ellipse(ent.x, ent.y + ent.size * 0.85, ent.size * 0.9, ent.size * 0.4, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (targetEntity === ent) {
-      ctx.strokeStyle = "#ff1744";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.ellipse(ent.x, ent.y + ent.size * 0.6, ent.size + 10, (ent.size + 10) * 0.55, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    if (ent.tier === 3) {
-      const aura = ctx.createRadialGradient(ent.x, ent.y, 5, ent.x, ent.y, ent.size + 16);
-      aura.addColorStop(0, "rgba(224, 64, 251, 0.45)");
-      aura.addColorStop(1, "rgba(224, 64, 251, 0)");
-      ctx.fillStyle = aura;
-      ctx.beginPath(); ctx.arc(ent.x, ent.y, ent.size + 16, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = ent.color;
-      ctx.beginPath();
-      ctx.moveTo(ent.x, ent.y - ent.size * 1.2);
-      ctx.lineTo(ent.x + ent.size * 0.85, ent.y - ent.size * 0.2);
-      ctx.lineTo(ent.x + ent.size * 0.6, ent.y + ent.size * 0.9);
-      ctx.lineTo(ent.x - ent.size * 0.6, ent.y + ent.size * 0.9);
-      ctx.lineTo(ent.x - ent.size * 0.85, ent.y - ent.size * 0.2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#ea80fc"; ctx.lineWidth = 2; ctx.stroke();
-    } else {
-      const grad = ctx.createRadialGradient(ent.x - ent.size * 0.3, ent.y - ent.size * 0.3, 3, ent.x, ent.y, ent.size);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.25, ent.color);
-      grad.addColorStop(1, "#0d0907");
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(ent.x, ent.y, ent.size, 0, Math.PI * 2); ctx.fill();
-
-      if (ent.tier === 4) {
-        ctx.strokeStyle = "#ff5252";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-      }
-    }
+    drawCreatureEntity(ent);
 
     if (ent.stunTimer > 0) {
       ctx.fillStyle = "#ffd740";
       ctx.font = "bold 11px Roboto";
-      ctx.fillText("★ SERSEM ★", ent.x, ent.y - ent.size - 26);
+      ctx.textAlign = "center";
+      ctx.fillText("★ SERSEM ★", ent.x, ent.y - ent.size - 28);
     }
 
     const nameColors = ["", "#e0e0e0", "#ffd54f", "#ea80fc", "#ff5252"];
@@ -3833,45 +4237,41 @@ function draw() {
     ctx.font = ent.tier >= 3 ? "bold 12px Roboto" : "11px Roboto";
     ctx.textAlign = "center";
     const aggroTag = ent.behavior === "aggressive" ? "*" : "";
-    ctx.fillText(`Lv.${ent.lvl} ${ent.name}${aggroTag}`, ent.x, ent.y - ent.size - 14);
+    ctx.fillText(`Lv.${ent.lvl} ${ent.name}${aggroTag}`, ent.x, ent.y - ent.size - 16);
 
     const bw = ent.tier === 4 ? 54 : 38;
     ctx.fillStyle = "rgba(0,0,0,0.8)";
-    ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 10, bw, 4.5);
+    ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 12, bw, 4.5);
     ctx.fillStyle = ent.poisonTimer > 0 ? "#00e676" : (ent.tier === 4 ? "#ff1744" : "#e53935");
-    ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 10, bw * Math.max(0, ent.hp / ent.maxHp), 4.5);
+    ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 12, bw * Math.max(0, ent.hp / ent.maxHp), 4.5);
   });
 
-  // Çevrimiçi Oyuncular
+  // Çevrimiçi Oyuncular (İnsan Silüeti)
   getSameMapOnlinePlayers().forEach(rp => {
-    ctx.fillStyle = "rgba(0,0,0,0.45)";
-    ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 15, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
-
-    if (rp.mounted) {
-      ctx.fillStyle = "#8d6e63";
-      ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 5, 20, 11, 0, 0, Math.PI * 2); ctx.fill();
-    }
-    if (rp.hasSash) {
-      ctx.strokeStyle = "#ff4081";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(rp.x - 13, rp.y - 5);
-      ctx.quadraticCurveTo(rp.x, rp.y - 20, rp.x + 13, rp.y - 5);
-      ctx.stroke();
-    }
-
-    const rColor = rp.empire === "Shinsoo" ? "#ff5252" : (rp.empire === "Chunjo" ? "#ffd740" : "#448aff");
-    ctx.fillStyle = rColor;
-    ctx.beginPath(); ctx.arc(rp.x, rp.y, 15, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#69f0ae"; ctx.lineWidth = 2; ctx.stroke();
+    drawHumanCharacter({
+      x: rp.x,
+      y: rp.y,
+      facing: rp.facing || 1,
+      isMoving: rp.isMoving || false,
+      empire: rp.empire,
+      charClass: rp.charClass,
+      mounted: rp.mounted,
+      horseTier: rp.horseTier || 1,
+      hasSash: rp.hasSash,
+      weaponPlus: rp.weaponPlus || 0,
+      attackCd: 0,
+      buffTimer: rp.buffActive ? 10 : 0,
+      poisonTimer: 0
+    });
 
     ctx.fillStyle = "#69f0ae";
     ctx.font = "bold 11.5px Roboto";
     ctx.textAlign = "center";
     const gTxt = rp.guildName ? `[${rp.guildName}] ` : "";
-    ctx.fillText(`${gTxt}Lv.${rp.lvl} ${rp.name}`, rp.x, rp.y - 24);
+    ctx.fillText(`${gTxt}Lv.${rp.lvl} ${rp.name}`, rp.x, rp.y - 30);
   });
 
+  // Ana Oyuncu (İnsan Silüeti)
   drawPlayerAndCompanions();
 
   particles.forEach(p => {
@@ -3898,65 +4298,32 @@ function draw() {
 }
 
 function drawPlayerAndCompanions() {
-  ctx.fillStyle = "rgba(0,0,0,0.5)";
-  ctx.beginPath(); ctx.ellipse(player.x, player.y + 15, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+  drawHumanCharacter({
+    x: player.x,
+    y: player.y,
+    facing: player.facing || 1,
+    isMoving: player.isMoving || false,
+    empire: player.empire,
+    charClass: player.charClass,
+    mounted: player.mounted,
+    horseTier: player.horseTier,
+    hasSash: Boolean(player.equipment.sash),
+    weaponPlus: player.equipment.weapon ? player.equipment.weapon.plus : 0,
+    attackCd: player.attackCd,
+    buffTimer: player.buffTimer,
+    poisonTimer: player.poisonTimer
+  });
 
-  if (player.buffTimer > 0) {
-    const auraColor = player.doctrine === "Kara Büyü Sura" ? "rgba(255, 87, 34, 0.65)" :
-                      (player.doctrine === "Zihinsel Savaşçı" ? "rgba(64, 196, 255, 0.65)" : "rgba(255, 193, 7, 0.65)");
-    ctx.strokeStyle = auraColor;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, 25 + Math.sin(animTick * 0.15) * 2, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  if (player.mounted) {
-    ctx.fillStyle = player.horseTier === 3 ? "#263238" : (player.horseTier === 2 ? "#d7ccc8" : "#8d6e63");
-    ctx.beginPath();
-    ctx.ellipse(player.x, player.y + 5, 22, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#f3c65f"; ctx.lineWidth = 1.5; ctx.stroke();
-  }
-
-  if (player.equipment.sash) {
-    ctx.strokeStyle = "#ff4081";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(player.x - 14, player.y - 6);
-    ctx.quadraticCurveTo(player.x, player.y - 22, player.x + 14, player.y - 6);
-    ctx.stroke();
-  }
-
-  const mainColor = player.empire === "Shinsoo" ? "#e53935" : (player.empire === "Chunjo" ? "#ffb300" : "#1e88e5");
-  const pGrad = ctx.createRadialGradient(player.x - 5, player.y - 5, 2, player.x, player.y, 17);
-  pGrad.addColorStop(0, "#ffffff");
-  pGrad.addColorStop(0.3, mainColor);
-  pGrad.addColorStop(1, "#111");
-
-  ctx.fillStyle = pGrad;
-  ctx.beginPath(); ctx.arc(player.x, player.y, 16, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = player.poisonTimer > 0 ? "#00e676" : "#fff";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  const wPlus = player.equipment.weapon ? player.equipment.weapon.plus : 0;
-  ctx.strokeStyle = wPlus >= 7 ? "#ff5252" : (wPlus >= 4 ? "#40c4ff" : "#e0e0e0");
-  ctx.lineWidth = wPlus >= 7 ? 4 : 3;
-  const swing = player.attackCd > 14 ? Math.sin(player.attackCd * 0.4) * 14 : 0;
-  ctx.beginPath();
-  ctx.moveTo(player.x + 11, player.y);
-  ctx.lineTo(player.x + 28, player.y - 14 + swing);
-  ctx.stroke();
-
+  // Yağma Peti (Hayvan silüeti)
   if (player.equipment.pet) {
     const px = player.x - 28 + Math.cos(animTick * 0.06) * 4;
     const py = player.y + 14 + Math.sin(animTick * 0.06) * 4;
     ctx.fillStyle = "#ff9800";
-    ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(px, py, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(px + 6, py - 3, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#ffd54f";
     ctx.font = "9.5px Roboto";
+    ctx.textAlign = "center";
     ctx.fillText(`Pet Lv.${player.petLvl}`, px, py - 11);
   }
 
@@ -3964,7 +4331,7 @@ function drawPlayerAndCompanions() {
   ctx.font = "bold 12px Roboto";
   ctx.textAlign = "center";
   const gPrefix = player.guild ? `[${player.guild.name}] ` : "";
-  ctx.fillText(`${gPrefix}Lv.${player.lvl} ${player.name}`, player.x, player.y - 26);
+  ctx.fillText(`${gPrefix}Lv.${player.lvl} ${player.name}`, player.x, player.y - 32);
 }
 
 function drawMiniMap() {
