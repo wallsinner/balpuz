@@ -1046,15 +1046,33 @@
 <div id="tooltip"></div>
 
 <script>
-// ==================== 0. KİMLİK, SES MOTORU VE EVREN VERİLERİ ====================
+// ==================== 0. TÜM ESKİ PLAYER DATALARINI SIFIRLAMA ====================
+(function wipeAllLegacyPlayerData() {
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (
+        k.startsWith("BALPUZ2_") ||
+        k.startsWith("balpuz2_") ||
+        k.toLowerCase().includes("balpuz") ||
+        k.toLowerCase().includes("player")
+      ) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+  } catch (_) {}
+})();
+
+// ==================== 1. KİMLİK, SES MOTORU VE EVREN VERİLERİ ====================
 const peerId = "p_" + Math.random().toString(36).slice(2, 10);
 let audioCtx = null;
 let soundEnabled = true;
 let autoPotsEnabled = false;
 let activeServerName = "Sunucu-1 (Avrupa / TR)";
 
-// Farklı IP'lerden bağlanan oyuncular için WebSocket Relay ayarı
-// Kendi WebSocket relay sunucunu kurduğunda url'yi kendi wss:// adresinle değiştirebilirsin.
 const MULTIPLAYER_CONFIG = {
   relayUrl: "wss://ws.ifelse.io",
   enableExternalRelay: true
@@ -1340,10 +1358,10 @@ const BIOLOGIST_QUESTS = [
   { reqLvl: 120, item: "inci", need: 30, reward: "Kalıcı +%15 Tüm Saldırı Gücü", apply: p => { p.biologistBonuses.atkPct += 15; } }
 ];
 
-// ==================== 1. GÜVENLİ PBKDF2 KAYIT & GİRİŞ SİSTEMİ ====================
-const ACCOUNTS_STORAGE_KEY = "BALPUZ2_ACCOUNTS_DB_V2";
-const SESSION_STORAGE_KEY = "BALPUZ2_ACTIVE_SESSION_V2";
-let authMode = "login";
+// ==================== 2. GÜVENLİ PBKDF2 KAYIT & GİRİŞ SİSTEMİ (SIFIRLANMIŞ V3) ====================
+const ACCOUNTS_STORAGE_KEY = "BALPUZ2_ACCOUNTS_DB_V3_FRESH";
+const SESSION_STORAGE_KEY = "BALPUZ2_ACTIVE_SESSION_V3_FRESH";
+let authMode = "register";
 let currentAccountKey = null;
 
 function switchAuthTab(mode) {
@@ -1484,6 +1502,13 @@ function createFreshPlayerState(displayName, empire, charClass, idStr) {
   return base;
 }
 
+function detectDeviceMode() {
+  const ua = navigator.userAgent || "";
+  if (/smart-tv|smarttv|googletv|appletv|hbbtv|netcast|viera|webos|tizen|bravia/i.test(ua)) return "tv";
+  if (/android|iphone|ipad|ipod|mobile/i.test(ua) || ("ontouchstart" in window && window.innerWidth < 900)) return "mobile";
+  return "pc";
+}
+
 let selEmpire = "Shinsoo";
 let selClass = "Savaşçı";
 let deviceMode = detectDeviceMode();
@@ -1549,7 +1574,7 @@ async function handleAuthSubmit() {
   } else {
     const acc = db[accKey];
     if (!acc) {
-      setAuthMessage("Hesap bulunamadı. Önce Kayıt Ol sekmesinden hesap oluştur.", "#ff6b6b");
+      setAuthMessage("Tüm oyuncu verileri sıfırlandı. Önce Kayıt Ol sekmesinden yeni hesap aç.", "#ff6b6b");
       return;
     }
     const iter = acc.iterations || 100000;
@@ -1621,9 +1646,12 @@ function launchWithPlayerData(loadedState, isNew) {
   broadcastPresence(true);
   pollOnlinePeers();
 
+  fpsLastTime = performance.now();
+  requestAnimationFrame(gameLoop);
+
   addChat(
     isNew
-      ? `Yeni hesabın oluşturuldu ve [${activeServerName}] sunucusunda açıldı! Hoş geldin ${player.name}.`
+      ? `Yeni hesabın 0'dan oluşturuldu ve [${activeServerName}] sunucusunda açıldı! Hoş geldin ${player.name}.`
       : `Tekrar hoş geldin ${player.name}! [${activeServerName}] sunucusundaki hesabın yüklendi.`,
     "msg-sys"
   );
@@ -1632,8 +1660,8 @@ function launchWithPlayerData(loadedState, isNew) {
   }
 }
 
-// ==================== 2. ÇOK SUNUCULU & FARKLI IP ONLINE SİSTEMİ ====================
-const ONLINE_CHANNEL = "BALPUZ2_ONLINE_SYNC_V2";
+// ==================== 3. ÇOK SUNUCULU & FARKLI IP ONLINE SİSTEMİ ====================
+const ONLINE_CHANNEL = "BALPUZ2_ONLINE_SYNC_V3";
 const bcChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(ONLINE_CHANNEL) : null;
 const remotePlayers = new Map();
 let lastBroadcastTime = 0;
@@ -1713,7 +1741,7 @@ function sendOnlinePayload(payload) {
     try { bcChannel.postMessage(full); } catch (_) {}
   }
   try {
-    localStorage.setItem("balpuz2_online_" + peerId, JSON.stringify(full));
+    localStorage.setItem("balpuz2_v3_online_" + peerId, JSON.stringify(full));
   } catch (_) {}
 
   if (relaySocket && relaySocket.readyState === WebSocket.OPEN) {
@@ -1783,7 +1811,7 @@ if (bcChannel) {
 }
 
 window.addEventListener("storage", (ev) => {
-  if (!ev.key || !ev.key.startsWith("balpuz2_online_") || !ev.newValue) return;
+  if (!ev.key || !ev.key.startsWith("balpuz2_v3_online_") || !ev.newValue) return;
   try {
     receiveOnlinePayload(JSON.parse(ev.newValue));
   } catch (_) {}
@@ -1794,7 +1822,7 @@ function pollOnlinePeers() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.startsWith("balpuz2_online_") && k !== "balpuz2_online_" + peerId) {
+      if (k && k.startsWith("balpuz2_v3_online_") && k !== "balpuz2_v3_online_" + peerId) {
         const raw = localStorage.getItem(k);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -1899,10 +1927,10 @@ function escapeHtml(s) {
 window.addEventListener("beforeunload", () => {
   persistCurrentAccount();
   sendOnlinePayload({ kind: "bye" });
-  try { localStorage.removeItem("balpuz2_online_" + peerId); } catch (_) {}
+  try { localStorage.removeItem("balpuz2_v3_online_" + peerId); } catch (_) {}
 });
 
-// ==================== 3. GİRİŞ EKRANI KONTROLLERİ & DÜNYA SABİTLERİ ====================
+// ==================== 4. GİRİŞ EKRANI KONTROLLERİ & DÜNYA SABİTLERİ ====================
 const WORLD_SIZE = 2200;
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -1912,13 +1940,6 @@ const keys = {};
 
 let groundCacheCanvas = null;
 let groundCacheMapId = -1;
-
-function detectDeviceMode() {
-  const ua = navigator.userAgent || "";
-  if (/smart-tv|smarttv|googletv|appletv|hbbtv|netcast|viera|webos|tizen|bravia/i.test(ua)) return "tv";
-  if (/android|iphone|ipad|ipod|mobile/i.test(ua) || ("ontouchstart" in window && window.innerWidth < 900)) return "mobile";
-  return "pc";
-}
 
 function applyDeviceMode(mode) {
   deviceMode = mode;
@@ -1979,7 +2000,6 @@ function buildGroundCache(mapIdx) {
   gctx.fillStyle = u.bg;
   gctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
-  // Bölgesel doku lekeleri ve patika çizgileri
   gctx.fillStyle = u.patch;
   for (let i = 0; i < 24; i++) {
     const px = ((i * 397 + mapIdx * 131) % (WORLD_SIZE - 220)) + 110;
@@ -2007,7 +2027,6 @@ function buildGroundCache(mapIdx) {
     gctx.beginPath(); gctx.moveTo(0, y); gctx.lineTo(WORLD_SIZE, y); gctx.stroke();
   }
 
-  // Kayalar ve çalı/bitki kümeleri
   for (let i = 1; i <= 36; i++) {
     const rx = ((i * 457 + mapIdx * 89) % (WORLD_SIZE - 140)) + 70;
     const ry = ((i * 733 + mapIdx * 137) % (WORLD_SIZE - 140)) + 70;
@@ -2022,7 +2041,6 @@ function buildGroundCache(mapIdx) {
     gctx.fill();
   }
 
-  // Merkez meydan
   const safeGrad = gctx.createRadialGradient(1100, 1100, 20, 1100, 1100, 155);
   safeGrad.addColorStop(0, "rgba(243, 198, 95, 0.22)");
   safeGrad.addColorStop(1, "rgba(243, 198, 95, 0)");
@@ -2037,7 +2055,6 @@ function buildGroundCache(mapIdx) {
   gctx.textAlign = "center";
   gctx.fillText("BALPUZ GÜVENLİ MEYDAN", 1100, 1094);
 
-  // Harita çıkış portalları
   if (mapIdx + 1 < UNIVERSES.length) {
     gctx.strokeStyle = "#4fc3f7";
     gctx.lineWidth = 2.5;
@@ -2062,7 +2079,7 @@ function buildGroundCache(mapIdx) {
   groundCacheMapId = mapIdx;
 }
 
-// ==================== 4. DERECE (KARMA), STATÜ & BONUS HESAPLAMALARI ====================
+// ==================== 5. DERECE (KARMA), STATÜ & BONUS HESAPLAMALARI ====================
 function getKarmaRankInfo(karma) {
   if (karma >= 12000) return { title: "Kahraman", color: "#40c4ff", atkPct: 8, defBonus: 35, pvpPct: 10 };
   if (karma >= 4000) return { title: "Soylu", color: "#69f0ae", atkPct: 5, defBonus: 20, pvpPct: 6 };
@@ -2291,7 +2308,7 @@ function addSungMa(s) {
   persistCurrentAccount();
 }
 
-// ==================== 5. EĞİTİM & 1 WON IRK/SINIF DEĞİŞİMİ ====================
+// ==================== 6. EĞİTİM & 1 WON IRK/SINIF DEĞİŞİMİ ====================
 function checkDoctrineUnlock() {
   if (player.lvl >= 5 && !player.doctrine) {
     const modal = document.getElementById("doctrine-modal");
@@ -2356,7 +2373,7 @@ function closeRaceModal() {
   document.getElementById("race-modal").style.display = "none";
 }
 
-// ==================== 6. HARİTA, PORTAL VE ŞEYTAN KULESİ ====================
+// ==================== 7. HARİTA, PORTAL VE ŞEYTAN KULESİ ====================
 function loadMap(idx, keepPos = false) {
   if (!UNIVERSES[idx]) return;
   currentMap = idx;
@@ -2457,7 +2474,7 @@ function createEntity(tpl, mult, isCornerBoss) {
   });
 }
 
-// ==================== 7. SAVAŞ, 6 SKİLL, AT & DURUM EFEKTLERİ ====================
+// ==================== 8. SAVAŞ, 6 SKİLL, AT & DURUM EFEKTLERİ ====================
 function performAttack() {
   if (player.attackCd > 0 || player.stunTimer > 0) return;
 
@@ -2503,7 +2520,6 @@ function dealDamage(ent, mult, isSkill) {
   const isCrit = Math.random() * 100 < critChance;
   const isPierce = Math.random() * 100 < pierceChance;
 
-  // Delici vuruş savunmanın %80'ini yok sayar (yalnızca %20'si kalır)
   const effectiveDef = isPierce ? (ent.def * 0.45 * 0.20) : (ent.def * 0.45);
   const lvlMult = getLevelDiffMultiplier(ent.lvl || player.lvl);
 
@@ -2519,7 +2535,6 @@ function dealDamage(ent, mult, isSkill) {
   ent.hp -= dmg;
   if (ent.tier !== 3) ent.aggro = true;
 
-  // Zehirleme / Sersemletme / Kanama şansları (seviye ve efsunlara göre süre)
   const poisonChance = eb.poison + (player.doctrine === "Yakın Dövüş Ninja" || player.doctrine === "Okçu Ninja" ? 12 : 0);
   if (poisonChance > 0 && Math.random() * 100 < poisonChance && ent.tier !== 3) {
     ent.poisonTimer = 240 + Math.min(180, player.lvl * 2);
@@ -2545,7 +2560,6 @@ function dealDamage(ent, mult, isSkill) {
     isCrit ? "#ffd740" : (isSkill ? "#6be3ff" : "#ffffff")
   );
 
-  // Boss %50 HP altında Öfke (Enrage) fazına geçer
   if (ent.tier === 4 && !ent.enraged && ent.hp > 0 && ent.hp <= ent.maxHp * 0.5) {
     ent.enraged = true;
     ent.atk = Math.floor(ent.atk * 1.35);
@@ -2553,7 +2567,6 @@ function dealDamage(ent, mult, isSkill) {
     addChat(`${ent.name} %50 canın altına indi ve ÖFKE fazına girdi!`, "msg-dmg");
   }
 
-  // Metin taşı %30 HP dilimlerinde 5-6 koruma slotu çağırır
   if (ent.tier === 3 && ent.hp > 0) {
     const ratio = ent.hp / ent.maxHp;
     if (ent.lastMetinWave - ratio >= 0.30) {
@@ -2664,7 +2677,7 @@ function feedHorse() {
   addChat("Atın beslendi! Enerji %100.", "msg-drop");
 }
 
-// ==================== 8. CANAVAR ÖLÜMÜ, DERECE & GANİMET ====================
+// ==================== 9. CANAVAR ÖLÜMÜ, DERECE & GANİMET ====================
 function killEntity(ent) {
   const idx = entities.indexOf(ent);
   if (idx > -1) entities.splice(idx, 1);
@@ -2679,7 +2692,6 @@ function killEntity(ent) {
   const gainedExp = Math.floor(ent.exp * expMult);
   gainExp(gainedExp);
 
-  // Metin taşı ve Boss kesince derece kazanımı
   if (ent.tier === 3) {
     player.karma = Math.min(20000, player.karma + 120);
     addChat(`Metin kırıldı! Derece +120 kazandın.`, "msg-drop");
@@ -2725,7 +2737,6 @@ function killEntity(ent) {
     const pick = bonusItems[Math.floor(Math.random() * bonusItems.length)];
     drops.push({ kind: "item", itemId: pick, label: ITEM_DB[pick].name, x: ent.x, y: ent.y + 16, life: 1800 });
 
-    // Şeytan Kulesi'nde kat metini kırılınca bir üst kata geç
     if (UNIVERSES[currentMap].isTower && ent.isTowerGate && player.towerFloor < 9) {
       setTimeout(() => {
         if (gameStarted && UNIVERSES[currentMap] && UNIVERSES[currentMap].isTower) {
@@ -2823,7 +2834,7 @@ function gainExp(amount) {
   }
 }
 
-// ==================== 9. ENVANTER, KULLANIM, KİLİT & GENİŞLETME ====================
+// ==================== 10. ENVANTER, KULLANIM, KİLİT & GENİŞLETME ====================
 function isEquipSlot(type) {
   return ["weapon", "armor", "helmet", "accessory", "sash", "pet"].includes(type);
 }
@@ -2961,7 +2972,6 @@ function clickInventoryItem(idx) {
       consumeInv(idx);
       addChat("Kötü Ruh Kovma & Münzevi Tavsiyesi aktif! Bir sonraki BK/Ruh Taşı %100 geçecek.", "msg-info");
     } else if (it.id === "bk") {
-      // BK yalnızca M1 (17) - M10 (26) arası çalışır
       const mSkill = player.skills.find(s => s.lvl >= 17 && s.lvl < 27);
       if (!mSkill) {
         addChat("BK okumak için M1 (17) ile M10 (26) arasında bir Master becerin olmalı!", "msg-dmg");
@@ -2981,7 +2991,6 @@ function clickInventoryItem(idx) {
         addChat("BK okuma başarısız oldu! ('Konsantrasyonum bozuldu...')", "msg-dmg");
       }
     } else if (it.id === "ruh_tasi") {
-      // Ruh taşı G1 (27) - P (37) arası çalışır ve derece puanı harcar
       const gSkill = player.skills.find(s => s.lvl >= 27 && s.lvl < 37);
       if (!gSkill) {
         addChat("Ruh Taşı okumak için Grand Master (G1+) seviyesinde bir becerin olmalı!", "msg-dmg");
@@ -3086,7 +3095,7 @@ function convertYangToWon() {
   addChat("100.000.000 Yang -> 1 Won'a dönüştürüldü!", "msg-sys");
 }
 
-// ==================== 10. DEMİRCİ, EFSUN & ZİHİN TAŞLARI ====================
+// ==================== 11. DEMİRCİ, EFSUN & ZİHİN TAŞLARI ====================
 function setSmithTab(t) {
   smithTab = t;
   renderSmith();
@@ -3336,7 +3345,7 @@ function cleanBrokenStone(src, key) {
   persistCurrentAccount();
 }
 
-// ==================== 11. BECERİ GELİŞİM UI ====================
+// ==================== 12. BECERİ GELİŞİM UI ====================
 function getSkillRankLabel(lvl) {
   if (lvl < 17) return `${lvl}`;
   if (lvl <= 26) return `M${lvl - 16}`;
@@ -3375,7 +3384,7 @@ function upgradeSkillPoint(idx) {
   persistCurrentAccount();
 }
 
-// ==================== 12. SATICI, 1 WON IRK DEĞİŞİMİ, BİYOLOG, SİMYA, LONCA & MESLEKLER ====================
+// ==================== 13. SATICI, 1 WON IRK DEĞİŞİMİ, BİYOLOG, SİMYA, LONCA & MESLEKLER ====================
 function setShopTab(t) {
   shopTab = t;
   renderShop();
@@ -3749,7 +3758,7 @@ function renderPortals() {
   });
 }
 
-// ==================== 13. PENCERE YÖNETİMİ & TOOLTIP ====================
+// ==================== 14. PENCERE YÖNETİMİ & TOOLTIP ====================
 function openWindow(id) {
   const el = document.getElementById(id);
   const already = el.style.display === "flex";
@@ -3947,7 +3956,7 @@ function updateHUD() {
   }
 }
 
-// ==================== 14. KONTROLLER (PC + MOBİL JOYSTİCK + TV RAKAMLARI) ====================
+// ==================== 15. KONTROLLER (PC + MOBİL JOYSTİCK + TV RAKAMLARI) ====================
 let joyVec = { x: 0, y: 0 };
 let activeJoyPointer = null;
 const joyZone = document.getElementById("joystick-zone");
@@ -4032,7 +4041,6 @@ canvas.addEventListener("pointerdown", e => {
   const wx = (e.clientX - rect.left) * (view.w / rect.width) + (player.x - view.w / 2);
   const wy = (e.clientY - rect.top) * (view.h / rect.height) + (player.y - view.h / 2);
 
-  // Portal tıklama kontrolü
   if (currentMap + 1 < UNIVERSES.length && Math.hypot(wx - 1980, wy - 1100) <= 52) {
     loadMap(currentMap + 1);
     return;
@@ -4058,7 +4066,7 @@ canvas.addEventListener("pointerdown", e => {
   }
 });
 
-// ==================== 15. AKICI OYUN DÖNGÜSÜ & İNSAN/HAYVAN ÇİZİMLERİ ====================
+// ==================== 16. AKICI OYUN DÖNGÜSÜ & İNSAN/HAYVAN ÇİZİMLERİ ====================
 let entities = [];
 let drops = [];
 let particles = [];
@@ -4157,7 +4165,6 @@ function update() {
     if (near) dealDamage(near, 0.85, true);
   }
 
-  // Slot, Metin ve Boss güncellemesi
   entities.forEach(e => {
     if (e.poisonTimer > 0) {
       e.poisonTimer--;
@@ -4179,7 +4186,7 @@ function update() {
     }
     if (e.hp <= 0) return;
 
-    if (e.tier === 3) return; // Metin taşları sabit durur, dalga slotu çağırır
+    if (e.tier === 3) return;
 
     if (e.stunTimer > 0) {
       e.stunTimer--;
@@ -4191,399 +4198,213 @@ function update() {
     if (e.behavior === "aggressive" || e.behavior === "boss") {
       if (d < aggroR) e.aggro = true;
     }
-    if (d > 520) e.aggro = false;
 
-    if (e.aggro) {
-      if (d > 42) {
-        const ang = Math.atan2(player.y - e.y, player.x - e.x);
-        const spd = e.tier === 4 ? (e.enraged ? 2.4 : 1.85) : 1.45;
-        e.x += Math.cos(ang) * spd;
-        e.y += Math.sin(ang) * spd;
-      } else {
-        if (e.atkCd > 0) e.atkCd--;
-        if (e.aoeCd > 0) e.aoeCd--;
+    if (e.aggro && d > 36) {
+      const ang = Math.atan2(player.y - e.y, player.x - e.x);
+      const spd = e.tier === 4 ? 1.55 : 1.35;
+      e.x += Math.cos(ang) * spd;
+      e.y += Math.sin(ang) * spd;
+    }
 
-        if (e.tier === 4 && e.aoeCd <= 0) {
-          e.aoeCd = e.enraged ? 150 : 230;
-          const aoeDmg = Math.max(5, Math.floor(e.atk * 0.9) - Math.floor(getTotalDefense() * 0.45));
-          player.hp = Math.max(1, player.hp - aoeDmg);
-          addFloatingText(player.x, player.y - 34, `BOSS ALAN -${aoeDmg}`, "#ff1744");
-          spawnHitParticles(player.x, player.y, "#ff5252", 8);
-        } else if (e.atkCd <= 0) {
-          e.atkCd = e.tier === 4 ? 52 : 70;
-          if (Math.random() * 100 < getDodgeChance()) {
-            addFloatingText(player.x, player.y - 24, "KAÇINMA!", "#69f0ae");
-          } else {
-            const blockFactor = Math.random() * 100 < getBlockChance() ? 0.55 : 1.0;
-            const rawMobDmg = Math.max(2, e.atk - Math.floor(getTotalDefense() * 0.45));
-            const mobDmg = Math.max(1, Math.floor(rawMobDmg * blockFactor));
-            player.hp = Math.max(1, player.hp - mobDmg);
-            if (e.canPoison && Math.random() < 0.14) {
-              player.poisonTimer = 180;
-            }
-            addFloatingText(
-              player.x, player.y - 24,
-              `${blockFactor < 1 ? "BLOK " : ""}-${mobDmg}`,
-              "#ff6b6b"
-            );
-          }
-        }
+    if (e.atkCd > 0) e.atkCd--;
+    if (d < 46 && e.atkCd === 0) {
+      e.atkCd = e.tier === 4 ? 58 : 75;
+      if (Math.random() * 100 < getDodgeChance()) {
+        addFloatingText(player.x, player.y - 26, "KAÇINDI!", "#80deea");
+        return;
       }
-    } else if (animTick % 90 === 0) {
-      e.x = Math.max(80, Math.min(WORLD_SIZE - 80, e.homeX + (Math.random() * 90 - 45)));
-      e.y = Math.max(80, Math.min(WORLD_SIZE - 80, e.homeY + (Math.random() * 90 - 45)));
+      if (Math.random() * 100 < getBlockChance()) {
+        addFloatingText(player.x, player.y - 26, "BLOKLANDI!", "#8ce0ff");
+        return;
+      }
+
+      let rawMobAtk = e.atk;
+      if (UNIVERSES[currentMap].isYohara && player.sungma.res < 15) {
+        rawMobAtk *= (1.6 - player.sungma.res * 0.04);
+      }
+      const mDmg = Math.max(1, Math.floor(rawMobAtk - getTotalDefense() * 0.55));
+      player.hp = Math.max(0, player.hp - mDmg);
+      addFloatingText(player.x, player.y - 24, `-${mDmg}`, "#ff5252");
+
+      if (e.canPoison && Math.random() < 0.25 && player.poisonTimer <= 0) {
+        player.poisonTimer = 180;
+        addChat("Zehirlendin! İksir veya İyileştirme kullan.", "msg-dmg");
+      }
+
+      if (player.hp <= 0) {
+        player.hp = player.maxHp;
+        player.x = 1100;
+        player.y = 1100;
+        autoAttack = false;
+        targetEntity = null;
+        addChat("Şehir meydanında yeniden doğdun!", "msg-sys");
+      }
     }
   });
 
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
-    p.x += p.vx; p.y += p.vy; p.life--;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
     if (p.life <= 0) particles.splice(i, 1);
   }
+
   for (let i = floatingTexts.length - 1; i >= 0; i--) {
-    floatingTexts[i].y -= 0.85;
+    floatingTexts[i].y -= 0.65;
     floatingTexts[i].life--;
     if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
   }
 
   broadcastPresence(false);
-  updateHUD();
+  if (animTick % 90 === 0) pollOnlinePeers();
+  if (animTick % 240 === 0) persistCurrentAccount();
 }
 
-function drawHumanoidCharacter(c, x, y, opts) {
-  const { name, empire, charClass, mounted, horseTier, hasSash, weaponPlus, buffActive, isSelf, hpRatio } = opts;
-  const stride = Math.sin(animTick * 0.22) * 5;
-  const empColor = empire === "Shinsoo" ? "#ff5252" : (empire === "Chunjo" ? "#ffd740" : "#448aff");
-
-  // Gölge
-  c.fillStyle = "rgba(0,0,0,0.35)";
-  c.beginPath(); c.ellipse(x, y + 15, mounted ? 22 : 14, 6, 0, 0, Math.PI * 2); c.fill();
-
-  // At bineği (varsa)
-  let bodyOffsetY = 0;
-  if (mounted) {
-    bodyOffsetY = -9;
-    const horseColor = horseTier >= 3 ? "#f5f5f5" : (horseTier === 2 ? "#8d6e63" : "#a1887f");
-    c.fillStyle = horseColor;
-    c.beginPath(); c.ellipse(x, y + 4, 19, 9, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.arc(x + 15, y - 4, 6, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = horseColor; c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(x - 10, y + 10); c.lineTo(x - 10 - stride * 0.6, y + 17);
-    c.moveTo(x + 10, y + 10); c.lineTo(x + 10 + stride * 0.6, y + 17);
-    c.stroke();
-  }
-
-  // Bacaklar
-  if (!mounted) {
-    c.strokeStyle = "#263238";
-    c.lineWidth = 3.5;
-    c.beginPath();
-    c.moveTo(x - 4, y + 3); c.lineTo(x - 4 + stride, y + 15);
-    c.moveTo(x + 4, y + 3); c.lineTo(x + 4 - stride, y + 15);
-    c.stroke();
-  }
-
-  // Omuz kuşağı
-  if (hasSash) {
-    c.strokeStyle = "#ffd54f";
-    c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(x - 9, y - 6 + bodyOffsetY);
-    c.lineTo(x + 9, y - 5 + bodyOffsetY);
-    c.stroke();
-  }
-
-  // Gövde / Zırh
-  c.fillStyle = empColor;
-  c.beginPath();
-  c.roundRect(x - 8, y - 7 + bodyOffsetY, 16, 12, 4);
-  c.fill();
-
-  // Baş
-  c.fillStyle = "#f4c7a1";
-  c.beginPath(); c.arc(x, y - 13 + bodyOffsetY, 6.2, 0, Math.PI * 2); c.fill();
-
-  // Sınıf / Irk başlık detayı
-  c.fillStyle = charClass === "Sura" ? "#7e57c2" : (charClass === "Şaman" ? "#26a69a" : (charClass === "Lycan" ? "#ff7043" : "#e0e0e0"));
-  c.beginPath(); c.arc(x, y - 16 + bodyOffsetY, 5.2, Math.PI, Math.PI * 2); c.fill();
-
-  // Silah (Kılıç / Pençe / Asa)
-  const swing = (isSelf && player.attackCd > 12) ? 0.85 : 0.25;
-  c.save();
-  c.translate(x + 9, y - 2 + bodyOffsetY);
-  c.rotate(-0.5 + swing);
-  c.strokeStyle = weaponPlus >= 7 ? "#40c4ff" : (weaponPlus >= 4 ? "#ffd54f" : "#cfd8dc");
-  c.lineWidth = 3;
-  c.beginPath(); c.moveTo(0, 0); c.lineTo(13, -9); c.stroke();
-  c.restore();
-
-  if (buffActive) {
-    c.strokeStyle = "rgba(255, 213, 79, 0.55)";
-    c.lineWidth = 2;
-    c.beginPath(); c.arc(x, y + bodyOffsetY, 19, 0, Math.PI * 2); c.stroke();
-  }
-
-  // İsim etiketi
-  c.font = "bold 11px Roboto";
-  c.textAlign = "center";
-  c.fillStyle = isSelf ? "#fff3b0" : "#69f0ae";
-  c.fillText(name, x, y - 25 + bodyOffsetY);
-
-  if (!isSelf && typeof hpRatio === "number") {
-    c.fillStyle = "#000"; c.fillRect(x - 16, y - 21 + bodyOffsetY, 32, 4);
-    c.fillStyle = "#69f0ae"; c.fillRect(x - 16, y - 21 + bodyOffsetY, 32 * Math.max(0, hpRatio), 4);
-  }
-}
-
-function drawAnimalOrMonster(c, e) {
-  const pulse = Math.sin(animTick * 0.14) * 2;
-
-  // Gölge
-  c.fillStyle = "rgba(0,0,0,0.34)";
-  c.beginPath(); c.ellipse(e.x, e.y + e.size * 0.55, e.size * 0.85, e.size * 0.3, 0, 0, Math.PI * 2); c.fill();
-
-  if (e.shape === "stone") {
-    // Metin Taşı (Dönen enerji çekirdeği)
-    c.save();
-    c.translate(e.x, e.y);
-    c.rotate(animTick * 0.025);
-    c.fillStyle = e.color;
-    c.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      const r = i % 2 === 0 ? e.size : e.size * 0.72;
-      if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-      else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    c.closePath();
-    c.fill();
-    c.strokeStyle = "#f3c65f";
-    c.lineWidth = 2;
-    c.stroke();
-    c.restore();
-  } else if (e.shape === "canine" || e.shape === "beast") {
-    // Dört ayaklı hayvan (Kurt / Köpek / Ayı / Domuz)
-    const legSwing = e.stunTimer > 0 ? 0 : Math.sin(animTick * 0.25) * 4;
-    c.fillStyle = e.color;
-    c.beginPath(); c.ellipse(e.x, e.y, e.size * 0.85, e.size * 0.55, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.arc(e.x + e.size * 0.65, e.y - e.size * 0.25, e.size * 0.42, 0, Math.PI * 2); c.fill();
-    // Kulak / Boynuz
-    c.beginPath();
-    c.moveTo(e.x + e.size * 0.5, e.y - e.size * 0.55);
-    c.lineTo(e.x + e.size * 0.65, e.y - e.size * 0.95);
-    c.lineTo(e.x + e.size * 0.8, e.y - e.size * 0.55);
-    c.fill();
-    // Bacaklar
-    c.strokeStyle = e.color; c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(e.x - 6, e.y + 4); c.lineTo(e.x - 6 + legSwing, e.y + e.size * 0.7);
-    c.moveTo(e.x + 6, e.y + 4); c.lineTo(e.x + 6 - legSwing, e.y + e.size * 0.7);
-    c.stroke();
-  } else if (e.shape === "spider") {
-    // Örümcek
-    c.fillStyle = e.color;
-    c.beginPath(); c.arc(e.x, e.y, e.size * 0.65, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = e.color; c.lineWidth = 2.5;
-    for (let l = -1; l <= 1; l++) {
-      c.beginPath();
-      c.moveTo(e.x, e.y); c.lineTo(e.x - e.size, e.y + l * 8 + pulse);
-      c.moveTo(e.x, e.y); c.lineTo(e.x + e.size, e.y + l * 8 - pulse);
-      c.stroke();
-    }
-  } else if (e.shape === "dragon") {
-    // Ejderha / Boss
-    c.fillStyle = e.enraged ? "#ff1744" : e.color;
-    c.beginPath(); c.ellipse(e.x, e.y, e.size * 0.9, e.size * 0.65, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.arc(e.x + e.size * 0.75, e.y - e.size * 0.3, e.size * 0.45, 0, Math.PI * 2); c.fill();
-    // Kanatlar
-    c.fillStyle = "rgba(255, 193, 7, 0.35)";
-    c.beginPath();
-    c.moveTo(e.x - 6, e.y - 4);
-    c.lineTo(e.x - 24, e.y - 24 - pulse * 2);
-    c.lineTo(e.x + 8, e.y - 10);
-    c.closePath();
-    c.fill();
-  } else {
-    // İnsansı / Ork / Setaou
-    c.fillStyle = e.color;
-    c.beginPath(); c.roundRect(e.x - e.size * 0.45, e.y - e.size * 0.35, e.size * 0.9, e.size * 0.85, 5); c.fill();
-    c.beginPath(); c.arc(e.x, e.y - e.size * 0.65, e.size * 0.36, 0, Math.PI * 2); c.fill();
-  }
-
-  // Sersemletme yıldız göstergesi
-  if (e.stunTimer > 0) {
-    c.fillStyle = "#ffd740";
-    c.font = "bold 11px Roboto";
-    c.textAlign = "center";
-    c.fillText("★ SERSEM ★", e.x, e.y - e.size - 18);
-  }
-
-  // Can çubuğu & isim
-  const bw = Math.min(48, Math.max(26, e.size * 1.4));
-  c.fillStyle = "#000"; c.fillRect(e.x - bw / 2, e.y - e.size - 10, bw, 5);
-  c.fillStyle = e.tier === 4 ? "#ff1744" : (e.tier === 3 ? "#e040fb" : "#ff5252");
-  c.fillRect(e.x - bw / 2, e.y - e.size - 10, bw * Math.max(0, e.hp / e.maxHp), 5);
-
-  c.font = "bold 10.5px Roboto";
-  c.textAlign = "center";
-  c.fillStyle = e.tier === 4 ? "#ff8a80" : (e.tier === 3 ? "#ea80fc" : "#fff");
-  c.fillText(`${e.name} Lv.${e.lvl}`, e.x, e.y - e.size - 14);
-}
-
-function render() {
-  const view = getViewSize();
-  const camX = player.x - view.w / 2;
-  const camY = player.y - view.h / 2;
-
-  ctx.fillStyle = "#080605";
-  ctx.fillRect(0, 0, view.w, view.h);
-
-  if (groundCacheMapId !== currentMap || !groundCacheCanvas) {
-    buildGroundCache(currentMap);
-  }
+function drawHumanFigure(cx, cy, opts) {
+  const {
+    name, empire, color, size = 16, mounted = false, horseTier = 1,
+    hasSash = false, weaponPlus = 0, buffActive = false, isSelf = false
+  } = opts;
 
   ctx.save();
-  ctx.translate(-camX, -camY);
+  ctx.translate(cx, cy);
 
-  // Önbellekli harita zemini
-  ctx.drawImage(groundCacheCanvas, 0, 0);
-
-  // Yerdeki ganimetler
-  drops.forEach(d => {
-    if (d.x < camX - 60 || d.x > camX + view.w + 60 || d.y < camY - 60 || d.y > camY + view.h + 60) return;
-    ctx.fillStyle = d.kind === "yang" ? "#ffd54f" : "#69f0ae";
-    ctx.beginPath(); ctx.arc(d.x, d.y, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.font = "10px Roboto";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#fff";
-    ctx.fillText(d.label, d.x, d.y - 10);
-  });
-
-  // Slotlar, Metin Taşları & Bosslar
-  entities.forEach(e => {
-    if (e.hp <= 0) return;
-    if (e.x < camX - 90 || e.x > camX + view.w + 90 || e.y < camY - 90 || e.y > camY + view.h + 90) return;
-
-    if (e === targetEntity) {
-      ctx.strokeStyle = "#ffd740";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(e.x, e.y, e.size + 7, 0, Math.PI * 2); ctx.stroke();
-    }
-    drawAnimalOrMonster(ctx, e);
-  });
-
-  // Aynı sunucu ve aynı haritadaki diğer oyuncular
-  getSameMapOnlinePlayers().forEach(rp => {
-    if (rp.x < camX - 80 || rp.x > camX + view.w + 80 || rp.y < camY - 80 || rp.y > camY + view.h + 80) return;
-    drawHumanoidCharacter(ctx, rp.x, rp.y, {
-      name: rp.name,
-      empire: rp.empire,
-      charClass: rp.charClass,
-      mounted: rp.mounted,
-      horseTier: rp.horseTier,
-      hasSash: rp.hasSash,
-      weaponPlus: rp.weaponPlus,
-      buffActive: rp.buffActive,
-      isSelf: false,
-      hpRatio: rp.maxHp ? (rp.hp / rp.maxHp) : 1
-    });
-  });
-
-  // Kendi oyuncumuz
-  drawHumanoidCharacter(ctx, player.x, player.y, {
-    name: player.name,
-    empire: player.empire,
-    charClass: player.charClass,
-    mounted: player.mounted,
-    horseTier: player.horseTier,
-    hasSash: Boolean(player.equipment.sash),
-    weaponPlus: player.equipment.weapon ? player.equipment.weapon.plus : 0,
-    buffActive: player.buffTimer > 0,
-    isSelf: true
-  });
-
-  // Parçacıklar ve hasar yazıları
-  particles.forEach(p => {
-    ctx.fillStyle = p.color;
-    ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
-  });
-
-  floatingTexts.forEach(ft => {
-    ctx.font = "bold 12px Roboto";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#000";
-    ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
-    ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, ft.x, ft.y);
-  });
-
-  ctx.restore();
-
-  // Mini harita çizimi
-  miniCtx.fillStyle = "#10170e";
-  miniCtx.fillRect(0, 0, miniCanvas.width, miniCanvas.height);
-  const sx = miniCanvas.width / WORLD_SIZE;
-  const sy = miniCanvas.height / WORLD_SIZE;
-
-  entities.forEach(e => {
-    if (e.hp <= 0) return;
-    miniCtx.fillStyle = e.tier === 4 ? "#ff1744" : (e.tier === 3 ? "#e040fb" : "#ff6b6b");
-    miniCtx.fillRect(e.x * sx - 1.5, e.y * sy - 1.5, 3, 3);
-  });
-
-  getSameMapOnlinePlayers().forEach(rp => {
-    miniCtx.fillStyle = "#69f0ae";
-    miniCtx.fillRect(rp.x * sx - 2, rp.y * sy - 2, 4, 4);
-  });
-
-  miniCtx.fillStyle = "#ffe082";
-  miniCtx.beginPath(); miniCtx.arc(player.x * sx, player.y * sy, 3.2, 0, Math.PI * 2); miniCtx.fill();
-}
-
-function gameLoop(now) {
-  if (!gameStarted) return;
-  fpsFrames++;
-  if (now - fpsLastTime >= 1000) {
-    const fps = fpsFrames;
-    lowPerfMode = fps < 42;
-    const fpsEl = document.getElementById("tag-fps");
-    if (fpsEl) {
-      fpsEl.innerText = `FPS: ${fps}`;
-      fpsEl.style.color = fps >= 40 ? "#69f0ae" : "#ff8a80";
-    }
-    fpsFrames = 0;
-    fpsLastTime = now;
-    pollOnlinePeers();
-    persistCurrentAccount();
+  if (buffActive) {
+    ctx.strokeStyle = "#ffab40";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, size + 8, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
-  update();
-  render();
-  requestAnimationFrame(gameLoop);
-}
+  ctx.fillStyle = "rgba(0,0,0,0.34)";
+  ctx.beginPath();
+  ctx.ellipse(0, size * 0.72, size * (mounted ? 1.15 : 0.75), size * 0.34, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-// ==================== 16. BAŞLANGIÇ & OTURUM KONTROLÜ ====================
-applyDeviceMode(deviceMode);
-document.querySelectorAll(".device-card").forEach(c => {
-  c.classList.toggle("selected", c.dataset.dev === deviceMode);
-});
+  let riderOffsetY = 0;
+  if (mounted) {
+    const hColor = horseTier >= 3 ? "#f5f5f5" : (horseTier === 2 ? "#8d6e63" : "#a1887f");
+    ctx.fillStyle = hColor;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, size * 1.15, size * 0.56, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(size * 0.95, -5, size * 0.36, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = hColor;
+    ctx.lineWidth = 3.5;
+    const legSwing = Math.sin(animTick * 0.25) * 4;
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.6, 8); ctx.lineTo(-size * 0.6 - legSwing, 18);
+    ctx.moveTo(size * 0.6, 8); ctx.lineTo(size * 0.6 + legSwing, 18);
+    ctx.stroke();
+    riderOffsetY = -10;
+  }
 
-setInterval(() => {
-  if (gameStarted && currentAccountKey) persistCurrentAccount();
-}, 3000);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(-size * 0.45, riderOffsetY - size * 0.25, size * 0.9, size * 0.95, 4);
+  ctx.fill();
 
-(function restoreLastSessionIfExists() {
-  try {
-    const lastKey = localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!lastKey) return;
-    const db = loadAccountsDb();
-    if (db[lastKey]) {
-      document.getElementById("input-charname").value = db[lastKey].displayName || lastKey;
-      setAuthMessage("Kayıtlı hesabın bulundu. Şifreni ve sunucunu seçip giriş yapabilirsin.", "#8ec5ff");
-    }
-  } catch (_) {}
-})();
-</script>
-</body>
-</html>
+  if (hasSash) {
+    ctx.strokeStyle = "#e040fb";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.45, riderOffsetY - size * 0.15);
+    ctx.lineTo(size * 0.45, riderOffsetY + size * 0.1);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = "#f4c7a1";
+  ctx.beginPath();
+  ctx.arc(0, riderOffsetY - size * 0.55, size * 0.36, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#2b1d12";
+  ctx.beginPath();
+  ctx.arc(0, riderOffsetY - size * 0.62, size * 0.36, Math.PI, Math.PI * 2);
+  ctx.fill();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 0,
+
+
+
+0,0,
+
+ e.size * 0. e.size * 0. 0,
+
+
+
+
+
+
+
+ 0,
+
+
+
+
+
+
+
+
+
+
+
+
+
+ e.size * 0. 0,
+
+
+size * 0.
+
+
+size * 0.lineTo(e.size * 0. -14);
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 0,
+
+
+ e. 0, 0,
+size * 0.
+
+
+
+size * 0.
