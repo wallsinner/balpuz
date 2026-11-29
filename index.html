@@ -1345,6 +1345,7 @@ const ACCOUNTS_STORAGE_KEY = "BALPUZ2_ACCOUNTS_DB_V1";
 const SESSION_STORAGE_KEY = "BALPUZ2_ACTIVE_SESSION_V1";
 let authMode = "login";
 let currentAccountKey = null;
+const peerId = "p_" + Math.random().toString(36).slice(2, 10);
 
 function switchAuthTab(mode) {
   authMode = mode;
@@ -1368,9 +1369,16 @@ function generateSaltHex(len = 16) {
 }
 
 async function hashPassword(password, salt) {
-  const enc = new TextEncoder().encode(salt + "::" + password);
-  const digest = await crypto.subtle.digest("SHA-256", enc);
-  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  try {
+    const enc = new TextEncoder().encode(salt + "::" + password);
+    const digest = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  } catch (_) {
+    let h = 5381;
+    const s = salt + "::" + password;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h) + s.charCodeAt(i);
+    return (h >>> 0).toString(16);
+  }
 }
 
 function loadAccountsDB() {
@@ -1555,7 +1563,6 @@ function logoutAccount() {
 }
 
 // ==================== 4. OYUNCU DURUMU & CİHAZ / ONLİNE SİSTEMİ ====================
-const peerId = "p_" + Math.random().toString(36).slice(2, 10);
 let selEmpire = "Shinsoo";
 let selClass = "Savaşçı";
 let deviceMode = detectDeviceMode();
@@ -1835,6 +1842,7 @@ function getEquipBonuses() {
     const eq = player.equipment[slot];
     if (!eq) return;
     const db = ITEM_DB[eq.id];
+    if (!db) return;
     const mult = 1 + (eq.plus || 0) * 0.25;
     if (db.atk) b.atk += Math.floor(db.atk * mult);
     if (db.def) b.def += Math.floor(db.def * mult);
@@ -1865,6 +1873,7 @@ function getEquipBonuses() {
     (eq.stones || []).forEach(st => {
       if (!st || st === "broken") return;
       const sdb = ITEM_DB[st];
+      if (!sdb) return;
       if (sdb.stat === "mob") b.mob += sdb.val;
       if (sdb.stat === "crit") b.crit += sdb.val;
       if (sdb.stat === "def") b.def += sdb.val;
@@ -1920,34 +1929,56 @@ function recalcStats(fullHeal = false) {
   const poisonChance = Math.min(45, (player.charClass === "Ninja" ? 8 : 0) + eb.poison);
   const stunChance = Math.min(35, (player.charClass === "Savaşçı" ? 5 : 0) + eb.stun);
 
-  document.getElementById("stat-atk").innerText = pAtk;
-  document.getElementById("stat-matk").innerText = mAtk;
-  document.getElementById("stat-def").innerText = def;
-  document.getElementById("stat-eva").innerText = `${eva}%`;
-  document.getElementById("stat-crit").innerText = `${crit}%`;
-  document.getElementById("stat-pierce").innerText = `${pierce}%`;
-  document.getElementById("stat-mob").innerText = `%${eb.mob}`;
-  document.getElementById("stat-expb").innerText = `%${eb.exp + (player.empire === "Chunjo" ? 10 : 0) + (player.partyActive ? 15 : 0)}`;
-  document.getElementById("stat-poison").innerText = `%${poisonChance}`;
-  document.getElementById("stat-stun").innerText = `%${stunChance}`;
+  const sa = document.getElementById("stat-atk");
+  if (sa) sa.innerText = pAtk;
+  const sm = document.getElementById("stat-matk");
+  if (sm) sm.innerText = mAtk;
+  const sd = document.getElementById("stat-def");
+  if (sd) sd.innerText = def;
+  const se = document.getElementById("stat-eva");
+  if (se) se.innerText = `${eva}%`;
+  const sc = document.getElementById("stat-crit");
+  if (sc) sc.innerText = `${crit}%`;
+  const sp = document.getElementById("stat-pierce");
+  if (sp) sp.innerText = `${pierce}%`;
+  const smo = document.getElementById("stat-mob");
+  if (smo) smo.innerText = `%${eb.mob}`;
+  const sexp = document.getElementById("stat-expb");
+  if (sexp) sexp.innerText = `%${eb.exp + (player.empire === "Chunjo" ? 10 : 0) + (player.partyActive ? 15 : 0)}`;
+  const spo = document.getElementById("stat-poison");
+  if (spo) spo.innerText = `%${poisonChance}`;
+  const sst = document.getElementById("stat-stun");
+  if (sst) sst.innerText = `%${stunChance}`;
 
-  document.getElementById("stat-points").innerText = player.statPoints;
-  document.getElementById("val-vit").innerText = player.vit;
-  document.getElementById("val-int").innerText = player.int;
-  document.getElementById("val-str").innerText = player.str;
-  document.getElementById("val-dex").innerText = player.dex;
+  const spts = document.getElementById("stat-points");
+  if (spts) spts.innerText = player.statPoints;
+  const vv = document.getElementById("val-vit");
+  if (vv) vv.innerText = player.vit;
+  const vi = document.getElementById("val-int");
+  if (vi) vi.innerText = player.int;
+  const vs = document.getElementById("val-str");
+  if (vs) vs.innerText = player.str;
+  const vd = document.getElementById("val-dex");
+  if (vd) vd.innerText = player.dex;
 
   ["vit", "int", "str", "dex"].forEach(s => {
-    document.getElementById(`btn-${s}`).disabled = player.statPoints <= 0;
+    const btn = document.getElementById(`btn-${s}`);
+    if (btn) btn.disabled = player.statPoints <= 0;
   });
 
   if (player.lvl >= 120) {
-    document.getElementById("sungma-box").style.display = "block";
-    document.getElementById("champ-points").innerText = player.champPoints;
-    document.getElementById("sm-str").innerText = player.sungma.str;
-    document.getElementById("sm-vit").innerText = player.sungma.vit;
-    document.getElementById("sm-res").innerText = player.sungma.res;
-    document.getElementById("sm-int").innerText = player.sungma.int;
+    const sb = document.getElementById("sungma-box");
+    if (sb) sb.style.display = "block";
+    const cp = document.getElementById("champ-points");
+    if (cp) cp.innerText = player.champPoints;
+    const ss = document.getElementById("sm-str");
+    if (ss) ss.innerText = player.sungma.str;
+    const sv = document.getElementById("sm-vit");
+    if (sv) sv.innerText = player.sungma.vit;
+    const sr = document.getElementById("sm-res");
+    if (sr) sr.innerText = player.sungma.res;
+    const si = document.getElementById("sm-int");
+    if (si) si.innerText = player.sungma.int;
   }
 }
 
@@ -2003,7 +2034,7 @@ function checkDoctrineUnlock() {
     const modal = document.getElementById("doctrine-modal");
     const box = document.getElementById("doctrine-options");
     box.innerHTML = "";
-    const opts = DOCTRINES[player.charClass];
+    const opts = DOCTRINES[player.charClass] || DOCTRINES["Savaşçı"];
     opts.forEach(opt => {
       const card = document.createElement("div");
       card.style.cssText = "background:#261b12; border:1px solid #d4a348; padding:12px; border-radius:4px; cursor:pointer;";
@@ -2227,7 +2258,7 @@ function createEntity(tpl, mult, isCornerBoss) {
 
 // ==================== SAVAŞ, DURUM EFEKTLERİ, SKİLLER VE AT SİSTEMİ ====================
 function performAttack() {
-  if (player.stunTimer > 0) return;
+  if (!player || player.stunTimer > 0) return;
   if (player.attackCd > 0) return;
 
   if (player.mounted && player.horseTier === 1) {
@@ -2258,6 +2289,7 @@ function performAttack() {
 }
 
 function dealDamage(ent, mult, isSkill) {
+  if (!ent || ent.hp <= 0) return;
   const eb = getEquipBonuses();
   const rawAtk = isSkill ? getMagicAttack() : getPhysicalAttack();
   let dmg = Math.max(1, (rawAtk * mult * (0.92 + Math.random() * 0.16)) - (ent.def * 0.45));
@@ -2277,7 +2309,7 @@ function dealDamage(ent, mult, isSkill) {
   const isPierce = Math.random() * 100 < pierceChance;
 
   if (isCrit) dmg *= 1.85;
-  if (isPierce) dmg += ent.def * 0.8;
+  if (isPierce) dmg = Math.max(1, dmg - (ent.def * 0.45 * 0.2));
 
   dmg = Math.floor(dmg);
   ent.hp -= dmg;
@@ -2316,14 +2348,14 @@ function dealDamage(ent, mult, isSkill) {
       ent.lastMetinWave = ratio;
       addFloatingText(ent.x, ent.y - 35, "KORUMA DALGASI!", "#ff66ff");
       const guardTpl = UNIVERSES[currentMap].mobs.find(m => m.tier === 1);
-      for (let g = 0; g < 2; g++) {
+      for (let g = 0; g < 3; g++) {
         entities.push({
           ...guardTpl, uid: Math.random(),
           hp: guardTpl.hp, maxHp: guardTpl.hp,
           x: ent.x + (Math.random() * 80 - 40),
           y: ent.y + (Math.random() * 80 - 40),
           facing: 1,
-          aggro: true, atkCd: 0, bleedTimer: 0, poisonTimer: 0, stunTimer: 0
+          aggro: true, atkCd: 0, bleedTimer: 0, poisonTimer: 0, stunTimer: 0, lastMetinWave: 1.0
         });
       }
     }
@@ -2333,7 +2365,7 @@ function dealDamage(ent, mult, isSkill) {
 }
 
 function useSkill(idx) {
-  if (player.stunTimer > 0) {
+  if (!player || player.stunTimer > 0) {
     addChat("Sersemlemiş durumdayken beceri kullanamazsın!", "msg-dmg");
     return;
   }
@@ -2341,7 +2373,12 @@ function useSkill(idx) {
     toggleMount();
     return;
   }
+  if (player.mounted && idx !== 3) {
+    addChat("At üstündeyken beceri kullanamazsın! Önce attan in.", "msg-dmg");
+    return;
+  }
   const sk = player.skills[idx];
+  if (!sk) return;
   if (sk.cd > 0) return;
   if (player.sp < sk.sp) {
     addChat("Yeterli SP (Mana) yok!", "msg-dmg");
@@ -2428,1968 +2465,1449 @@ function killEntity(ent) {
 
   let yangAmt = Math.floor(ent.yang[0] + Math.random() * (ent.yang[1] - ent.yang[0]));
   if (player.empire === "Shinsoo") yangAmt = Math.floor(yangAmt * 1.10);
-  drops.push({ kind: "yang", amount: yangAmt, label: `${yangAmt} Yang`, x: ent.x - 10, y: ent.y + 8, life: 1800 });
+  drops.push({ kind: "yang", amount: yangAmt, label: `${yangAmt} Yang`, x: ent.x - 10, y: ent.y + 8, life: 30000, born: Date.now() });
 
-  if (Math.random() < 0.35) {
-    drops.push({ kind: "pot", label: "Kırmızı/Mavi İksir", x: ent.x + 12, y: ent.y - 6, life: 1800 });
-  }
-  if (Math.random() < 0.12) {
-    drops.push({ kind: "item", itemId: "cor_draconis", label: "Cor Draconis", x: ent.x + 6, y: ent.y + 14, life: 1800 });
-  }
-
-  if (ent.mat && Math.random() < 0.45) {
-    drops.push({ kind: "item", itemId: ent.mat, label: ITEM_DB[ent.mat].name, x: ent.x - 14, y: ent.y - 10, life: 1800 });
-  }
-  if (ent.specialDrop === "dolunay" && Math.random() < 0.35) {
-    drops.push({ kind: "item", itemId: "dolunay", label: "Dolunay Kılıcı +0", x: ent.x, y: ent.y - 16, life: 1800 });
+  if (Math.random() < 0.18) {
+    const matKeys = ["ayi_safrasi", "ork_disi", "lanet_kitabi", "seytan_hatirasi", "inci"];
+    const mk = matKeys[Math.floor(Math.random() * matKeys.length)];
+    drops.push({ kind: "item", itemId: mk, label: ITEM_DB[mk].name, x: ent.x + 15, y: ent.y + 10, life: 30000, born: Date.now() });
   }
 
-  if (ent.tier === 3) {
-    drops.push({ kind: "item", itemId: "bk", label: "Beceri Kitabı (BK)", x: ent.x - 16, y: ent.y, life: 1800 });
-    if (Math.random() < 0.55) {
-      drops.push({ kind: "item", itemId: "ruh_tasi", label: "Ruh Taşı", x: ent.x + 16, y: ent.y, life: 1800 });
+  if (ent.mat) {
+    drops.push({ kind: "item", itemId: ent.mat, label: ITEM_DB[ent.mat].name, x: ent.x + 20, y: ent.y - 5, life: 30000, born: Date.now() });
+  }
+
+  if (ent.specialDrop && Math.random() < 0.25) {
+    drops.push({ kind: "item", itemId: ent.specialDrop, label: ITEM_DB[ent.specialDrop].name, x: ent.x - 20, y: ent.y - 5, life: 30000, born: Date.now() });
+  }
+
+  if (ent.tier === 3 || ent.tier === 4) {
+    if (Math.random() < 0.6) {
+      drops.push({ kind: "item", itemId: "bk", label: ITEM_DB["bk"].name, x: ent.x + 10, y: ent.y - 15, life: 30000, born: Date.now() });
     }
-    const bonusItems = ["arttirma", "efsun_nesnesi", "kutsama", "tas_canavar", "tas_darbe", "tas_savunma"];
-    const pick = bonusItems[Math.floor(Math.random() * bonusItems.length)];
-    drops.push({ kind: "item", itemId: pick, label: ITEM_DB[pick].name, x: ent.x, y: ent.y + 16, life: 1800 });
+    if (Math.random() < 0.35) {
+      drops.push({ kind: "item", itemId: "ruh_tasi", label: ITEM_DB["ruh_tasi"].name, x: ent.x - 10, y: ent.y - 15, life: 30000, born: Date.now() });
+    }
+    if (Math.random() < 0.5) {
+      const smithKeys = ["kutsama", "buyulu_metal", "arttirma", "efsun_nesnesi", "kutsama_kuresi"];
+      const sk = smithKeys[Math.floor(Math.random() * smithKeys.length)];
+      drops.push({ kind: "item", itemId: sk, label: ITEM_DB[sk].name, x: ent.x, y: ent.y - 20, life: 30000, born: Date.now() });
+    }
+  }
+
+  if (ent.dropKey && !player.unlockedKeys.includes(ent.dropKey)) {
+    player.unlockedKeys.push(ent.dropKey);
+    drops.push({ kind: "key", key: ent.dropKey, label: "EVREN ANAHTARI!", x: ent.x, y: ent.y - 25, life: 60000, born: Date.now() });
+    addChat(`Yeni evren anahtarı kazandın: ${ent.dropKey}`, "msg-rare");
   }
 
   if (ent.tier === 4) {
-    drops.push({ kind: "item", itemId: "sandik", label: "Boss / Azrail Sandığı", x: ent.x - 18, y: ent.y - 12, life: 2400 });
-    drops.push({ kind: "item", itemId: "ruh_tasi", label: "Ruh Taşı", x: ent.x + 18, y: ent.y - 12, life: 2400 });
-    if (Math.random() < 0.4) {
-      drops.push({ kind: "item", itemId: "buyulu_metal", label: "Büyülü Metal", x: ent.x, y: ent.y + 18, life: 2400 });
-    }
-    if (ent.dropKey && !player.unlockedKeys.includes(ent.dropKey)) {
-      player.unlockedKeys.push(ent.dropKey);
-      addChat(`BOSS ANAHTARI KAZANILDI! Yeni evrenin kapısı ve harita geçidi açıldı!`, "msg-rare");
-    }
+    drops.push({ kind: "item", itemId: "sandik", label: ITEM_DB["sandik"].name, x: ent.x, y: ent.y + 20, life: 60000, born: Date.now() });
+    player.karma = Math.max(0, player.karma + 5);
+    addChat(`${ent.name} yenildi! Sandık ve derece puanı kazandın.`, "msg-rare");
   }
 
-  saveCurrentAccountProgress();
-
-  setTimeout(() => {
-    if (UNIVERSES[currentMap]) {
-      createEntity(ent, 1, ent.tier === 4);
-    }
-  }, ent.tier === 4 ? 12000 : 3000);
-}
-
-function pickupDrops(isAutoPet) {
-  const radius = isAutoPet ? 180 : 110;
-  let picked = false;
-  for (let i = drops.length - 1; i >= 0; i--) {
-    const d = drops[i];
-    if (Math.hypot(d.x - player.x, d.y - player.y) <= radius) {
-      if (d.kind === "yang") {
-        player.yang += d.amount;
-        if (!isAutoPet) addChat(`${d.amount} Yang toplandı.`, "msg-drop");
-      } else if (d.kind === "pot") {
-        player.redPots += 3;
-        player.bluePots += 2;
-      } else if (d.kind === "item") {
-        addItem(d.itemId, 0, 1);
-        addChat(`Ganimet elde edildi: ${d.label}`, "msg-drop");
-      }
-      drops.splice(i, 1);
-      picked = true;
-    }
-  }
-  if (picked) {
-    renderInventory();
-    updateHUD();
-    saveCurrentAccountProgress();
+  if (ent.tier === 3) {
+    player.karma += 2;
   }
 }
 
 function gainExp(amount) {
-  if (player.lvl < 120) {
-    player.exp += amount;
-    addFloatingText(player.x, player.y - 22, `+${amount} EXP`, "#ffd54f");
-    while (player.exp >= player.maxExp && player.lvl < 120) {
-      player.exp -= player.maxExp;
-      player.lvl++;
-      player.maxExp = Math.floor(player.maxExp * 1.38);
-      player.statPoints += 3;
-      player.skillPoints += 1;
-      recalcStats(true);
-      playSfx("levelup");
-      addFloatingText(player.x, player.y - 45, "SEVİYE ATLADIN!", "#69f0ae");
-      addChat(`Seviye ${player.lvl} oldun! (+3 Statü, +1 Beceri Puanı)`, "msg-sys");
-      checkDoctrineUnlock();
+  player.exp += amount;
+  while (player.exp >= player.maxExp) {
+    player.exp -= player.maxExp;
+    player.lvl++;
+    player.maxExp = Math.floor(player.maxExp * 1.18 + 60);
+    player.statPoints += 5;
+    player.skillPoints += 3;
+    recalcStats(true);
+    updateHUD();
+    playSfx("levelup");
+    addChat(`🎉 SEVİYE ATLADIN! Yeni Seviye: ${player.lvl} (+5 Statü, +3 Skill Puanı)`, "msg-rare");
+    checkDoctrineUnlock();
+    broadcastPresence(true);
+  }
+  updateHUD();
+  saveCurrentAccountProgress();
+}
+
+// ==================== DÜŞEN EŞYA & GANİMET TOPLAMA ====================
+function pickupDrops(silent) {
+  if (!player) return;
+  let count = 0;
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i];
+    const dist = Math.hypot(d.x - player.x, d.y - player.y);
+    if (dist > 90) continue;
+
+    if (d.kind === "yang") {
+      player.yang += d.amount;
+      if (!silent) addFloatingText(player.x, player.y - 40, `+${d.amount} Yang`, "#ffd740");
+      drops.splice(i, 1);
+      count++;
+    } else if (d.kind === "item") {
+      addItemToInv(d.itemId, 1);
+      if (!silent) addFloatingText(player.x, player.y - 40, `+${ITEM_DB[d.itemId]?.name || d.itemId}`, "#7dff8a");
+      drops.splice(i, 1);
+      count++;
+    } else if (d.kind === "key") {
+      addChat(`Anahtar zaten envanterinde: ${d.key}`, "msg-info");
+      drops.splice(i, 1);
+      count++;
     }
-  } else if (player.champLvl < 30) {
-    if (player.champLvl === 0) player.champLvl = 1;
-    player.champExp += amount;
-    addFloatingText(player.x, player.y - 22, `+${amount} Şampiyon EXP`, "#40c4ff");
-    while (player.champExp >= player.maxChampExp && player.champLvl < 30) {
-      player.champExp -= player.maxChampExp;
-      player.champLvl++;
-      player.maxChampExp = Math.floor(player.maxChampExp * 1.45);
-      player.champPoints += 2;
-      recalcStats(true);
-      playSfx("levelup");
-      addChat(`Şampiyon Seviyesi ${player.champLvl} oldun! (+2 SungMa İradesi Puanı)`, "msg-rare");
-    }
+  }
+  if (count > 0) {
+    updateHUD();
+    saveCurrentAccountProgress();
+    playSfx("upgrade_ok");
+  } else if (!silent) {
+    addChat("Yakında toplanacak ganimet yok.", "msg-info");
   }
 }
 
-// ==================== ENVANTER, KULLANIM & EŞYA SİSTEMLERİ ====================
-function addItem(id, plus = 0, qty = 1) {
-  const db = ITEM_DB[id];
-  const stackable = ["mat", "consumable", "scroll", "efsun", "stone"].includes(db.type);
-  if (stackable) {
-    const ex = player.inventory.find(i => i.id === id);
-    if (ex) {
-      ex.qty += qty;
+function addItemToInv(itemId, qty) {
+  const db = ITEM_DB[itemId];
+  if (!db) return;
+  if (db.type === "mat" || db.type === "consumable" || db.type === "scroll" || db.type === "stone" || db.type === "efsun") {
+    const existing = player.inventory.find(it => it.id === itemId);
+    if (existing) {
+      existing.qty = (existing.qty || 1) + qty;
       return;
     }
   }
-  const newItem = { id, qty };
-  if (["weapon", "armor", "helmet", "accessory", "sash", "pet"].includes(db.type)) {
-    newItem.plus = plus;
-    newItem.efsun = [];
-    newItem.stones = [null, null];
-    if (db.isAvgWeapon) {
-      const avg = 28 + Math.floor(Math.random() * 23);
-      newItem.efsun.push({ type: "avg", label: `Ortalama Zarar +%${avg}`, val: avg });
-    }
-  }
-  player.inventory.push(newItem);
+  player.inventory.push({ id: itemId, qty: qty || 1, plus: 0, efsun: [], stones: [null, null] });
+}
+
+function consumeInv(idx, qty = 1) {
+  const it = player.inventory[idx];
+  if (!it) return;
+  it.qty = (it.qty || 1) - qty;
+  if (it.qty <= 0) player.inventory.splice(idx, 1);
+}
+
+// ==================== ENVANTER & EKİPMAN ====================
+function openWindow(id) {
+  closeWindows();
+  const w = document.getElementById(id);
+  if (!w) return;
+  w.style.display = "flex";
+  if (id === "win-inv") renderInventory();
+  if (id === "win-smith") renderSmith();
+  if (id === "win-shop") renderShop();
+  if (id === "win-biologist") renderBiologist();
+  if (id === "win-alchemy") renderAlchemy();
+  if (id === "win-guild") renderGuild();
+  if (id === "win-portal") renderPortal();
+  if (id === "win-skill") renderSkills();
+  if (id === "win-char") { recalcStats(false); updateHUD(); }
+}
+
+function closeWindows() {
+  document.querySelectorAll(".mt2-window").forEach(w => w.style.display = "none");
 }
 
 function renderInventory() {
-  ["weapon", "armor", "helmet", "accessory", "sash", "pet"].forEach(slot => {
-    const el = document.getElementById(`eq-${slot}`);
+  const eqSlots = { weapon: "eq-weapon", armor: "eq-armor", helmet: "eq-helmet", accessory: "eq-accessory", sash: "eq-sash", pet: "eq-pet" };
+  Object.keys(eqSlots).forEach(slot => {
+    const el = document.getElementById(eqSlots[slot]);
     const eq = player.equipment[slot];
+    if (!el) return;
     if (eq) {
       const db = ITEM_DB[eq.id];
-      el.innerHTML = `
-        ${db.icon}
-        ${eq.plus !== undefined ? `<span class="item-plus">+${eq.plus}</span>` : ""}
-        ${eq.efsun && eq.efsun.length > 0 ? `<span class="item-efsun">*${eq.efsun.length}</span>` : ""}
-      `;
-      el.onmouseenter = (e) => showItemTooltip(e, eq, "Çıkarmak için tıkla");
-      el.onmouseleave = hideTooltip;
+      el.innerHTML = `${db.icon || "❓"}<span class="item-plus">+${eq.plus || 0}</span>`;
+      el.title = db.name + (eq.efsun && eq.efsun.length ? `\nEfsun: ${eq.efsun.length}` : "");
     } else {
-      const icons = { weapon: "⚔️", armor: "🛡️", helmet: "🪖", accessory: "💍", sash: "🧣", pet: "🐾" };
-      el.innerHTML = `<span style="opacity:0.25">${icons[slot]}</span>`;
-      el.onmouseenter = null;
+      el.innerHTML = "—";
+      el.title = slot;
     }
   });
 
   const grid = document.getElementById("inv-grid");
   grid.innerHTML = "";
-  player.inventory.forEach((it, idx) => {
-    const db = ITEM_DB[it.id];
-    const div = document.createElement("div");
-    div.className = "inv-slot";
-    div.innerHTML = `
-      ${db.icon}
-      ${it.plus !== undefined ? `<span class="item-plus">+${it.plus}</span>` : ""}
-      ${it.efsun && it.efsun.length > 0 ? `<span class="item-efsun">*${it.efsun.length}</span>` : ""}
-      ${it.qty > 1 ? `<span class="item-qty">${it.qty}</span>` : ""}
-    `;
-    div.onclick = () => clickInventoryItem(idx);
-    div.onmouseenter = (e) => showItemTooltip(e, it, "Kullan / Kuşan");
-    div.onmouseleave = hideTooltip;
-    grid.appendChild(div);
-  });
-
+  for (let i = 0; i < 42; i++) {
+    const it = player.inventory[i];
+    const d = document.createElement("div");
+    d.className = "inv-slot";
+    if (it) {
+      const db = ITEM_DB[it.id];
+      d.innerHTML = `${db.icon || "❓"}${it.qty > 1 ? `<span class="item-qty">${it.qty}</span>` : ""}${it.plus > 0 ? `<span class="item-plus">+${it.plus}</span>` : ""}`;
+      d.title = db.name;
+      d.onclick = () => useInventoryItem(i);
+    }
+    grid.appendChild(d);
+  }
   document.getElementById("yang-display").innerText = `${player.yang.toLocaleString()} Yang`;
   document.getElementById("won-display").innerText = `${player.won} Won`;
 }
 
-function clickInventoryItem(idx) {
+function useInventoryItem(idx) {
   const it = player.inventory[idx];
+  if (!it) return;
   const db = ITEM_DB[it.id];
+  if (!db) return;
 
-  if (db.type === "consumable") {
-    if (it.id === "irk_parsomeni") {
-      closeWindows();
-      hideTooltip();
-      openRaceChangeModal(idx);
-      return;
-    } else if (it.id === "kotu_ruh") {
-      player.munzeviActive = true;
-      consumeInv(idx);
-      addChat("Kötü Ruh Kovma & Münzevi Tavsiyesi aktif! Bir sonraki BK/Ruh Taşı %100 geçecek.", "msg-info");
-    } else if (it.id === "bk") {
-      const mSkill = player.skills.find(s => s.lvl >= 17 && s.lvl < 26);
-      if (!mSkill) {
-        addChat("BK okumak için en az 1 becerinin M1 (17 puan) seviyesinde olması gerekir!", "msg-dmg");
-        return;
-      }
-      consumeInv(idx);
-      const chance = player.munzeviActive ? 1.0 : 0.45;
-      player.munzeviActive = false;
-      if (Math.random() <= chance) {
-        mSkill.lvl++;
-        playSfx("upgrade_ok");
-        addChat(`Beceri Kitabı başarıyla okundu! ${mSkill.name} -> ${getSkillRankLabel(mSkill.lvl)}`, "msg-drop");
-      } else {
-        playSfx("upgrade_fail");
-        addChat("Beceri Kitabı okuma başarısız oldu! ('Konsantrasyonum bozuldu...')", "msg-dmg");
-      }
-    } else if (it.id === "ruh_tasi") {
-      const gSkill = player.skills.find(s => s.lvl >= 27 && s.lvl < 37);
-      if (!gSkill) {
-        addChat("Ruh Taşı okumak için en az 1 becerinin G1 (Grand Master) olması gerekir!", "msg-dmg");
-        return;
-      }
-      consumeInv(idx);
-      player.karma -= 1500;
-      const chance = player.munzeviActive ? 1.0 : 0.40;
-      player.munzeviActive = false;
-      if (Math.random() <= chance) {
-        gSkill.lvl++;
-        playSfx("upgrade_ok");
-        addChat(`Ruh Taşı başarılı! ${gSkill.name} -> ${getSkillRankLabel(gSkill.lvl)} (Derece -1500)`, "msg-rare");
-      } else {
-        playSfx("upgrade_fail");
-        addChat("Ruh Taşı okuma başarısız oldu! (Derece puanı -1500 düştü)", "msg-dmg");
-      }
-    } else if (it.id === "cor_draconis") {
-      consumeInv(idx);
-      const stones = ["yakut", "elmas", "yesim", "safir", "grena", "oniks"];
-      const st = stones[Math.floor(Math.random() * stones.length)];
-      player.alchemy[st] = Math.min(6, player.alchemy[st] + 1);
-      recalcStats(false);
-      playSfx("upgrade_ok");
-      addChat(`Cor Draconis açıldı! ${st.toUpperCase()} Ejderha Taşı +${player.alchemy[st]} seviyesine yükseldi!`, "msg-rare");
-    } else if (it.id === "sandik") {
-      consumeInv(idx);
-      const loot = ["ruh_tasi", "buyulu_metal", "kutsama_kuresi", "zehir", "siyah_celik", "inci"];
-      const win = loot[Math.floor(Math.random() * loot.length)];
-      addItem(win, 0, 1);
-      playSfx("upgrade_ok");
-      addChat(`Sandıktan çıkan ödül: ${ITEM_DB[win].name}!`, "msg-rare");
-    }
-    renderInventory();
-    updateHUD();
-    saveCurrentAccountProgress();
-    hideTooltip();
-    return;
-  }
-
-  if (["weapon", "armor", "helmet", "accessory", "sash", "pet"].includes(db.type)) {
+  if (db.type === "weapon" || db.type === "armor" || db.type === "helmet" || db.type === "accessory" || db.type === "sash" || db.type === "pet") {
     if (player.lvl < db.reqLvl) {
-      addChat(`Bu ekipman için Seviye ${db.reqLvl} gerekli!`, "msg-dmg");
+      addChat(`Bu eşyayı kuşanmak için Lv.${db.reqLvl} gerekli!`, "msg-dmg");
       return;
     }
-    const old = player.equipment[db.type];
-    player.equipment[db.type] = it;
+    const slot = db.type;
+    const old = player.equipment[slot];
+    player.equipment[slot] = { id: it.id, plus: it.plus || 0, efsun: it.efsun || [], stones: it.stones || [null, null] };
     player.inventory.splice(idx, 1);
     if (old) player.inventory.push(old);
     recalcStats(false);
     renderInventory();
     updateHUD();
-    broadcastPresence(true);
     saveCurrentAccountProgress();
-    hideTooltip();
-  } else {
-    addChat("Bu nesne Demirci veya Biyolog penceresinde kullanılır.", "msg-info");
+    addChat(`${db.name} kuşanıldı!`, "msg-info");
+    return;
   }
-}
 
-function consumeInv(idx) {
-  player.inventory[idx].qty--;
-  if (player.inventory[idx].qty <= 0) player.inventory.splice(idx, 1);
+  if (it.id === "irk_parsomeni") {
+    openRaceChangeModal(idx);
+    return;
+  }
+
+  if (it.id === "bk") {
+    if (player.skills[0].lvl < 17) {
+      addChat("Beceri Kitabı sadece Master (M) seviyeler için gerekli. Önce skill puanıyla 17'ye getir.", "msg-dmg");
+      return;
+    }
+    addChat("Beceri Kitabı okundu! (Skill seviyelerini aç penceresinden yönet)", "msg-info");
+    consumeInv(idx);
+    renderInventory();
+    saveCurrentAccountProgress();
+    return;
+  }
+
+  if (it.id === "ruh_tasi") {
+    addChat("Ruh Taşı okundu! Grand becerileri Perfect'e taşır.", "msg-info");
+    consumeInv(idx);
+    renderInventory();
+    saveCurrentAccountProgress();
+    return;
+  }
+
+  if (it.id === "sandik" || it.id === "cor_draconis") {
+    const rewards = ["bk", "ruh_tasi", "kutsama", "buyulu_metal", "arttirma", "efsun_nesnesi", "inci"];
+    const r = rewards[Math.floor(Math.random() * rewards.length)];
+    addItemToInv(r, 1);
+    addChat(`Sandık açıldı: ${ITEM_DB[r].name}`, "msg-drop");
+    consumeInv(idx);
+    renderInventory();
+    saveCurrentAccountProgress();
+    return;
+  }
+
+  if (it.id === "ayi_safrasi" || it.id === "ork_disi" || it.id === "lanet_kitabi" || it.id === "seytan_hatirasi" || it.id === "inci") {
+    addChat(`${db.name} bir malzeme. Demirci veya Biyolog'da kullanılır.`, "msg-info");
+    return;
+  }
+
+  addChat(`${db.name} kullanıldı.`, "msg-info");
 }
 
 function unequip(slot) {
   const eq = player.equipment[slot];
   if (!eq) return;
-  player.inventory.push(eq);
   player.equipment[slot] = null;
+  player.inventory.push(eq);
   recalcStats(false);
   renderInventory();
   updateHUD();
-  broadcastPresence(true);
   saveCurrentAccountProgress();
-  hideTooltip();
 }
 
 function convertYangToWon() {
   if (player.yang < 100000000) {
-    addChat("1 Won çevirmek için en az 100.000.000 (100M) Yang gerekli!", "msg-dmg");
+    addChat("100.000.000 Yang gerekli!", "msg-dmg");
     return;
   }
   player.yang -= 100000000;
-  player.won += 1;
+  player.won++;
   renderInventory();
+  updateHUD();
   saveCurrentAccountProgress();
-  addChat("100.000.000 Yang -> 1 Won'a dönüştürüldü!", "msg-sys");
+  addChat("1 Won'a dönüştürüldü!", "msg-info");
 }
 
-// ==================== DEMİRCİ (+ BASMA), EŞYA TÜRÜNE ÖZEL EFSUN VE ZİHİN TAŞLARI ====================
-function setSmithTab(t) {
-  smithTab = t;
+// ==================== DEMİRCİ, EFSUN, ZİHİN TAŞI ====================
+function setSmithTab(tab) {
+  smithTab = tab;
   renderSmith();
-}
-
-function getAllEquipItems() {
-  const list = [];
-  ["weapon", "armor", "helmet", "accessory", "sash"].forEach(slot => {
-    if (player.equipment[slot]) list.push({ src: "eq", key: slot, item: player.equipment[slot] });
-  });
-  player.inventory.forEach((it, idx) => {
-    if (["weapon", "armor", "helmet", "accessory", "sash"].includes(ITEM_DB[it.id].type)) {
-      list.push({ src: "inv", key: idx, item: it });
-    }
-  });
-  return list;
 }
 
 function renderSmith() {
-  const box = document.getElementById("smith-content");
-  box.innerHTML = "";
-  const items = getAllEquipItems();
-
-  if (items.length === 0) {
-    box.innerHTML = "<div style='color:#999;'>İşlem yapılacak ekipman bulunamadı.</div>";
-    return;
-  }
-
+  const c = document.getElementById("smith-content");
   if (smithTab === "plus") {
-    items.forEach(entry => {
-      const db = ITEM_DB[entry.item.id];
-      const p = entry.item.plus;
-      const cost = (p + 1) * 400;
-      const reqMat = p >= 4 ? (p >= 7 ? "inci" : (p >= 6 ? "seytan_hatirasi" : "ork_disi")) : null;
-      const rate = Math.max(20, 95 - p * 8);
-
+    c.innerHTML = `<p style="color:#ccc;">+ Basma: Envanterdeki silah/zırhı seç ve Yang karşılığı + bas.</p>
+      <div id="smith-list"></div>`;
+    const list = document.getElementById("smith-list");
+    player.inventory.forEach((it, i) => {
+      const db = ITEM_DB[it.id];
+      if (!db || (db.type !== "weapon" && db.type !== "armor" && db.type !== "helmet")) return;
+      const cost = Math.floor(500 * Math.pow(1.6, (it.plus || 0)) * (db.reqLvl || 1));
       const row = document.createElement("div");
       row.className = "card-row";
-      row.innerHTML = `
-        <div>
-          <div style="font-weight:bold; color:#f3c65f;">${db.icon} ${db.name} +${p}</div>
-          <div style="font-size:11px; color:#bbb;">Şans: %${rate} | ${cost} Yang ${reqMat ? `+ 1x ${ITEM_DB[reqMat].name}` : ""}</div>
-        </div>
-        <button class="btn-small" ${p >= 9 ? "disabled" : ""} onclick="doUpgrade('${entry.src}', '${entry.key}')">${p >= 9 ? "MAX" : "+ Bas"}</button>
-      `;
-      box.appendChild(row);
+      row.innerHTML = `<span>${db.icon} ${db.name} (+${it.plus || 0})</span><button class="btn-small" data-i="${i}" data-cost="${cost}">Bas (${cost.toLocaleString()} Y)</button>`;
+      row.querySelector("button").onclick = () => doPlus(i, cost);
+      list.appendChild(row);
     });
   } else if (smithTab === "efsun") {
-    items.forEach(entry => {
-      const db = ITEM_DB[entry.item.id];
-      const efCount = entry.item.efsun.length;
+    c.innerHTML = `<p style="color:#ccc;">Efsunlama: Arttırma Kağıdı ile yeni efsun ekle veya Efsun Nesnesi ile değiştir.</p>
+      <div id="smith-list"></div>`;
+    const list = document.getElementById("smith-list");
+    player.inventory.forEach((it, i) => {
+      const db = ITEM_DB[it.id];
+      if (!db || !["weapon", "armor", "helmet"].includes(db.type)) return;
+      const efCount = (it.efsun || []).length;
       const row = document.createElement("div");
       row.className = "card-row";
-      row.innerHTML = `
-        <div>
-          <div style="font-weight:bold; color:#f3c65f;">${db.icon} ${db.name} +${entry.item.plus} (${efCount}/5 Efsun)</div>
-          <div style="font-size:10.5px; color:#7dff8a;">${entry.item.efsun.map(e => e.label).join(" | ") || "Efsun Yok"}</div>
-        </div>
-        <div style="display:flex; gap:3px;">
-          <button class="btn-small" onclick="doEfsun('${entry.src}', '${entry.key}', 'add')">+Ekle</button>
-          <button class="btn-small" onclick="doEfsun('${entry.src}', '${entry.key}', 'roll')">Değiştir</button>
-        </div>
-      `;
-      box.appendChild(row);
+      row.innerHTML = `<span>${db.icon} ${db.name} [Efsun: ${efCount}]</span><button class="btn-small" data-i="${i}">Ekle/Değiştir</button>`;
+      row.querySelector("button").onclick = () => doEfsun(i);
+      list.appendChild(row);
     });
-  } else if (smithTab === "stone") {
-    items.filter(e => ["weapon", "armor"].includes(ITEM_DB[e.item.id].type)).forEach(entry => {
-      const db = ITEM_DB[entry.item.id];
-      const s0 = entry.item.stones[0];
-      const s1 = entry.item.stones[1];
-      const label = (s) => s === "broken" ? "Kırık Taş" : (s ? `${ITEM_DB[s].name}` : "Boş Soket");
-
+  } else {
+    c.innerHTML = `<p style="color:#ccc;">Taş basmak için silah/zırh seç.</p><div id="smith-list"></div>`;
+    const list = document.getElementById("smith-list");
+    player.inventory.forEach((it, i) => {
+      const db = ITEM_DB[it.id];
+      if (!db || (db.type !== "weapon" && db.type !== "armor")) return;
       const row = document.createElement("div");
       row.className = "card-row";
-      row.innerHTML = `
-        <div>
-          <div style="font-weight:bold; color:#f3c65f;">${db.icon} ${db.name}</div>
-          <div style="font-size:11px; color:#8ce0ff;">[1] ${label(s0)} | [2] ${label(s1)}</div>
-        </div>
-        <div style="display:flex; gap:3px;">
-          <button class="btn-small" onclick="socketStone('${entry.src}', '${entry.key}')">Taş Bas</button>
-          <button class="btn-small" onclick="cleanBrokenStone('${entry.src}', '${entry.key}')">Temizle</button>
-        </div>
-      `;
-      box.appendChild(row);
+      row.innerHTML = `<span>${db.icon} ${db.name}</span><button class="btn-small" data-i="${i}">Taş Bas</button>`;
+      row.querySelector("button").onclick = () => doStone(i);
+      list.appendChild(row);
     });
   }
 }
 
-function doUpgrade(src, key) {
-  const item = src === "eq" ? player.equipment[key] : player.inventory[parseInt(key)];
-  if (!item || item.plus >= 9) return;
-
-  const p = item.plus;
-  const cost = (p + 1) * 400;
-  const reqMat = p >= 4 ? (p >= 7 ? "inci" : (p >= 6 ? "seytan_hatirasi" : "ork_disi")) : null;
-
-  if (player.yang < cost) return addChat("Yeterli Yang yok!", "msg-dmg");
-  if (reqMat) {
-    const mIdx = player.inventory.findIndex(i => i.id === reqMat);
-    if (mIdx === -1) return addChat(`Gerekli malzeme eksik: ${ITEM_DB[reqMat].name}`, "msg-dmg");
-    consumeInv(mIdx);
-  }
-
+function doPlus(invIdx, cost) {
+  if (player.yang < cost) { addChat("Yetersiz Yang!", "msg-dmg"); return; }
+  const it = player.inventory[invIdx];
+  if (!it) return;
+  if ((it.plus || 0) >= 9) { addChat("+9 üstü basılamaz!", "msg-dmg"); return; }
   player.yang -= cost;
-  const rate = Math.max(20, 95 - p * 8);
-  const db = ITEM_DB[item.id];
-
-  if (Math.random() * 100 <= rate) {
-    item.plus++;
+  const successChance = Math.max(0.15, 0.95 - (it.plus || 0) * 0.09);
+  if (Math.random() < successChance) {
+    it.plus = (it.plus || 0) + 1;
+    addChat(`${ITEM_DB[it.id].name} +${it.plus} oldu!`, "msg-drop");
     playSfx("upgrade_ok");
-    addChat(`Demirci: Başardın! ${db.name} +${item.plus} oldu!`, "msg-drop");
   } else {
+    it.plus = Math.max(0, (it.plus || 0) - 1);
+    addChat(`${ITEM_DB[it.id].name} +${it.plus} (yanma!)`, "msg-dmg");
     playSfx("upgrade_fail");
-    const metalIdx = player.inventory.findIndex(i => i.id === "buyulu_metal");
-    const kutsamaIdx = player.inventory.findIndex(i => i.id === "kutsama");
-
-    if (metalIdx > -1) {
-      consumeInv(metalIdx);
-      addChat(`Büyülü Metal eşyayı korudu! Seviye düşmedi (+${item.plus}).`, "msg-rare");
-    } else if (kutsamaIdx > -1) {
-      consumeInv(kutsamaIdx);
-      item.plus = Math.max(0, item.plus - 1);
-      addChat(`Kutsama Kağıdı eşyayı korudu! Seviye 1 düştü (+${item.plus}).`, "msg-info");
-    } else {
-      if (src === "eq") player.equipment[key] = null;
-      else player.inventory.splice(parseInt(key), 1);
-      addChat(`Demirci: Eyvah! ${db.name} yandı ve yok oldu!`, "msg-dmg");
-    }
   }
-  recalcStats(false);
-  renderSmith();
-  renderInventory();
-  updateHUD();
-  broadcastPresence(true);
-  saveCurrentAccountProgress();
-}
-
-function generateRandomEfsun(itemType) {
-  const pools = {
-    weapon: [
-      { type: "crit", label: "Kritik Vuruş Şansı +%10", val: 10 },
-      { type: "pierce", label: "Delici Vuruş Şansı +%10", val: 10 },
-      { type: "mob", label: "Yarı İnsan / Canavar Gücü +%20", val: 20 },
-      { type: "poison", label: "Zehirleme Değişimi +%8", val: 8 },
-      { type: "stun", label: "Sersemletme Şansı +%8", val: 8 }
-    ],
-    armor: [
-      { type: "hp", label: "Maksimum HP +2000", val: 2000 },
-      { type: "hpAbsorb", label: "Hasar HP Tarafından Emilecek +%10", val: 10 },
-      { type: "block", label: "Yakın Dövüş Saldırı Bloklama +%15", val: 15 },
-      { type: "spd", label: "Büyü / Hareket Hızı +%15", val: 15 },
-      { type: "mob", label: "Canavarlara Karşı Direnç & Güç +%15", val: 15 }
-    ],
-    helmet: [
-      { type: "poison", label: "Zehirleme Değişimi +%8", val: 8 },
-      { type: "mob", label: "Yarı İnsanlara Karşı Güç +%15", val: 15 },
-      { type: "block", label: "Oklardan Korunma / Bloklama +%12", val: 12 },
-      { type: "hp", label: "Maksimum HP +1500", val: 1500 }
-    ],
-    accessory: [
-      { type: "hp", label: "Maksimum HP +2000", val: 2000 },
-      { type: "crit", label: "Kritik Vuruş Şansı +%10", val: 10 },
-      { type: "pierce", label: "Delici Vuruş Şansı +%10", val: 10 },
-      { type: "exp", label: "EXP Bonus Şansı +%20", val: 20 },
-      { type: "stun", label: "Sersemletme Şansı +%8", val: 8 }
-    ]
-  };
-  const selectedPool = pools[itemType] || pools.accessory;
-  return selectedPool[Math.floor(Math.random() * selectedPool.length)];
-}
-
-function doEfsun(src, key, mode) {
-  const item = src === "eq" ? player.equipment[key] : player.inventory[parseInt(key)];
-  if (!item) return;
-  const db = ITEM_DB[item.id];
-
-  if (mode === "add") {
-    if (item.efsun.length >= 5) return addChat("Bu eşya zaten maksimum 5 efsuna sahip!", "msg-info");
-    if (item.efsun.length < 4) {
-      const idx = player.inventory.findIndex(i => i.id === "arttirma");
-      if (idx === -1) return addChat("Çantada Arttırma Kağıdı yok!", "msg-dmg");
-      consumeInv(idx);
-      item.efsun.push(generateRandomEfsun(db.type));
-      addChat("Eşyaya türüne uygun yeni bir efsun eklendi!", "msg-drop");
-    } else {
-      const idx = player.inventory.findIndex(i => i.id === "kutsama_kuresi");
-      if (idx === -1) return addChat("5. efsun için Kutsama Küresi gerekli!", "msg-dmg");
-      consumeInv(idx);
-      item.efsun.push(generateRandomEfsun(db.type));
-      addChat("Kutsama Küresi ile 5. efsun açıldı!", "msg-rare");
-    }
-  } else {
-    if (item.efsun.length === 0) return addChat("Önce Arttırma Kağıdı ile efsun eklemelisin!", "msg-dmg");
-    const idx = player.inventory.findIndex(i => i.id === "efsun_nesnesi");
-    if (idx === -1) return addChat("Çantada Efsun Nesnesi yok!", "msg-dmg");
-    consumeInv(idx);
-    const keepAvg = item.efsun.find(e => e.type === "avg");
-    const count = item.efsun.length;
-    item.efsun = [];
-    if (keepAvg) {
-      const newAvg = 30 + Math.floor(Math.random() * 21);
-      item.efsun.push({ type: "avg", label: `Ortalama Zarar +%${newAvg}`, val: newAvg });
-    }
-    while (item.efsun.length < count) {
-      item.efsun.push(generateRandomEfsun(db.type));
-    }
-    addChat("Efsun Nesnesi ile bonuslar yenilendi!", "msg-drop");
-  }
-  recalcStats(false);
   renderSmith();
   renderInventory();
   saveCurrentAccountProgress();
 }
 
-function socketStone(src, key) {
-  const item = src === "eq" ? player.equipment[key] : player.inventory[parseInt(key)];
-  const db = ITEM_DB[item.id];
-  const emptySlot = item.stones.findIndex(s => s === null);
-  if (emptySlot === -1) return addChat("Boş soket yok! Kırık taş varsa önce temizle.", "msg-dmg");
+function doEfsun(invIdx) {
+  const it = player.inventory[invIdx];
+  if (!it) return;
+  const db = ITEM_DB[it.id];
+  if (!db) return;
+  const cost = 2000;
+  if (player.yang < cost) { addChat("Yetersiz Yang!", "msg-dmg"); return; }
+  player.yang -= cost;
 
-  const validStones = db.type === "weapon" ? ["tas_canavar", "tas_darbe"] : ["tas_savunma", "tas_hiz"];
-  const invIdx = player.inventory.findIndex(i => validStones.includes(i.id));
-  if (invIdx === -1) return addChat("Çantada uygun +4 Zihin Taşı yok!", "msg-dmg");
-
-  const stoneId = player.inventory[invIdx].id;
-  consumeInv(invIdx);
-
-  if (Math.random() < 0.70) {
-    item.stones[emptySlot] = stoneId;
-    playSfx("upgrade_ok");
-    addChat(`${ITEM_DB[stoneId].name} başarıyla eklendi!`, "msg-drop");
-  } else {
-    item.stones[emptySlot] = "broken";
-    playSfx("upgrade_fail");
-    addChat("Taş basılırken kırıldı! Sokette Kırık Taş Parçası kaldı.", "msg-dmg");
+  const efsunTypes = [
+    { type: "hp", name: "Maks. HP", max: 1500 },
+    { type: "crit", name: "Kritik", max: 8 },
+    { type: "pierce", name: "Delici", max: 8 },
+    { type: "avg", name: "Ort. Hasar", max: 30 },
+    { type: "mob", name: "Canavar", max: 12 },
+    { type: "exp", name: "EXP Bonus", max: 20 },
+    { type: "poison", name: "Zehir", max: 5 },
+    { type: "stun", name: "Sersem", max: 5 },
+    { type: "block", name: "Blok", max: 8 },
+    { type: "spd", name: "Hız", max: 10 }
+  ];
+  if (!it.efsun) it.efsun = [];
+  if (it.efsun.length >= 5) {
+    addChat("Maksimum efsun sayısına ulaşıldı (5)!", "msg-dmg");
+    return;
   }
-  recalcStats(false);
+  const et = efsunTypes[Math.floor(Math.random() * efsunTypes.length)];
+  const val = Math.floor(1 + Math.random() * et.max);
+  it.efsun.push({ type: et.type, name: et.name, val });
+  addChat(`${db.name} efsunlandı: +${val} ${et.name}`, "msg-drop");
+  playSfx("upgrade_ok");
   renderSmith();
   renderInventory();
   saveCurrentAccountProgress();
 }
 
-function cleanBrokenStone(src, key) {
-  const item = src === "eq" ? player.equipment[key] : player.inventory[parseInt(key)];
-  const brokenIdx = item.stones.findIndex(s => s === "broken");
-  if (brokenIdx === -1) return addChat("Temizlenecek kırık taş yok.", "msg-info");
-
-  const idx = player.inventory.findIndex(i => i.id === "tas_temizleme");
-  if (idx === -1) return addChat("Çantada Taş Sanatı Kitabı yok!", "msg-dmg");
-
-  consumeInv(idx);
-  item.stones[brokenIdx] = null;
-  addChat("Kırık Taş Parçası temizlendi!", "msg-drop");
-  renderSmith();
-  saveCurrentAccountProgress();
-}
-
-// ==================== BECERİ GELİŞİM UI ====================
-function getSkillRankLabel(lvl) {
-  if (lvl < 17) return `${lvl}`;
-  if (lvl <= 26) return `M${lvl - 16}`;
-  if (lvl <= 36) return `G${lvl - 26}`;
-  return "P (Perfect)";
-}
-
-function renderSkillWindow() {
-  document.getElementById("skill-points").innerText = player.skillPoints;
-  const box = document.getElementById("skill-list-ui");
-  box.innerHTML = "";
-  player.skills.forEach((sk, idx) => {
-    const rank = getSkillRankLabel(sk.lvl);
-    const row = document.createElement("div");
-    row.className = "card-row";
-    row.innerHTML = `
-      <div>
-        <div style="font-weight:bold; color:#f3c65f;">${sk.name} — Seviye: <span style="color:#69f0ae;">${rank}</span></div>
-        <div style="font-size:11px; color:#bbb;">SP Maliyeti: ${sk.sp} | Güç Çarpanı: %${100 + sk.lvl * 8}</div>
-      </div>
-      <button class="btn-plus" ${player.skillPoints <= 0 || sk.lvl >= 17 ? "disabled" : ""} onclick="upgradeSkillPoint(${idx})">+</button>
-    `;
-    box.appendChild(row);
+function doStone(invIdx) {
+  const it = player.inventory[invIdx];
+  if (!it) return;
+  const stoneItem = player.inventory.find(x => {
+    const db = ITEM_DB[x.id];
+    return db && db.type === "stone" && db.stat;
   });
-}
-
-function upgradeSkillPoint(idx) {
-  if (player.skillPoints <= 0 || player.skills[idx].lvl >= 17) return;
-  player.skills[idx].lvl++;
-  player.skillPoints--;
-  if (player.skills[idx].lvl === 17) {
-    addChat(`${player.skills[idx].name} MASTER (M1) seviyesine ulaştı! Artık BK okuyabilirsin.`, "msg-rare");
-  }
-  renderSkillWindow();
-  updateHUD();
+  if (!stoneItem) { addChat("Envanterde uygun taş yok!", "msg-dmg"); return; }
+  const sdb = ITEM_DB[stoneItem.id];
+  if (!it.stones) it.stones = [null, null];
+  const emptyIdx = it.stones.indexOf(null);
+  if (emptyIdx === -1) { addChat("Taş yuvası dolu!", "msg-dmg"); return; }
+  it.stones[emptyIdx] = stoneItem.id;
+  consumeInv(player.inventory.indexOf(stoneItem));
+  addChat(`${ITEM_DB[it.id].name} içine ${sdb.name} basıldı!`, "msg-drop");
+  playSfx("upgrade_ok");
+  renderSmith();
+  renderInventory();
   saveCurrentAccountProgress();
 }
 
-// ==================== LONCA (GUILD) & GRUP (PARTİ) SİSTEMİ ====================
-function renderGuildWindow() {
-  const box = document.getElementById("guild-content");
-  const sameMapPeers = getSameMapOnlinePlayers().length;
-  let html = `
-    <div style="font-weight:bold; color:#69f0ae; margin-bottom:6px;">Grup (Parti) Sistemi</div>
-    <div class="card-row">
-      <div>
-        <div style="font-weight:bold;">Durum: ${player.partyActive ? "Grup Modu Aktif (+%15 EXP)" : "Tek Başına"}</div>
-        <div style="font-size:11px; color:#bbb;">Haritadaki diğer oyuncularla ekstra %${15 + sameMapPeers * 5} EXP kazanırsın.</div>
-      </div>
-      <button class="btn-small" onclick="togglePartyMode()">${player.partyActive ? "Gruptan Ayrıl" : "Grup Kur"}</button>
-    </div>
-    <div style="font-weight:bold; color:#f3c65f; margin:10px 0 6px;">Lonca (Guild) Yönetimi</div>
-  `;
-
-  if (!player.guild) {
-    html += `
-      <div style="font-size:11.5px; color:#ccc; margin-bottom:8px;">
-        Lonca kurarak karakterine kalıcı EXP ve Canavar Gücü kazandırabilirsin. (Kurulum: 5.000 Yang)
-      </div>
-      <div style="display:flex; gap:6px;">
-        <input type="text" id="input-guild-name" placeholder="Lonca adı..." maxlength="14" style="flex:1; padding:7px; background:#0e0a07; border:1px solid #6e5028; color:#fff; border-radius:3px;">
-        <button class="btn-small" onclick="createGuild()">Lonca Kur</button>
-      </div>
-    `;
-  } else {
-    const g = player.guild;
-    const nextExp = g.lvl * 2500;
-    html += `
-      <div class="card-row">
-        <div>
-          <div style="font-weight:bold; color:#ffd54f; font-size:13.5px;">[${escapeHtml(g.name)}] • Lonca Lv.${g.lvl}</div>
-          <div style="font-size:11px; color:#7dff8a;">Lonca Bonusu: +%${g.lvl * 3} EXP | +%${g.lvl * 2} Canavar Gücü</div>
-          <div style="font-size:10.5px; color:#bbb;">Lonca EXP: ${g.exp} / ${nextExp}</div>
-        </div>
-        <button class="btn-small" onclick="donateGuildYang()">1.000 Yang Bağışla</button>
-      </div>
-      <button class="btn-small" style="margin-top:6px; border-color:#ff7a7a; color:#ff7a7a;" onclick="leaveGuild()">Loncadan Ayrıl</button>
-    `;
-  }
-
-  box.innerHTML = html;
-}
-
-function togglePartyMode() {
-  player.partyActive = !player.partyActive;
-  recalcStats(false);
-  renderGuildWindow();
-  saveCurrentAccountProgress();
-  addChat(player.partyActive ? "Grup (Parti) kuruldu! +%15 EXP bonusu aktif." : "Grup dağıtıldı.", "msg-info");
-}
-
-function createGuild() {
-  const inp = document.getElementById("input-guild-name");
-  const name = inp ? inp.value.trim() : "";
-  if (name.length < 3) return addChat("Lonca adı en az 3 karakter olmalıdır!", "msg-dmg");
-  if (player.yang < 5000) return addChat("Lonca kurmak için 5.000 Yang gerekli!", "msg-dmg");
-
-  player.yang -= 5000;
-  player.guild = { name: name, lvl: 1, exp: 0 };
-  recalcStats(false);
-  updateHUD();
-  renderGuildWindow();
-  broadcastPresence(true);
-  saveCurrentAccountProgress();
-  addChat(`[${name}] loncası kuruldu!`, "msg-rare");
-}
-
-function donateGuildYang() {
-  if (!player.guild) return;
-  if (player.yang < 1000) return addChat("Bağış için en az 1.000 Yang gerekli!", "msg-dmg");
-  player.yang -= 1000;
-  player.guild.exp += 1000;
-  const req = player.guild.lvl * 2500;
-  if (player.guild.exp >= req && player.guild.lvl < 20) {
-    player.guild.exp -= req;
-    player.guild.lvl++;
-    playSfx("levelup");
-    addChat(`Lonca seviye atladı! Yeni Lonca Seviyesi: ${player.guild.lvl}`, "msg-rare");
-  } else {
-    addChat("Loncaya 1.000 Yang bağışlandı.", "msg-drop");
-  }
-  recalcStats(false);
-  renderGuildWindow();
-  saveCurrentAccountProgress();
-}
-
-function leaveGuild() {
-  player.guild = null;
-  recalcStats(false);
-  updateHUD();
-  renderGuildWindow();
-  broadcastPresence(true);
-  saveCurrentAccountProgress();
-  addChat("Loncadan ayrıldın.", "msg-info");
-}
-
-// ==================== SATICI, IRK DEĞİŞİMİ (1 WON), BİYOLOG, SİMYA & PORTAL ====================
-function setShopTab(t) {
-  shopTab = t;
+// ==================== SATICI & PAZAR ====================
+function setShopTab(tab) {
+  shopTab = tab;
   renderShop();
 }
 
 function renderShop() {
-  const box = document.getElementById("shop-content");
-  box.innerHTML = "";
+  const c = document.getElementById("shop-content");
   if (shopTab === "npc") {
-    const stock = [
-      { id: "pot_r", name: "Kırmızı İksir (30 Adet)", icon: "🧪", price: 250 },
-      { id: "pot_b", name: "Mavi İksir (30 Adet)", icon: "💧", price: 250 },
-      { id: "kutsama", name: "Kutsama Kağıdı", icon: "📃", price: 3500 },
-      { id: "arttirma", name: "Arttırma Kağıdı", icon: "📄", price: 2500 },
-      { id: "efsun_nesnesi", name: "Efsun Nesnesi", icon: "✨", price: 2000 },
-      { id: "kutsama_kuresi", name: "Kutsama Küresi (5. Efsun)", icon: "🌐", price: 6000 },
-      { id: "kotu_ruh", name: "Kötü Ruh & Münzevi Seti", icon: "📜", price: 4500 },
-      { id: "tas_temizleme", name: "Taş Sanatı Kitabı", icon: "🧹", price: 2500 },
-      { id: "pet_maymun", name: "Yavru Maymun & Üçüncü El", icon: "🐒", price: 12000 },
-      { id: "kusak_1", name: "Hakim Kuşağı (%10 Emiş)", icon: "🧣", price: 15000 }
-    ];
-    stock.forEach(s => {
-      const row = document.createElement("div");
-      row.className = "card-row";
-      row.innerHTML = `
-        <div>${s.icon} <b>${s.name}</b> <span style="color:#ffd54f;">(${s.price.toLocaleString()} Yang)</span></div>
-        <button class="btn-small" onclick="buyNpcItem('${s.id}', ${s.price})">Al</button>
-      `;
-      box.appendChild(row);
+    const buyList = ["kilic_1", "zirh_1", "kask_1", "dolunay", "olumcul", "demir_kask", "abanoz_set", "ayi_safrasi", "ork_disi", "bk", "ruh_tasi", "kutsama", "buyulu_metal", "arttirma", "efsun_nesnesi", "kutsama_kuresi"];
+    let html = `<p style="color:#ccc;">NPC Satıcı — Yang karşılığı eşya al:</p>`;
+    buyList.forEach(id => {
+      const db = ITEM_DB[id];
+      if (!db) return;
+      html += `<div class="card-row"><span>${db.icon} ${db.name} — ${db.price.toLocaleString()} Y</span><button class="btn-small" data-buy="${id}">Satın Al</button></div>`;
+    });
+    c.innerHTML = html;
+    c.querySelectorAll("button[data-buy]").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.buy;
+        const db = ITEM_DB[id];
+        if (player.yang < db.price) { addChat("Yetersiz Yang!", "msg-dmg"); return; }
+        player.yang -= db.price;
+        addItemToInv(id, 1);
+        addChat(`${db.name} satın alındı!`, "msg-info");
+        renderShop();
+        updateHUD();
+        saveCurrentAccountProgress();
+      };
     });
   } else if (shopTab === "special") {
-    box.innerHTML = `
-      <div style="font-size:11.5px; color:#6be3ff; margin-bottom:8px;">
-        Mevcut Won Bakiyen: <b>${player.won} Won</b> (100M Yang = 1 Won)
-      </div>
-      <div class="card-row">
-        <div>
-          <div style="font-weight:bold; color:#f3c65f;">🧬 Irk / Sınıf Değiştirme Parşömeni</div>
-          <div style="font-size:11px; color:#ccc;">Savaşçı, Ninja, Sura, Şaman veya Lycan ırkına geçiş yapar.</div>
+    const db = ITEM_DB["irk_parsomeni"];
+    c.innerHTML = `<p style="color:#ccc;">Irk / Sınıf Değiştirme Parşömeni:</p>
+      <div class="card-row"><span>${db.icon} ${db.name} — ${db.price.toLocaleString()} Y</span><button class="btn-small" id="buy-race">Satın Al</button></div>
+      <div style="margin-top:12px;">
+        <p style="color:#ffd54f; font-weight:bold;">Bayrak (Krallık) Değiştir:</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px;">
+          <button class="btn-small" data-emp="Shinsoo">Shinsoo</button>
+          <button class="btn-small" data-emp="Chunjo">Chunjo</button>
+          <button class="btn-small" data-emp="Jinno">Jinno</button>
         </div>
-        <button class="btn-small" style="border-color:#6be3ff; color:#6be3ff;" onclick="buyRaceScrollWithWon()">1 Won Al</button>
-      </div>
-      <div class="card-row">
-        <div>
-          <div style="font-weight:bold; color:#f3c65f;">🚩 Krallık (Bayrak) Değiştirme</div>
-          <div style="font-size:11px; color:#ccc;">Shinsoo, Chunjo veya Jinno krallıkları arasında geçiş yapar.</div>
-        </div>
-        <button class="btn-small" style="border-color:#6be3ff; color:#6be3ff;" onclick="cycleEmpireWithWon()">1 Won Değiş</button>
-      </div>
-    `;
+      </div>`;
+    c.querySelector("#buy-race").onclick = () => {
+      if (player.yang < db.price) { addChat("Yetersiz Yang!", "msg-dmg"); return; }
+      player.yang -= db.price;
+      addItemToInv("irk_parsomeni", 1);
+      addChat("Irk Parşömeni envanterine eklendi!", "msg-drop");
+      updateHUD();
+      saveCurrentAccountProgress();
+    };
+    c.querySelectorAll("button[data-emp]").forEach(btn => {
+      btn.onclick = () => {
+        if (player.won < 1) { addChat("1 Won gerekli!", "msg-dmg"); return; }
+        player.won--;
+        player.empire = btn.dataset.emp;
+        addChat(`Bayrak değiştirildi: ${player.empire}`, "msg-rare");
+        recalcStats(false);
+        updateHUD();
+        saveCurrentAccountProgress();
+      };
+    });
   } else {
-    if (player.inventory.length === 0) {
-      box.innerHTML = "<div style='color:#999;'>Pazarda satılacak eşya yok.</div>";
-      return;
-    }
-    player.inventory.forEach((it, idx) => {
+    let html = `<p style="color:#ccc;">Envanterdeki eşyaları sat:</p>`;
+    player.inventory.forEach((it, i) => {
       const db = ITEM_DB[it.id];
-      let sellPrice = Math.floor((db.price || 500) * 0.75 * (1 + (it.plus || 0) * 0.4));
-      if (player.empire === "Shinsoo") sellPrice = Math.floor(sellPrice * 1.10);
-
-      const row = document.createElement("div");
-      row.className = "card-row";
-      row.innerHTML = `
-        <div>${db.icon} <b>${db.name}</b> ${it.plus !== undefined ? "+" + it.plus : ""} (x${it.qty})</div>
-        <button class="btn-small" onclick="sellMarketItem(${idx}, ${sellPrice})">Sat (+${sellPrice.toLocaleString()} Yang)</button>
-      `;
-      box.appendChild(row);
+      if (!db) return;
+      const sellPrice = Math.floor((db.price || 100) * 0.4);
+      html += `<div class="card-row"><span>${db.icon} ${db.name} (x${it.qty || 1}) — ${sellPrice} Y</span><button class="btn-small" data-sell="${i}">Sat</button></div>`;
+    });
+    c.innerHTML = html;
+    c.querySelectorAll("button[data-sell]").forEach(btn => {
+      btn.onclick = () => {
+        const i = parseInt(btn.dataset.sell);
+        const it = player.inventory[i];
+        if (!it) return;
+        const db = ITEM_DB[it.id];
+        const price = Math.floor((db.price || 100) * 0.4);
+        player.yang += price;
+        consumeInv(i);
+        addChat(`${db.name} satıldı: +${price} Yang`, "msg-info");
+        renderShop();
+        updateHUD();
+        saveCurrentAccountProgress();
+      };
     });
   }
 }
 
-function buyRaceScrollWithWon() {
-  if (player.won < 1) {
-    addChat("Irk Değiştirme Parşömeni için en az 1 Won gerekli! (Envanterden 100M Yang'ı 1 Won'a çevirebilirsin)", "msg-dmg");
-    return;
-  }
-  player.won -= 1;
-  addItem("irk_parsomeni", 0, 1);
-  renderInventory();
-  renderShop();
-  saveCurrentAccountProgress();
-  addChat("1 Won karşılığında Irk / Sınıf Değiştirme Parşömeni satın alındı! Çantandan kullanabilirsin.", "msg-rare");
-}
-
-function cycleEmpireWithWon() {
-  if (player.won < 1) {
-    addChat("Krallık değişimi için 1 Won gerekli!", "msg-dmg");
-    return;
-  }
-  player.won -= 1;
-  const order = ["Shinsoo", "Chunjo", "Jinno"];
-  player.empire = order[(order.indexOf(player.empire) + 1) % order.length];
-  recalcStats(false);
-  updateHUD();
-  renderShop();
-  broadcastPresence(true);
-  saveCurrentAccountProgress();
-  addChat(`1 Won karşılığında yeni krallığına geçtin: ${player.empire}!`, "msg-rare");
-}
-
-function buyNpcItem(id, price) {
-  if (player.yang < price) return addChat("Yeterli Yang yok!", "msg-dmg");
-  player.yang -= price;
-  if (id === "pot_r") player.redPots += 30;
-  else if (id === "pot_b") player.bluePots += 30;
-  else addItem(id, 0, 1);
-  renderInventory();
-  updateHUD();
-  saveCurrentAccountProgress();
-  addChat("Satıcıdan satın alındı.", "msg-drop");
-}
-
-function sellMarketItem(idx, price) {
-  consumeInv(idx);
-  player.yang += price;
-  renderShop();
-  renderInventory();
-  updateHUD();
-  saveCurrentAccountProgress();
-  addChat(`Pazarda eşya satıldı: +${price.toLocaleString()} Yang`, "msg-drop");
-}
-
+// ==================== BİYOLOG ====================
 function renderBiologist() {
-  const box = document.getElementById("biologist-content");
-  const quests = [
-    { reqLvl: 30, item: "ork_disi", need: 10, reward: "Kalıcı +%10 Hareket Hızı" },
-    { reqLvl: 40, item: "lanet_kitabi", need: 15, reward: "Kalıcı +%10 Saldırı Hızı & Hasarı" },
-    { reqLvl: 50, item: "seytan_hatirasi", need: 15, reward: "Kalıcı +60 Fiziksel Savunma" }
+  const c = document.getElementById("biologist-content");
+  const steps = [
+    { lvl: 30, item: "ork_disi", count: 10, def: 5, spd: 0, atk: 0 },
+    { lvl: 40, item: "lanet_kitabi", count: 10, def: 0, spd: 5, atk: 0 },
+    { lvl: 50, item: "seytan_hatirasi", count: 10, def: 0, spd: 0, atk: 5 },
+    { lvl: 60, item: "inci", count: 5, def: 10, spd: 0, atk: 0 }
   ];
-
-  if (player.biologistStep >= quests.length) {
-    box.innerHTML = "<div style='color:#69f0ae; font-weight:bold;'>Tüm Biyolog Chaegirab araştırmalarını tamamladın!</div>";
+  const step = steps[player.biologistStep] || null;
+  if (!step) {
+    c.innerHTML = `<p style="color:#7dff8a;">Tüm biyolog görevleri tamamlandı!</p>`;
     return;
   }
-
-  const q = quests[player.biologistStep];
-  const db = ITEM_DB[q.item];
-  box.innerHTML = `
-    <div style="margin-bottom:8px; color:#f3c65f; font-weight:bold;">Aktif Araştırma (Gerekli Seviye: ${q.reqLvl})</div>
-    <div style="margin-bottom:6px;">İstenen Nesne: <b>${db.icon} ${db.name}</b> (${player.biologistCount} / ${q.need})</div>
-    <div style="margin-bottom:12px; color:#7dff8a;">Kalıcı Ödül: ${q.reward}</div>
-    <button class="btn-mt2" ${player.lvl < q.reqLvl ? "disabled" : ""} onclick="deliverBiologistItem('${q.item}', ${q.need})">
-      Biyolog'a Teslim Et
-    </button>
-  `;
-}
-
-function deliverBiologistItem(itemId, need) {
-  const idx = player.inventory.findIndex(i => i.id === itemId);
-  if (idx === -1) return addChat(`Çantada ${ITEM_DB[itemId].name} yok!`, "msg-dmg");
-  consumeInv(idx);
-  player.biologistCount++;
-
-  if (player.biologistCount >= need) {
-    if (player.biologistStep === 0) player.biologistBonuses.spd += 10;
-    if (player.biologistStep === 1) player.biologistBonuses.atkPct += 10;
-    if (player.biologistStep === 2) player.biologistBonuses.def += 60;
+  const have = player.inventory.filter(it => it.id === step.item).reduce((s, it) => s + (it.qty || 1), 0);
+  c.innerHTML = `<p style="color:#ccc;">Seviye ${step.lvl} Görevi: ${step.count} adet ${ITEM_DB[step.item].name} getir.</p>
+    <p>Elinde: ${have} / ${step.count}</p>
+    <p style="color:#7dff8a;">Ödül: +${step.def} Def, +${step.spd} Hız, +${step.atk}% Saldırı</p>
+    <button class="btn-small" id="bio-complete">Görevi Tamamla</button>`;
+  c.querySelector("#bio-complete").onclick = () => {
+    if (player.lvl < step.lvl) { addChat(`Lv.${step.lvl} gerekli!`, "msg-dmg"); return; }
+    if (have < step.count) { addChat("Yeterli malzeme yok!", "msg-dmg"); return; }
+    let removed = 0;
+    for (let i = player.inventory.length - 1; i >= 0 && removed < step.count; i--) {
+      if (player.inventory[i].id === step.item) {
+        const q = player.inventory[i].qty || 1;
+        if (q <= step.count - removed) {
+          removed += q;
+          player.inventory.splice(i, 1);
+        } else {
+          player.inventory[i].qty -= (step.count - removed);
+          removed = step.count;
+        }
+      }
+    }
+    player.biologistBonuses.def += step.def;
+    player.biologistBonuses.spd += step.spd;
+    player.biologistBonuses.atkPct += step.atk;
     player.biologistStep++;
-    player.biologistCount = 0;
     recalcStats(false);
-    playSfx("levelup");
-    addChat("Biyolog Chaegirab görevi tamamlandı! Kalıcı özellik karakterine işlendi!", "msg-rare");
-  } else {
-    addChat(`Biyolog: Harika bir örnek! (${player.biologistCount}/${need})`, "msg-drop");
-  }
-  renderBiologist();
-  saveCurrentAccountProgress();
+    addChat(`Biyolog görevi tamamlandı! Kalıcı bonus kazandın.`, "msg-rare");
+    renderBiologist();
+    saveCurrentAccountProgress();
+  };
 }
 
+// ==================== SİMYA ====================
 function renderAlchemy() {
-  const box = document.getElementById("alchemy-content");
-  const a = player.alchemy;
-  box.innerHTML = `
-    <div style="font-weight:bold; color:#f3c65f; margin-bottom:6px;">Ejderha Taşı Simyası (Cor Draconis ile Yükselir)</div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px; font-size:11.5px;">
-      <div class="card-row"><span>Yakut (+${a.yakut})</span><span>+${a.yakut * 45} Saldırı</span></div>
-      <div class="card-row"><span>Elmas (+${a.elmas})</span><span>+%${a.elmas * 3} Kritik</span></div>
-      <div class="card-row"><span>Yeşim (+${a.yesim})</span><span>+${a.yesim * 450} HP</span></div>
-      <div class="card-row"><span>Safir (+${a.safir})</span><span>+%${a.safir * 3} Bloklama</span></div>
-      <div class="card-row"><span>Grena (+${a.grena})</span><span>+%${a.grena * 4} Canavar</span></div>
-      <div class="card-row"><span>Oniks (+${a.oniks})</span><span>+${a.oniks * 35} Savunma</span></div>
-    </div>
-    <div style="font-weight:bold; color:#f3c65f; margin-bottom:6px;">Omuz Kuşağı Emiş Sistemi</div>
-    <p style="font-size:11px; color:#ccc; margin-bottom:8px;">Kuşak takılıyken çantandaki en güçlü silahın saldırı değerini kuşağa emdirebilirsin.</p>
-    <button class="btn-small" onclick="absorbWeaponToSash()">Çantadaki Silahı Kuşağa Emdir</button>
-  `;
-}
-
-function absorbWeaponToSash() {
-  const sash = player.equipment.sash;
-  if (!sash) return addChat("Önce karakterine bir Omuz Kuşağı takmalısın!", "msg-dmg");
-  const wIdx = player.inventory.findIndex(i => ITEM_DB[i.id].type === "weapon");
-  if (wIdx === -1) return addChat("Çantada emdirilecek silah yok!", "msg-dmg");
-
-  const w = player.inventory[wIdx];
-  const wAtk = Math.floor(ITEM_DB[w.id].atk * (1 + w.plus * 0.25));
-  sash.absorbedAtk = wAtk;
-  player.inventory.splice(wIdx, 1);
-  recalcStats(false);
-  renderAlchemy();
-  saveCurrentAccountProgress();
-  addChat(`Silah kuşağa emdirildi! (+${Math.floor(wAtk * ITEM_DB[sash.id].absorb)} kalıcı saldırı)`, "msg-rare");
-}
-
-function renderPortals() {
-  const list = document.getElementById("portal-list");
-  list.innerHTML = "";
-  UNIVERSES.forEach((u, idx) => {
-    const hasKey = !u.reqKey || player.unlockedKeys.includes(u.reqKey);
-    const unlocked = isMapUnlocked(idx);
-
-    const row = document.createElement("div");
-    row.className = "card-row";
-    row.innerHTML = `
-      <div>
-        <div style="font-weight:bold; color:${unlocked ? '#f3c65f' : '#888'};">${idx + 1}. ${u.name}</div>
-        <div style="font-size:10.5px; color:#aaa;">
-          Gerekli: Lv.${u.reqLvl} ${u.reqKey ? (hasKey ? "Boss Anahtarı Var" : "Önceki Boss Anahtarı Gerekli") : ""}
-        </div>
-      </div>
-      <button class="btn-small" ${!unlocked ? "disabled" : ""} onclick="loadMap(${idx})">Işınlan</button>
-    `;
-    list.appendChild(row);
+  const c = document.getElementById("alchemy-content");
+  const stoneNames = { yakut: "Yakut (Atk)", elmas: "Elmas (Kritik)", yesim: "Yeşim (HP)", safir: "Safir (Blok)", grena: "Grena (Canavar)", oniks: "Oniks (Def)" };
+  let html = `<p style="color:#ccc;">Ejderha Taşı Simyası — Cor Draconis açarak taş kazan.</p>`;
+  html += `<button class="btn-small" id="open-cor" ${player.inventory.find(it => it.id === "cor_draconis") ? "" : "disabled"}>Cor Draconis Aç</button>`;
+  html += `<div style="margin-top:10px;">`;
+  Object.keys(stoneNames).forEach(k => {
+    html += `<div class="card-row"><span>${stoneNames[k]}: ${player.alchemy[k]}</span></div>`;
   });
+  html += `</div>`;
+  c.innerHTML = html;
+  const btn = c.querySelector("#open-cor");
+  if (btn) btn.onclick = () => {
+    const idx = player.inventory.findIndex(it => it.id === "cor_draconis");
+    if (idx === -1) return;
+    consumeInv(idx);
+    const keys = Object.keys(stoneNames);
+    const k = keys[Math.floor(Math.random() * keys.length)];
+    player.alchemy[k]++;
+    addChat(`+1 ${stoneNames[k]} kazandın!`, "msg-drop");
+    recalcStats(false);
+    renderAlchemy();
+    saveCurrentAccountProgress();
+  };
 }
 
-// ==================== PENCERE YÖNETİMİ & TOOLTIP ====================
-function openWindow(id) {
-  const el = document.getElementById(id);
-  const already = el.style.display === "flex";
-  closeWindows();
-  if (!already) {
-    el.style.display = "flex";
-    if (id === "win-char") recalcStats(false);
-    if (id === "win-skill") renderSkillWindow();
-    if (id === "win-inv") renderInventory();
-    if (id === "win-smith") renderSmith();
-    if (id === "win-shop") renderShop();
-    if (id === "win-biologist") renderBiologist();
-    if (id === "win-alchemy") renderAlchemy();
-    if (id === "win-guild") renderGuildWindow();
-    if (id === "win-portal") renderPortals();
-  }
-}
-
-function closeWindows() {
-  document.querySelectorAll(".mt2-window").forEach(w => w.style.display = "none");
-  hideTooltip();
-}
-
-function showItemTooltip(e, item, hint) {
-  const db = ITEM_DB[item.id];
-  const tt = document.getElementById("tooltip");
-  const mult = 1 + (item.plus || 0) * 0.25;
-  let html = `<div style="color:#f3c65f; font-weight:bold;">${db.name} ${item.plus !== undefined ? "+" + item.plus : ""}</div>`;
-  if (db.reqLvl) html += `<div style="color:#ff8a8a; font-size:10.5px;">Gerekli Seviye: ${db.reqLvl}</div>`;
-  if (db.atk) html += `<div>Saldırı Değeri: +${Math.floor(db.atk * mult)}</div>`;
-  if (db.def) html += `<div>Savunma: +${Math.floor(db.def * mult)}</div>`;
-  if (item.absorbedAtk) html += `<div style="color:#8ce0ff;">Emiş Saldırısı: +${Math.floor(item.absorbedAtk * db.absorb)}</div>`;
-  if (item.efsun && item.efsun.length > 0) {
-    html += `<div style="margin-top:4px; color:#7dff8a;">${item.efsun.map(ef => "• " + ef.label).join("<br>")}</div>`;
-  }
-  if (item.stones) {
-    html += `<div style="margin-top:4px; color:#40c4ff;">Soketler: ${item.stones.map(s => s === "broken" ? "Kırık Taş" : (s ? ITEM_DB[s].name : "Boş")).join(", ")}</div>`;
-  }
-  if (db.desc) html += `<div style="color:#ccc; margin-top:3px;">${db.desc}</div>`;
-  html += `<div style="color:#ffd54f; font-size:10.5px; margin-top:4px;">[${hint}]</div>`;
-
-  tt.innerHTML = html;
-  tt.style.display = "block";
-  tt.style.left = Math.min(window.innerWidth - 220, e.clientX + 12) + "px";
-  tt.style.top = Math.min(window.innerHeight - 160, e.clientY + 12) + "px";
-}
-
-function hideTooltip() {
-  document.getElementById("tooltip").style.display = "none";
-}
-
-function addChat(msg, cls = "") {
-  const box = document.getElementById("chat-messages");
-  const d = document.createElement("div");
-  d.className = cls;
-  d.innerText = msg;
-  box.appendChild(d);
-  box.scrollTop = box.scrollHeight;
-}
-
-function addFloatingText(x, y, text, color) {
-  floatingTexts.push({ x, y, text, color, life: 55 });
-}
-
-function spawnHitParticles(x, y, color) {
-  for (let i = 0; i < 6; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const spd = 1.5 + Math.random() * 2.5;
-    particles.push({
-      x, y,
-      vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd,
-      color,
-      life: 20
-    });
-  }
-}
-
-function findNearestTarget() {
-  let best = null, dist = 420;
-  entities.forEach(e => {
-    const d = Math.hypot(e.x - player.x, e.y - player.y);
-    if (d < dist) { dist = d; best = e; }
-  });
-  targetEntity = best;
-}
-
-function usePotion(type) {
-  if (type === "hp") {
-    if (player.redPots <= 0 || player.hp >= player.maxHp) return;
-    player.redPots--;
-    const h = Math.min(player.maxHp - player.hp, Math.floor(player.maxHp * 0.35));
-    player.hp += h;
-    addFloatingText(player.x, player.y - 25, `+${h} HP`, "#ff5252");
+// ==================== LONCA & GRUP ====================
+function renderGuild() {
+  const c = document.getElementById("guild-content");
+  if (player.guild) {
+    c.innerHTML = `<p>Lonca: <b style="color:#f3c65f;">${player.guild.name}</b> (Lv.${player.guild.lvl})</p>
+      <div class="card-row"><span>Grup (Parti): ${player.partyActive ? "AKTİF" : "KAPALI"}</span><button class="btn-small" id="toggle-party">${player.partyActive ? "Ayrıl" : "Katıl"}</button></div>
+      <button class="btn-small" id="leave-guild">Loncadan Ayrıl</button>`;
+    c.querySelector("#toggle-party").onclick = () => {
+      player.partyActive = !player.partyActive;
+      addChat(player.partyActive ? "Gruba katıldın! (+%15 EXP, +%5 drop)" : "Gruptan ayrıldın.", "msg-info");
+      recalcStats(false);
+      renderGuild();
+      saveCurrentAccountProgress();
+    };
+    c.querySelector("#leave-guild").onclick = () => {
+      player.guild = null;
+      addChat("Loncadan ayrıldın.", "msg-info");
+      renderGuild();
+      saveCurrentAccountProgress();
+    };
   } else {
-    if (player.bluePots <= 0 || player.sp >= player.maxSp) return;
+    c.innerHTML = `<p style="color:#ccc;">Lonca kur (1.000.000 Yang) veya gruba katıl.</p>
+      <input id="guild-name" placeholder="Lonca adı" style="padding:6px; width:100%; margin-bottom:6px; background:#0e0a07; border:1px solid #6e5028; color:#fff; border-radius:3px;" />
+      <button class="btn-small" id="create-guild">Lonca Kur (1.000.000 Y)</button>
+      <div class="card-row" style="margin-top:10px;"><span>Grup (Parti): ${player.partyActive ? "AKTİF" : "KAPALI"}</span><button class="btn-small" id="toggle-party">${player.partyActive ? "Ayrıl" : "Katıl"}</button></div>`;
+    c.querySelector("#create-guild").onclick = () => {
+      const name = c.querySelector("#guild-name").value.trim();
+      if (name.length < 2) { addChat("Lonca adı en az 2 karakter!", "msg-dmg"); return; }
+      if (player.yang < 1000000) { addChat("1.000.000 Yang gerekli!", "msg-dmg"); return; }
+      player.yang -= 1000000;
+      player.guild = { name, lvl: 1, members: 1 };
+      addChat(`Lonca kuruldu: ${name}`, "msg-rare");
+      recalcStats(false);
+      renderGuild();
+      saveCurrentAccountProgress();
+    };
+    c.querySelector("#toggle-party").onclick = () => {
+      player.partyActive = !player.partyActive;
+      addChat(player.partyActive ? "Gruba katıldın!" : "Gruptan ayrıldın.", "msg-info");
+      recalcStats(false);
+      renderGuild();
+      saveCurrentAccountProgress();
+    };
+  }
+}
+
+// ==================== PORTAL / EVRENLER ====================
+function renderPortal() {
+  const c = document.getElementById("portal-list");
+  let html = "";
+  UNIVERSES.forEach((u, i) => {
+    const unlocked = isMapUnlocked(i);
+    const isCurrent = currentMap === i;
+    html += `<div class="card-row" style="opacity:${isCurrent ? 0.5 : 1}; border-color:${unlocked ? '#8a6634' : '#4a2020'};">
+      <div><b style="color:${unlocked ? '#f3c65f' : '#ff7a7a'};">${u.name}</b><br><span style="font-size:10px; color:#aaa;">Lv.${u.reqLvl}${u.reqKey ? ` • Anahtar: ${u.reqKey}` : ""}</span></div>
+      ${isCurrent ? `<span style="color:#7dff8a;">Buradasın</span>` : `<button class="btn-small" data-map="${i}" ${unlocked ? "" : "disabled"}>Işınlan</button>`}
+    </div>`;
+  });
+  c.innerHTML = html;
+  c.querySelectorAll("button[data-map]").forEach(btn => {
+    btn.onclick = () => {
+      const i = parseInt(btn.dataset.map);
+      if (!isMapUnlocked(i)) { addChat("Bu evren kilitli!", "msg-dmg"); return; }
+      loadMap(i, false);
+    };
+  });
+}
+
+// ==================== SKİLLER ====================
+function renderSkills() {
+  const c = document.getElementById("skill-list-ui");
+  document.getElementById("skill-points").innerText = player.skillPoints;
+  let html = "";
+  player.skills.forEach((sk, i) => {
+    let rank = "1";
+    if (sk.lvl >= 17) rank = "M" + (sk.lvl - 16);
+    else rank = String(sk.lvl);
+    if (sk.lvl >= 27) rank = "G" + (sk.lvl - 26);
+    if (sk.lvl >= 37) rank = "P";
+    html += `<div class="card-row"><span><b>${sk.name}</b> — ${rank}</span><button class="btn-small" data-skill="${i}" ${player.skillPoints > 0 ? "" : "disabled"}>+1 Puan</button></div>`;
+  });
+  c.innerHTML = html;
+  c.querySelectorAll("button[data-skill]").forEach(btn => {
+    btn.onclick = () => {
+      if (player.skillPoints <= 0) return;
+      const i = parseInt(btn.dataset.skill);
+      player.skills[i].lvl++;
+      player.skillPoints--;
+      addChat(`${player.skills[i].name} becerisi güçlendi!`, "msg-info");
+      renderSkills();
+      updateHUD();
+      saveCurrentAccountProgress();
+    };
+  });
+}
+
+// ==================== İKSİR KULLANIMI ====================
+function usePotion(type) {
+  if (!player) return;
+  if (type === "hp") {
+    if (player.redPots <= 0) { addChat("Kırmızı iksir kalmadı!", "msg-dmg"); return; }
+    if (player.hp >= player.maxHp) return;
+    player.redPots--;
+    player.hp = Math.min(player.maxHp, player.hp + Math.floor(player.maxHp * 0.45));
+    addFloatingText(player.x, player.y - 30, "+HP", "#ff5252");
+    addChat("Kırmızı iksir içildi.", "msg-info");
+  } else {
+    if (player.bluePots <= 0) { addChat("Mavi iksir kalmadı!", "msg-dmg"); return; }
+    if (player.sp >= player.maxSp) return;
     player.bluePots--;
-    const m = Math.min(player.maxSp - player.sp, Math.floor(player.maxSp * 0.40));
-    player.sp += m;
-    addFloatingText(player.x, player.y - 25, `+${m} SP`, "#448aff");
+    player.sp = Math.min(player.maxSp, player.sp + Math.floor(player.maxSp * 0.5));
+    addFloatingText(player.x, player.y - 30, "+SP", "#448aff");
+    addChat("Mavi iksir içildi.", "msg-info");
   }
   updateHUD();
+  saveCurrentAccountProgress();
 }
 
+// ==================== HUD GÜNCELLEME ====================
 function updateHUD() {
   if (!player) return;
   document.getElementById("hud-lvl").innerText = `Lv. ${player.lvl}`;
   document.getElementById("hud-name").innerText = player.name;
+  const empEl = document.getElementById("hud-empire");
+  const colors = { Shinsoo: "#ff5252", Chunjo: "#ffd740", Jinno: "#448aff" };
+  empEl.innerText = player.empire;
+  empEl.style.background = colors[player.empire] || "#888";
+  empEl.style.color = "#000";
 
-  const champEl = document.getElementById("hud-champ");
-  if (player.lvl >= 120) {
-    champEl.style.display = "inline-block";
-    champEl.innerText = `Şamp. ${player.champLvl || 1}`;
-  } else {
-    champEl.style.display = "none";
-  }
-
-  const emp = document.getElementById("hud-empire");
-  emp.innerText = player.empire;
-  emp.style.background = player.empire === "Shinsoo" ? "#8a1c1c" : (player.empire === "Chunjo" ? "#8a721c" : "#1c488a");
-
-  document.getElementById("hp-bar").style.width = `${(player.hp / player.maxHp) * 100}%`;
   document.getElementById("hp-text").innerText = `${Math.floor(player.hp)} / ${player.maxHp}`;
-
-  document.getElementById("sp-bar").style.width = `${(player.sp / player.maxSp) * 100}%`;
   document.getElementById("sp-text").innerText = `${Math.floor(player.sp)} / ${player.maxSp}`;
-
-  if (player.lvl < 120) {
-    const pct = (player.exp / player.maxExp) * 100;
-    document.getElementById("exp-label").innerText = "EXP";
-    document.getElementById("exp-bar").style.width = `${pct}%`;
-    document.getElementById("exp-bar").style.background = "linear-gradient(90deg, #996b08, #f5be22)";
-    document.getElementById("exp-text").innerText = `${pct.toFixed(2)}%`;
-  } else {
-    const pct = (player.champExp / player.maxChampExp) * 100;
-    document.getElementById("exp-label").innerText = "Şampiyon EXP";
-    document.getElementById("exp-bar").style.width = `${pct}%`;
-    document.getElementById("exp-bar").style.background = "linear-gradient(90deg, #0277bd, #40c4ff)";
-    document.getElementById("exp-text").innerText = `${pct.toFixed(2)}%`;
-  }
+  document.getElementById("hp-bar").style.width = `${(player.hp / player.maxHp * 100).toFixed(1)}%`;
+  document.getElementById("sp-bar").style.width = `${(player.sp / player.maxSp * 100).toFixed(1)}%`;
+  document.getElementById("exp-bar").style.width = `${(player.exp / player.maxExp * 100).toFixed(2)}%`;
+  document.getElementById("exp-text").innerText = `${(player.exp / player.maxExp * 100).toFixed(2)}%`;
 
   document.getElementById("tag-class").innerText = `Irk: ${player.charClass}`;
   document.getElementById("tag-doctrine").innerText = `Eğitim: ${player.doctrine || "Yok"}`;
-  const karmaLabel = player.karma >= 0 ? `Derece: ${player.karma}` : `Zalim (${player.karma})`;
-  document.getElementById("tag-karma").innerText = karmaLabel;
-  document.getElementById("tag-karma").style.color = player.karma < 0 ? "#ff6b6b" : "#ffd573";
+  document.getElementById("tag-karma").innerText = `Derece: ${player.karma}`;
+  document.getElementById("tag-mount").innerText = `Binek: ${player.mounted ? ["", "Acemi At", "Zırhlı At", "Asker At"][player.horseTier] : "Yaya"}`;
+  document.getElementById("tag-guild").innerText = `Lonca: ${player.guild ? player.guild.name : "Yok"}`;
 
-  const horseNames = ["Yaya", "Acemi At", "Zırhlı At", "Asker At"];
-  document.getElementById("tag-mount").innerText = `Binek: ${player.mounted ? horseNames[player.horseTier] : "Yaya"}`;
+  const st = document.getElementById("tag-status");
+  if (player.stunTimer > 0) { st.innerText = "SERSEMLEDİ"; st.style.display = "inline-block"; }
+  else if (player.poisonTimer > 0) { st.innerText = "ZEHİRLENDİ"; st.style.display = "inline-block"; }
+  else { st.style.display = "none"; }
 
-  const guildTag = document.getElementById("tag-guild");
-  guildTag.innerText = player.guild ? `Lonca: ${player.guild.name} (Lv.${player.guild.lvl})` : "Lonca: Yok";
-
-  const statusTag = document.getElementById("tag-status");
-  const activeDebuffs = [];
-  if (player.stunTimer > 0) activeDebuffs.push("SERSEMLEDİ");
-  if (player.poisonTimer > 0) activeDebuffs.push("ZEHİRLENDİ");
-  if (activeDebuffs.length > 0) {
-    statusTag.style.display = "inline-block";
-    statusTag.innerText = activeDebuffs.join(" • ");
-  } else {
-    statusTag.style.display = "none";
-  }
+  const champBadge = document.getElementById("hud-champ");
+  if (player.lvl >= 120) {
+    champBadge.style.display = "inline-block";
+    champBadge.innerText = `Şamp. ${player.champLvl}`;
+  } else champBadge.style.display = "none";
 
   document.getElementById("red-pot-count").innerText = player.redPots;
   document.getElementById("blue-pot-count").innerText = player.bluePots;
 
-  for (let i = 0; i < 3; i++) {
-    document.getElementById(`skill-lvl-${i}`).innerText = getSkillRankLabel(player.skills[i].lvl);
+  player.skills.forEach((sk, i) => {
+    const el = document.getElementById(`skill-lvl-${i}`);
+    if (el) el.innerText = sk.lvl;
     const cd = document.getElementById(`cd-${i}`);
-    if (player.skills[i].cd > 0) {
+    if (cd && sk.cd > 0) {
       cd.style.display = "flex";
-      cd.innerText = Math.ceil(player.skills[i].cd / 60);
-    } else {
-      cd.style.display = "none";
-    }
-  }
-
-  const tHud = document.getElementById("target-hud");
-  if (targetEntity && targetEntity.hp > 0) {
-    tHud.style.display = "block";
-    const tierTag = ["", "", "[ELİT] ", "[METİN] ", "[BOSS] "][targetEntity.tier];
-    const behLabel = targetEntity.behavior === "passive" ? "Tarafsız" : (targetEntity.behavior === "aggressive" ? "Agresif" : (targetEntity.behavior === "boss" ? "Patron" : "Metin Taşı"));
-    const effects = [];
-    if (targetEntity.stunTimer > 0) effects.push("Sersem");
-    if (targetEntity.poisonTimer > 0) effects.push("Zehir");
-    if (targetEntity.bleedTimer > 0) effects.push("Kanama");
-    document.getElementById("target-name").innerText = `${tierTag}${targetEntity.name} (Lv.${targetEntity.lvl})`;
-    document.getElementById("target-sub").innerText = `Tür: ${behLabel}${effects.length ? " • [" + effects.join(", ") + "]" : ""}`;
-    document.getElementById("target-hp-bar").style.width = `${Math.max(0, (targetEntity.hp / targetEntity.maxHp) * 100)}%`;
-  } else {
-    tHud.style.display = "none";
-  }
-}
-
-// ==================== KONTROLLER (PC + MOBİL JOYSTİCK + TV RAKAMLARI) ====================
-let joyVec = { x: 0, y: 0 };
-let activeJoyPointer = null;
-
-const joyZone = document.getElementById("joystick-zone");
-const joyKnob = document.getElementById("joystick-knob");
-
-function handleJoystickMove(clientX, clientY) {
-  const rect = joyZone.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  const maxR = 38;
-  let dx = clientX - cx;
-  let dy = clientY - cy;
-  const dist = Math.hypot(dx, dy);
-  if (dist > maxR) {
-    dx = (dx / dist) * maxR;
-    dy = (dy / dist) * maxR;
-  }
-  joyKnob.style.left = `${38 + dx}px`;
-  joyKnob.style.top = `${38 + dy}px`;
-  joyVec.x = dx / maxR;
-  joyVec.y = dy / maxR;
-  if (dist > 6) autoAttack = false;
-}
-
-function resetJoystick() {
-  activeJoyPointer = null;
-  joyVec = { x: 0, y: 0 };
-  joyKnob.style.left = "38px";
-  joyKnob.style.top = "38px";
-}
-
-joyZone.addEventListener("pointerdown", e => {
-  activeJoyPointer = e.pointerId;
-  joyZone.setPointerCapture(e.pointerId);
-  handleJoystickMove(e.clientX, e.clientY);
-});
-joyZone.addEventListener("pointermove", e => {
-  if (e.pointerId === activeJoyPointer) handleJoystickMove(e.clientX, e.clientY);
-});
-joyZone.addEventListener("pointerup", e => {
-  if (e.pointerId === activeJoyPointer) resetJoystick();
-});
-joyZone.addEventListener("pointercancel", e => {
-  if (e.pointerId === activeJoyPointer) resetJoystick();
-});
-
-window.addEventListener("keydown", e => {
-  if (!gameStarted) return;
-  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
-
-  const k = e.key.toLowerCase();
-  keys[k] = true;
-
-  if (deviceMode === "tv") {
-    if (["1","2","3","4","5","6","7","8","9","0","enter"].includes(k)) {
-      e.preventDefault();
-    }
-    if (e.key === "5" || k === "enter") {
-      autoAttack = true;
-      performAttack();
-      return;
-    }
-    if (e.key === "0") {
-      openWindow("win-inv");
-      return;
-    }
-  }
-
-  if (e.code === "Space") { e.preventDefault(); autoAttack = true; performAttack(); }
-  if (e.key === "1") useSkill(0);
-  if (e.key === "2" && deviceMode !== "tv") useSkill(1);
-  if (e.key === "3" && deviceMode !== "tv") useSkill(2);
-  if (e.key === "4" && deviceMode !== "tv") useSkill(3);
-  if (e.key === "F1") { e.preventDefault(); usePotion("hp"); }
-  if (e.key === "F2") { e.preventDefault(); usePotion("sp"); }
-  if (k === "z") pickupDrops(false);
-  if (k === "i") openWindow("win-inv");
-  if (k === "c") openWindow("win-char");
-  if (k === "v") openWindow("win-skill");
-  if (k === "g") openWindow("win-guild");
-});
-
-window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
-
-canvas.addEventListener("pointerdown", e => {
-  if (!gameStarted) return;
-  const rect = canvas.getBoundingClientRect();
-  const wx = e.clientX - rect.left + (player.x - canvas.width / 2);
-  const wy = e.clientY - rect.top + (player.y - canvas.height / 2);
-
-  let clicked = null;
-  entities.forEach(ent => {
-    if (Math.hypot(ent.x - wx, ent.y - wy) <= ent.size + 16) clicked = ent;
+      cd.innerText = Math.ceil(sk.cd / 60);
+    } else if (cd) cd.style.display = "none";
   });
 
-  if (clicked) {
-    targetEntity = clicked;
-    autoAttack = true;
+  if (targetEntity) {
+    const t = document.getElementById("target-hud");
+    t.style.display = "block";
+    document.getElementById("target-name").innerText = targetEntity.name;
+    document.getElementById("target-sub").innerText = `Lv.${targetEntity.lvl} • ${Math.floor(targetEntity.hp)} / ${targetEntity.maxHp}`;
+    document.getElementById("target-hp-bar").style.width = `${(targetEntity.hp / targetEntity.maxHp * 100).toFixed(1)}%`;
   } else {
-    autoAttack = false;
-    if (player.stunTimer <= 0) {
-      const ang = Math.atan2(wy - player.y, wx - player.x);
-      player.facing = Math.cos(ang) >= 0 ? 1 : -1;
-      player.x = Math.max(40, Math.min(WORLD_SIZE - 40, player.x + Math.cos(ang) * 40));
-      player.y = Math.max(40, Math.min(WORLD_SIZE - 40, player.y + Math.sin(ang) * 40));
-    }
+    document.getElementById("target-hud").style.display = "none";
   }
-});
+}
 
-// ==================== GELİŞMİŞ GRAFİK MOTORU & OYUN DÖNGÜSÜ ====================
-let animTick = 0;
+// ==================== SOHBET & LOG ====================
+function addChat(text, cls) {
+  const box = document.getElementById("chat-messages");
+  if (!box) return;
+  const div = document.createElement("div");
+  div.className = cls || "msg-sys";
+  div.innerHTML = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  if (box.childNodes.length > 100) box.removeChild(box.firstChild);
+}
 
-function update() {
-  if (!gameStarted || !player) return;
-  animTick++;
+// ==================== PARTİKÜL VE YÜZEN YAZI ====================
+function spawnHitParticles(x, y, color) {
+  for (let i = 0; i < 6; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 5,
+      vy: (Math.random() - 0.5) * 5,
+      life: 25,
+      maxLife: 25,
+      color,
+      size: 2 + Math.random() * 3
+    });
+  }
+}
 
-  if (portalCooldown > 0) portalCooldown--;
+function addFloatingText(x, y, text, color) {
+  floatingTexts.push({ x, y, text, color, life: 70, maxLife: 70 });
+}
+
+// ==================== HEDEF BULMA ====================
+function findNearestTarget() {
+  if (!player) return;
+  let best = null;
+  let bestDist = Infinity;
+  const maxRange = player.doctrine === "Okçu Ninja" ? 300 : 200;
+  entities.forEach(ent => {
+    const d = Math.hypot(ent.x - player.x, ent.y - player.y);
+    if (d < maxRange && d < bestDist) {
+      bestDist = d;
+      best = ent;
+    }
+  });
+  targetEntity = best;
+}
+
+// ==================== OYUN DÖNGÜSÜ ====================
+let lastFrameTime = performance.now();
+let frameCount = 0;
+let lastPollTime = 0;
+
+function gameLoop(now) {
+  const dt = Math.min(50, now - lastFrameTime);
+  lastFrameTime = now;
+  frameCount++;
+
+  if (!gameStarted || !player) {
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+
+  update(dt);
+  render();
+
+  if (now - lastPollTime > 2000) {
+    lastPollTime = now;
+    pollOnlinePeers();
+    broadcastPresence();
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+function update(dt) {
+  // Zamanlayıcılar
   if (player.stunTimer > 0) player.stunTimer--;
   if (player.poisonTimer > 0) {
     player.poisonTimer--;
-    if (animTick % 45 === 0) {
-      const pDmg = Math.max(4, Math.floor(player.maxHp * 0.015));
-      player.hp = Math.max(1, player.hp - pDmg);
-      addFloatingText(player.x, player.y - 34, `ZEHİR -${pDmg}`, "#69f0ae");
-    }
+    if (frameCount % 60 === 0) player.hp = Math.max(1, player.hp - Math.floor(player.maxHp * 0.02));
   }
-
-  let dx = joyVec.x;
-  let dy = joyVec.y;
-
-  if (deviceMode === "tv") {
-    if (keys["2"] || keys["arrowup"]) dy -= 1;
-    if (keys["8"] || keys["arrowdown"]) dy += 1;
-    if (keys["4"] || keys["arrowleft"]) dx -= 1;
-    if (keys["6"] || keys["arrowright"]) dx += 1;
-    if (keys["1"]) { dx -= 1; dy -= 1; }
-    if (keys["3"]) { dx += 1; dy -= 1; }
-    if (keys["7"]) { dx -= 1; dy += 1; }
-    if (keys["9"]) { dx += 1; dy += 1; }
-  } else {
-    if (keys["w"] || keys["arrowup"]) dy -= 1;
-    if (keys["s"] || keys["arrowdown"]) dy += 1;
-    if (keys["a"] || keys["arrowleft"]) dx -= 1;
-    if (keys["d"] || keys["arrowright"]) dx += 1;
-  }
-
-  if ((dx !== 0 || dy !== 0) && player.stunTimer <= 0) {
-    autoAttack = false;
-    player.isMoving = true;
-    if (dx > 0.05) player.facing = 1;
-    else if (dx < -0.05) player.facing = -1;
-    const mag = Math.min(1, Math.hypot(dx, dy));
-    const len = Math.hypot(dx, dy) || 1;
-    player.x = Math.max(30, Math.min(WORLD_SIZE - 30, player.x + (dx / len) * player.speed * mag));
-    player.y = Math.max(30, Math.min(WORLD_SIZE - 30, player.y + (dy / len) * player.speed * mag));
-  } else if (!autoAttack) {
-    player.isMoving = false;
-  }
-
-  if (portalCooldown <= 0) {
-    for (const p of mapPortals) {
-      if (Math.hypot(player.x - p.x, player.y - p.y) <= p.r) {
-        if (isMapUnlocked(p.targetMap)) {
-          loadMap(p.targetMap, false);
-          return;
-        } else {
-          portalCooldown = 90;
-          const reqU = UNIVERSES[p.targetMap];
-          addChat(`Geçit kilitli! Gerekli: Lv.${reqU.reqLvl} ve önceki Boss Anahtarı.`, "msg-dmg");
-        }
-      }
-    }
-  }
-
-  if (autoAttack && targetEntity && targetEntity.hp > 0) performAttack();
-
-  if (player.attackCd > 0) player.attackCd--;
   if (player.buffTimer > 0) player.buffTimer--;
-  player.skills.forEach(s => { if (s.cd > 0) s.cd--; });
+  if (player.attackCd > 0) player.attackCd--;
+  if (portalCooldown > 0) portalCooldown--;
 
-  if (player.poisonTimer <= 0) {
-    player.hp = Math.min(player.maxHp, player.hp + 0.25);
-  }
-  player.sp = Math.min(player.maxSp, player.sp + 0.35);
+  player.skills.forEach(sk => { if (sk.cd > 0) sk.cd--; });
 
-  if (player.equipment.pet && animTick % 25 === 0) {
-    pickupDrops(true);
-  }
+  // Klavye hareketi
+  if (player.stunTimer <= 0) {
+    let dx = 0, dy = 0;
+    if (keys["w"] || keys["arrowup"] || keys["2"]) dy -= 1;
+    if (keys["s"] || keys["arrowdown"] || keys["8"]) dy += 1;
+    if (keys["a"] || keys["arrowleft"] || keys["4"]) dx -= 1;
+    if (keys["d"] || keys["arrowright"] || keys["6"]) dx += 1;
+    if (keys["q"] || keys["7"]) { dx -= 1; dy -= 1; }
+    if (keys["e"] || keys["9"]) { dx += 1; dy -= 1; }
+    if (keys["z"] && !keys["shift"]) { /* z: toplama */ }
+    if (keys["y"] || keys["1"]) { dx -= 1; dy += 1; }
+    if (keys["c"] || keys["3"]) { dx += 1; dy += 1; }
 
-  if (player.doctrine === "Kara Büyü Sura" && player.buffTimer > 0 && animTick % 75 === 0) {
-    entities.slice().forEach(ent => {
-      if (Math.hypot(ent.x - player.x, ent.y - player.y) <= 130) {
-        dealDamage(ent, 0.75, true);
-      }
-    });
-  }
-
-  for (let i = drops.length - 1; i >= 0; i--) {
-    drops[i].life--;
-    if (drops[i].life <= 0) drops.splice(i, 1);
-  }
-
-  const eb = getEquipBonuses();
-  const blockChance = Math.min(60, Math.floor(player.dex * 0.6) + eb.block);
-
-  entities.forEach(ent => {
-    if (ent.bleedTimer > 0) {
-      ent.bleedTimer--;
-      if (animTick % 30 === 0) {
-        const bleedDmg = Math.max(5, Math.floor(ent.maxHp * 0.015));
-        ent.hp -= bleedDmg;
-        addFloatingText(ent.x, ent.y - ent.size - 15, `KANAMA -${bleedDmg}`, "#ff1744");
-        if (ent.hp <= 0) { killEntity(ent); return; }
-      }
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      dx /= len; dy /= len;
+      player.x += dx * player.speed * (dt / 16);
+      player.y += dy * player.speed * (dt / 16);
+      player.isMoving = true;
+      if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
+      player.x = Math.max(40, Math.min(WORLD_SIZE - 40, player.x));
+      player.y = Math.max(40, Math.min(WORLD_SIZE - 40, player.y));
+    } else {
+      player.isMoving = false;
     }
+  }
 
+  // Otomatik saldırı
+  if (autoAttack) {
+    if (!targetEntity || targetEntity.hp <= 0) findNearestTarget();
+    if (targetEntity) performAttack();
+    else autoAttack = false;
+  }
+
+  // Canavar AI
+  entities.forEach(ent => {
+    if (ent.stunTimer > 0) { ent.stunTimer--; return; }
     if (ent.poisonTimer > 0) {
       ent.poisonTimer--;
-      if (animTick % 35 === 0) {
-        const pDmg = Math.max(6, Math.floor(ent.maxHp * 0.018));
+      if (frameCount % 60 === 0) {
+        const pDmg = Math.floor(ent.maxHp * 0.015);
         ent.hp -= pDmg;
-        addFloatingText(ent.x, ent.y - ent.size - 22, `ZEHİR -${pDmg}`, "#69f0ae");
+        addFloatingText(ent.x, ent.y - 20, `-${pDmg}`, "#69f0ae");
+        if (ent.hp <= 0) { killEntity(ent); return; }
+      }
+    }
+    if (ent.bleedTimer > 0) {
+      ent.bleedTimer--;
+      if (frameCount % 60 === 0) {
+        const bDmg = Math.floor(ent.maxHp * 0.02);
+        ent.hp -= bDmg;
+        addFloatingText(ent.x, ent.y - 20, `-${bDmg}`, "#ff5252");
         if (ent.hp <= 0) { killEntity(ent); return; }
       }
     }
 
-    if (ent.stunTimer > 0) {
-      ent.stunTimer--;
-      return;
+    const dist = Math.hypot(ent.x - player.x, ent.y - player.y);
+    const aggroRange = ent.aggroRange || 180;
+
+    if (ent.behavior === "aggressive" || ent.behavior === "boss") {
+      if (dist < aggroRange) ent.aggro = true;
+      if (dist > aggroRange * 1.8) ent.aggro = false;
     }
+    if (ent.tier === 3) ent.aggro = false;
 
-    if (ent.tier === 3) return;
-    const dist = Math.hypot(player.x - ent.x, player.y - ent.y);
-    const inSafeZone = Math.hypot(player.x - 1100, player.y - 1100) < 150;
-
-    if (!ent.aggro && !inSafeZone && (ent.behavior === "aggressive" || ent.behavior === "boss")) {
-      if (dist <= (ent.aggroRange || 200)) {
-        ent.aggro = true;
-      }
-    }
-    if (inSafeZone) ent.aggro = false;
-
-    if (ent.aggro && dist < 500) {
-      ent.facing = player.x >= ent.x ? 1 : -1;
-      if (dist > ent.size + 26) {
+    if (ent.aggro && ent.hp > 0 && dist < 800) {
+      if (dist > 50) {
         const ang = Math.atan2(player.y - ent.y, player.x - ent.x);
-        const mobSpd = ent.behavior === "boss" ? 2.25 : 2.0;
-        ent.x += Math.cos(ang) * mobSpd;
-        ent.y += Math.sin(ang) * mobSpd;
-      } else if (ent.atkCd <= 0) {
-        ent.atkCd = 65;
-
-        if (Math.random() * 100 < blockChance) {
-          addFloatingText(player.x, player.y - 28, "BLOKLANDI!", "#8ce0ff");
-          return;
-        }
-
-        const def = getTotalDefense();
-        const dmg = Math.max(1, ent.atk - Math.floor(def * 0.65));
+        const spd = ent.tier === 4 ? 2.0 : 1.4;
+        ent.x += Math.cos(ang) * spd * (dt / 16);
+        ent.y += Math.sin(ang) * spd * (dt / 16);
+        ent.facing = Math.cos(ang) > 0 ? 1 : -1;
+      } else if (ent.atkCd <= 0 && ent.atk > 0) {
+        ent.atkCd = 90;
+        const dmg = Math.max(1, Math.floor((ent.atk - getTotalDefense() * 0.5) * (0.9 + Math.random() * 0.2)));
         player.hp -= dmg;
-        addFloatingText(player.x, player.y - 28, `-${dmg}`, "#ff3b3b");
-
-        if (ent.canPoison && Math.random() < 0.25) {
-          player.poisonTimer = 210;
-          addFloatingText(player.x, player.y - 42, "ZEHİRLENDİN!", "#69f0ae");
+        addFloatingText(player.x, player.y - 30, `-${dmg}`, "#ff5252");
+        spawnHitParticles(player.x, player.y, "#ff5252");
+        playSfx("hit");
+        if (ent.canPoison && Math.random() < 0.2) {
+          player.poisonTimer = 180;
+          addFloatingText(player.x, player.y - 50, "ZEHİRLENDİ!", "#69f0ae");
         }
-        if (ent.behavior === "boss" && Math.random() < 0.18) {
-          player.stunTimer = 75;
-          addFloatingText(player.x, player.y - 48, "SERSEMLEDİN!", "#ffd740");
-        }
-
         if (player.hp <= 0) {
-          player.hp = player.maxHp;
-          player.poisonTimer = 0;
-          player.stunTimer = 0;
+          player.hp = Math.floor(player.maxHp * 0.5);
           player.x = 1100;
           player.y = 1100;
+          addChat("Öldün! Yeniden doğdun.", "msg-dmg");
           autoAttack = false;
           targetEntity = null;
-          if (player.karma < -1000 && player.inventory.length > 0 && Math.random() < 0.35) {
-            const lost = player.inventory.splice(0, 1)[0];
-            addChat(`Zalim derecede öldüğün için çantandan ${ITEM_DB[lost.id].name} düştü!`, "msg-dmg");
-          } else {
-            addChat("Öldün! Güvenli bölgede yeniden dirildin.", "msg-dmg");
-          }
-          saveCurrentAccountProgress();
         }
       }
     }
     if (ent.atkCd > 0) ent.atkCd--;
+
+    if (ent.behavior === "stone" && dist < 240 && !ent.aggro) {
+      // Metin taşı: yakındaki mobları çağırma
+    }
   });
 
-  for (let i = floatingTexts.length - 1; i >= 0; i--) {
-    floatingTexts[i].y -= 0.75;
-    floatingTexts[i].life--;
-    if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
-  }
-  for (let i = particles.length - 1; i >= 0; i--) {
-    particles[i].x += particles[i].vx;
-    particles[i].y += particles[i].vy;
-    particles[i].life--;
-    if (particles[i].life <= 0) particles.splice(i, 1);
+  // Partiküller
+  particles = particles.filter(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    p.vy += 0.2;
+    return p.life > 0;
+  });
+
+  floatingTexts = floatingTexts.filter(ft => {
+    ft.y -= 0.8;
+    ft.life--;
+    return ft.life > 0;
+  });
+
+  // Drop temizliği
+  const nowTs = Date.now();
+  drops = drops.filter(d => nowTs - d.born < d.life);
+
+  // Portal kontrolü
+  if (portalCooldown <= 0) {
+    mapPortals.forEach(p => {
+      if (Math.hypot(p.x - player.x, p.y - player.y) < p.r) {
+        if (isMapUnlocked(p.targetMap)) {
+          loadMap(p.targetMap, false);
+        } else {
+          addChat("Hedef evren kilitli!", "msg-dmg");
+        }
+      }
+    });
   }
 
-  broadcastPresence(false);
-  if (animTick % 60 === 0) pollOnlinePeers();
-  if (animTick % 300 === 0) saveCurrentAccountProgress();
+  // Pet otomatik toplama
+  if (player.equipment.pet && frameCount % 120 === 0) {
+    const petDb = ITEM_DB[player.equipment.pet.id];
+    if (petDb && petDb.autoLoot) pickupDrops(true);
+  }
+
+  // Otomatik kayıt
+  if (frameCount % 1800 === 0) {
+    saveCurrentAccountProgress();
+    updateHUD();
+  }
 }
 
-// ==================== FPS DOSTU İNSAN VE HAYVAN ÇİZİM YARDIMCILARI ====================
-function drawHumanCharacter(opts) {
-  const { x, y, facing, isMoving, empire, charClass, mounted, horseTier, hasSash, weaponPlus, attackCd, buffTimer, poisonTimer } = opts;
-  const dir = facing || 1;
-  const step = isMoving ? Math.sin(animTick * 0.28) * 4 : 0;
+// ==================== RENDER ====================
+function render() {
+  const u = UNIVERSES[currentMap];
+  const w = canvas.width;
+  const h = canvas.height;
 
-  // Zemin gölgesi
-  ctx.fillStyle = "rgba(0,0,0,0.45)";
-  ctx.beginPath();
-  ctx.ellipse(x, y + 18, mounted ? 22 : 13, 6, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // Arka plan
+  ctx.fillStyle = u.bg;
+  ctx.fillRect(0, 0, w, h);
 
-  // Buff aurası
-  if (buffTimer > 0) {
-    ctx.strokeStyle = "rgba(255, 200, 60, 0.65)";
-    ctx.lineWidth = 2.2;
+  // Kamera
+  const camX = player.x - w / 2;
+  const camY = player.y - h / 2;
+
+  // Grid
+  ctx.strokeStyle = u.grid;
+  ctx.lineWidth = 1;
+  const gridSize = 80;
+  const startX = Math.floor(camX / gridSize) * gridSize;
+  const startY = Math.floor(camY / gridSize) * gridSize;
+  for (let x = startX; x < camX + w + gridSize; x += gridSize) {
     ctx.beginPath();
-    ctx.arc(x, y, 25, 0, Math.PI * 2);
+    ctx.moveTo(x - camX, 0);
+    ctx.lineTo(x - camX, h);
+    ctx.stroke();
+  }
+  for (let y = startY; y < camY + h + gridSize; y += gridSize) {
+    ctx.beginPath();
+    ctx.moveTo(0, y - camY);
+    ctx.lineTo(w, y - camY);
     ctx.stroke();
   }
 
-  let bodyOffsetY = 0;
+  // Harita sınırı
+  ctx.strokeStyle = "rgba(243,198,95,0.15)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(-camX, -camY, WORLD_SIZE, WORLD_SIZE);
 
-  // Binek at çizimi (Hayvan silüeti)
-  if (mounted) {
-    bodyOffsetY = -7;
-    const horseColor = horseTier === 3 ? "#2b303a" : (horseTier === 2 ? "#cfd8dc" : "#795548");
-    ctx.fillStyle = horseColor;
-    // At gövdesi
+  // Ambient
+  ctx.fillStyle = u.ambient;
+  ctx.fillRect(0, 0, w, h);
+
+  // Portallar
+  mapPortals.forEach(p => {
+    const sx = p.x - camX;
+    const sy = p.y - camY;
+    const grad = ctx.createRadialGradient(sx, sy, 5, sx, sy, p.r);
+    grad.addColorStop(0, "rgba(107,227,255,0.7)");
+    grad.addColorStop(1, "rgba(107,227,255,0)");
+    ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.ellipse(x, y + 7, 19, 9, 0, 0, Math.PI * 2);
+    ctx.arc(sx, sy, p.r, 0, Math.PI * 2);
     ctx.fill();
-    // At boynu ve başı
+    ctx.fillStyle = "#6be3ff";
+    ctx.font = "bold 12px Roboto";
+    ctx.textAlign = "center";
+    ctx.fillText(p.label, sx, sy - p.r - 8);
+    const targetU = UNIVERSES[p.targetMap];
+    if (targetU) {
+      ctx.font = "10px Roboto";
+      ctx.fillStyle = isMapUnlocked(p.targetMap) ? "#7dff8a" : "#ff7a7a";
+      ctx.fillText(`Lv.${targetU.reqLvl}`, sx, sy + p.r + 16);
+    }
+  });
+
+  // Drops
+  drops.forEach(d => {
+    const sx = d.x - camX;
+    const sy = d.y - camY;
+    if (sx < -50 || sx > w + 50 || sy < -50 || sy > h + 50) return;
+    const pulse = Math.sin(frameCount * 0.1) * 3;
+    if (d.kind === "yang") {
+      ctx.fillStyle = "#ffd740";
+      ctx.font = "bold 18px Roboto";
+      ctx.textAlign = "center";
+      ctx.fillText("💰", sx, sy + pulse);
+      ctx.font = "10px Roboto";
+      ctx.fillStyle = "#fff";
+      ctx.fillText(d.amount.toString(), sx, sy + 18);
+    } else if (d.kind === "key") {
+      ctx.fillStyle = "#ff66ff";
+      ctx.font = "bold 20px Roboto";
+      ctx.textAlign = "center";
+      ctx.fillText("🔑", sx, sy + pulse);
+    } else {
+      ctx.font = "18px Roboto";
+      ctx.textAlign = "center";
+      ctx.fillText(ITEM_DB[d.itemId]?.icon || "❓", sx, sy + pulse);
+    }
+  });
+
+  // Entities
+  entities.forEach(ent => {
+    const sx = ent.x - camX;
+    const sy = ent.y - camY;
+    if (sx < -80 || sx > w + 80 || sy < -80 || sy > h + 80) return;
+
+    // Gölge
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath();
-    ctx.moveTo(x + dir * 12, y + 4);
-    ctx.lineTo(x + dir * 21, y - 9);
-    ctx.lineTo(x + dir * 27, y - 4);
-    ctx.lineTo(x + dir * 16, y + 9);
-    ctx.closePath();
+    ctx.ellipse(sx, sy + ent.size * 0.7, ent.size * 0.6, ent.size * 0.25, 0, 0, Math.PI * 2);
     ctx.fill();
-    // At bacakları
-    ctx.strokeStyle = horseColor;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(x - 11, y + 12); ctx.lineTo(x - 12 - step, y + 21);
-    ctx.moveTo(x + 11, y + 12); ctx.lineTo(x + 12 + step, y + 21);
-    ctx.stroke();
-    // Yele / kuyruk
-    ctx.strokeStyle = "#f3c65f";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x - dir * 18, y + 5);
-    ctx.lineTo(x - dir * 25, y + 14);
-    ctx.stroke();
-  }
-
-  const py = y + bodyOffsetY;
-  const armorColor = empire === "Shinsoo" ? "#c62828" : (empire === "Chunjo" ? "#d49b1a" : "#1565c0");
-
-  // Omuz Kuşağı / Pelerin
-  if (hasSash) {
-    ctx.fillStyle = "rgba(255, 64, 129, 0.78)";
-    ctx.beginPath();
-    ctx.moveTo(x - dir * 4, py - 6);
-    ctx.lineTo(x - dir * 16, py + 11);
-    ctx.lineTo(x - dir * 6, py + 11);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Bacaklar (yaya iken)
-  if (!mounted) {
-    ctx.strokeStyle = "#262220";
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(x - 3, py + 6); ctx.lineTo(x - 4 + step, py + 17);
-    ctx.moveTo(x + 3, py + 6); ctx.lineTo(x + 4 - step, py + 17);
-    ctx.stroke();
-  }
-
-  // İnsan Gövdesi (Zırh)
-  ctx.fillStyle = armorColor;
-  ctx.strokeStyle = "#1a120b";
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.roundRect(x - 7, py - 7, 14, 14, 3);
-  ctx.fill();
-  ctx.stroke();
-
-  // Omuz zırhı detayı
-  ctx.fillStyle = "#cfd8dc";
-  ctx.fillRect(x - 8, py - 7, 16, 3.5);
-
-  // İnsan Başı (Ten rengi + saç/kulak)
-  ctx.fillStyle = poisonTimer > 0 ? "#80e27e" : "#f2c6a0";
-  ctx.beginPath();
-  ctx.arc(x, py - 13, 5.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Saç / Miğfer / Lycan Kurt Kulakları
-  if (charClass === "Lycan") {
-    ctx.fillStyle = "#5d4037";
-    ctx.beginPath();
-    ctx.moveTo(x - 5, py - 16); ctx.lineTo(x - 3, py - 24); ctx.lineTo(x - 1, py - 17);
-    ctx.moveTo(x + 1, py - 17); ctx.lineTo(x + 3, py - 24); ctx.lineTo(x + 5, py - 16);
-    ctx.fill();
-  } else {
-    ctx.fillStyle = charClass === "Sura" ? "#e0e0e0" : (charClass === "Şaman" ? "#ffd54f" : "#212121");
-    ctx.beginPath();
-    ctx.arc(x, py - 14.5, 5.5, Math.PI, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Göz (baktığı yön)
-  ctx.fillStyle = "#111";
-  ctx.fillRect(x + dir * 2, py - 14, 1.8, 1.8);
-
-  // Ön Kol ve Kılıç / Silah
-  const swing = attackCd > 14 ? Math.sin(attackCd * 0.4) * 16 : 0;
-  ctx.strokeStyle = "#f2c6a0";
-  ctx.lineWidth = 2.8;
-  ctx.beginPath();
-  ctx.moveTo(x + dir * 5, py - 4);
-  ctx.lineTo(x + dir * 12, py + 1);
-  ctx.stroke();
-
-  ctx.strokeStyle = weaponPlus >= 7 ? "#ff5252" : (weaponPlus >= 4 ? "#40c4ff" : "#eceff1");
-  ctx.lineWidth = weaponPlus >= 7 ? 3.5 : 2.5;
-  ctx.beginPath();
-  ctx.moveTo(x + dir * 12, py + 1);
-  ctx.lineTo(x + dir * 26, py - 14 + swing);
-  ctx.stroke();
-}
-
-function drawCreatureEntity(ent) {
-  const s = ent.size;
-  const dir = ent.facing || 1;
-  const walk = ent.aggro ? Math.sin(animTick * 0.25) * 3 : 0;
-
-  // Zemin gölgesi
-  ctx.fillStyle = "rgba(0,0,0,0.42)";
-  ctx.beginPath();
-  ctx.ellipse(ent.x, ent.y + s * 0.85, s * 0.9, s * 0.38, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (targetEntity === ent) {
-    ctx.strokeStyle = "#ff1744";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.ellipse(ent.x, ent.y + s * 0.65, s + 10, (s + 10) * 0.5, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  if (ent.shape === "stone") {
-    // Metin Taşı kristali
-    ctx.fillStyle = ent.color;
-    ctx.beginPath();
-    ctx.moveTo(ent.x, ent.y - s * 1.15);
-    ctx.lineTo(ent.x + s * 0.82, ent.y - s * 0.15);
-    ctx.lineTo(ent.x + s * 0.58, ent.y + s * 0.88);
-    ctx.lineTo(ent.x - s * 0.58, ent.y + s * 0.88);
-    ctx.lineTo(ent.x - s * 0.82, ent.y - s * 0.15);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "#ea80fc";
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-    return;
-  }
-
-  if (ent.shape === "canine" || ent.shape === "beast") {
-    // Kurt / Köpek / Ayı / Domuz (4 bacaklı hayvan silüeti)
-    ctx.strokeStyle = ent.color;
-    ctx.lineWidth = ent.shape === "beast" ? 4 : 2.8;
-    ctx.beginPath();
-    ctx.moveTo(ent.x - s * 0.55, ent.y + s * 0.2); ctx.lineTo(ent.x - s * 0.65 - walk, ent.y + s * 0.85);
-    ctx.moveTo(ent.x + s * 0.55, ent.y + s * 0.2); ctx.lineTo(ent.x + s * 0.65 + walk, ent.y + s * 0.85);
-    ctx.stroke();
-
-    // Kuyruk
-    ctx.beginPath();
-    ctx.moveTo(ent.x - dir * s * 0.85, ent.y);
-    ctx.lineTo(ent.x - dir * s * 1.25, ent.y - s * 0.35);
-    ctx.stroke();
 
     // Gövde
     ctx.fillStyle = ent.color;
     ctx.beginPath();
-    ctx.ellipse(ent.x, ent.y, s * 0.9, s * 0.55, 0, 0, Math.PI * 2);
+    if (ent.shape === "stone") {
+      const r = ent.size;
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI * 2 / 6) * i - Math.PI / 2;
+        const x = sx + Math.cos(a) * r;
+        const y = sy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    } else if (ent.shape === "dragon") {
+      ctx.ellipse(sx, sy, ent.size, ent.size * 0.8, 0, 0, Math.PI * 2);
+    } else {
+      ctx.arc(sx, sy, ent.size, 0, Math.PI * 2);
+    }
     ctx.fill();
 
-    // Baş ve sivri kulaklar
-    const hx = ent.x + dir * s * 0.78;
-    const hy = ent.y - s * 0.22;
-    ctx.beginPath();
-    ctx.arc(hx, hy, s * 0.45, 0, Math.PI * 2);
-    ctx.fill();
+    // Kontur
+    ctx.strokeStyle = ent.tier === 4 ? "#ffeb3b" : ent.tier === 3 ? "#e08cff" : "rgba(0,0,0,0.5)";
+    ctx.lineWidth = ent.tier >= 3 ? 3 : 1.5;
+    ctx.stroke();
 
-    // Kulaklar
-    ctx.beginPath();
-    ctx.moveTo(hx - 3, hy - s * 0.35); ctx.lineTo(hx - 1, hy - s * 0.8); ctx.lineTo(hx + 2, hy - s * 0.35);
-    ctx.fill();
+    // Tier yıldız
+    if (ent.tier === 4) {
+      ctx.fillStyle = "#ffeb3b";
+      ctx.font = "bold 14px Roboto";
+      ctx.textAlign = "center";
+      ctx.fillText("⭐", sx, sy - ent.size - 20);
+    }
 
-    // Parlayan hayvan gözü
-    ctx.fillStyle = ent.behavior === "passive" ? "#ffd54f" : "#ff1744";
-    ctx.fillRect(hx + dir * s * 0.15, hy - 2, 2.5, 2.5);
-    return;
-  }
+    // İsim ve HP
+    ctx.textAlign = "center";
+    ctx.font = "bold 11px Roboto";
+    ctx.fillStyle = ent.tier === 4 ? "#ffeb3b" : ent.tier === 3 ? "#e08cff" : "#fff";
+    ctx.fillText(ent.name, sx, sy - ent.size - 6);
+    ctx.font = "10px Roboto";
+    ctx.fillStyle = "#aaa";
+    ctx.fillText(`Lv.${ent.lvl}`, sx, sy + ent.size + 14);
 
-  if (ent.shape === "spider") {
-    // Örümcek silüeti (Gövde + 6 bacak)
-    ctx.strokeStyle = ent.color;
-    ctx.lineWidth = 2.2;
-    for (let i = -1; i <= 1; i++) {
+    // HP bar
+    const hpW = 44;
+    const hpH = 4;
+    const hpX = sx - hpW / 2;
+    const hpY = sy - ent.size - 20;
+    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillRect(hpX, hpY, hpW, hpH);
+    ctx.fillStyle = ent.tier === 4 ? "#ff5252" : "#e53935";
+    ctx.fillRect(hpX, hpY, hpW * (ent.hp / ent.maxHp), hpH);
+
+    // Sersemleşme / zehir göstergesi
+    if (ent.stunTimer > 0) {
+      ctx.fillStyle = "#ffd740";
+      ctx.font = "14px Roboto";
+      ctx.fillText("💫", sx + 15, sy - ent.size - 15);
+    }
+    if (ent.poisonTimer > 0) {
+      ctx.fillStyle = "#69f0ae";
+      ctx.font = "12px Roboto";
+      ctx.fillText("☠", sx - 15, sy - ent.size - 15);
+    }
+
+    // Hedef göstergesi
+    if (targetEntity === ent) {
+      ctx.strokeStyle = "#ffeb3b";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(ent.x, ent.y);
-      ctx.lineTo(ent.x - s * 1.15, ent.y + i * s * 0.45 + walk);
-      ctx.moveTo(ent.x, ent.y);
-      ctx.lineTo(ent.x + s * 1.15, ent.y + i * s * 0.45 - walk);
+      ctx.arc(sx, sy, ent.size + 8, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.fillStyle = ent.color;
-    ctx.beginPath();
-    ctx.arc(ent.x, ent.y, s * 0.65, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#76ff03";
-    ctx.fillRect(ent.x - 4, ent.y - 3, 2.5, 2.5);
-    ctx.fillRect(ent.x + 2, ent.y - 3, 2.5, 2.5);
-    return;
-  }
+  });
 
-  if (ent.shape === "dragon") {
-    // Ejderha / Azrail Boss (Kanat + boynuzlu baş)
-    ctx.fillStyle = "rgba(180, 40, 40, 0.45)";
+  // Diğer oyuncular
+  remotePlayers.forEach((rp, id) => {
+    if (rp.mapId !== currentMap) return;
+    const sx = rp.x - camX;
+    const sy = rp.y - camY;
+    if (sx < -50 || sx > w + 50 || sy < -50 || sy > h + 50) return;
+
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath();
-    ctx.moveTo(ent.x, ent.y - 4);
-    ctx.lineTo(ent.x - s * 1.35, ent.y - s * 0.85 + walk);
-    ctx.lineTo(ent.x - s * 0.6, ent.y + s * 0.25);
-    ctx.moveTo(ent.x, ent.y - 4);
-    ctx.lineTo(ent.x + s * 1.35, ent.y - s * 0.85 - walk);
-    ctx.lineTo(ent.x + s * 0.6, ent.y + s * 0.25);
+    ctx.ellipse(sx, sy + 12, 12, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = ent.color;
+    const colors = { Shinsoo: "#ff5252", Chunjo: "#ffd740", Jinno: "#448aff" };
+    ctx.fillStyle = colors[rp.empire] || "#888";
     ctx.beginPath();
-    ctx.ellipse(ent.x, ent.y, s * 0.85, s * 0.75, 0, 0, Math.PI * 2);
+    ctx.arc(sx, sy, 14, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#ff8a80";
+    ctx.strokeStyle = "#fff";
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Boynuzlar
-    ctx.fillStyle = "#ffe082";
-    ctx.beginPath();
-    ctx.moveTo(ent.x - 7, ent.y - s * 0.65); ctx.lineTo(ent.x - 13, ent.y - s * 1.2); ctx.lineTo(ent.x - 2, ent.y - s * 0.7);
-    ctx.moveTo(ent.x + 7, ent.y - s * 0.65); ctx.lineTo(ent.x + 13, ent.y - s * 1.2); ctx.lineTo(ent.x + 2, ent.y - s * 0.7);
-    ctx.fill();
-    return;
-  }
-
-  // Humanoid / Ork savaşçılar
-  ctx.strokeStyle = "#1c1815";
-  ctx.lineWidth = 3.2;
-  ctx.beginPath();
-  ctx.moveTo(ent.x - 4, ent.y + s * 0.35); ctx.lineTo(ent.x - 5 + walk, ent.y + s * 0.85);
-  ctx.moveTo(ent.x + 4, ent.y + s * 0.35); ctx.lineTo(ent.x + 5 - walk, ent.y + s * 0.85);
-  ctx.stroke();
-
-  ctx.fillStyle = ent.color;
-  ctx.beginPath();
-  ctx.roundRect(ent.x - s * 0.55, ent.y - s * 0.35, s * 1.1, s * 0.8, 3);
-  ctx.fill();
-
-  ctx.fillStyle = ent.shape === "orc" ? "#66bb6a" : "#d7ccc8";
-  ctx.beginPath();
-  ctx.arc(ent.x, ent.y - s * 0.62, s * 0.36, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Silah sopası/kılıcı
-  ctx.strokeStyle = "#bdbdbd";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(ent.x + dir * s * 0.5, ent.y);
-  ctx.lineTo(ent.x + dir * s * 1.1, ent.y - s * 0.55);
-  ctx.stroke();
-}
-
-function draw() {
-  if (!gameStarted || !player) return;
-  const u = UNIVERSES[currentMap];
-  const camX = player.x - canvas.width / 2;
-  const camY = player.y - canvas.height / 2;
-
-  ctx.fillStyle = u.bg;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.save();
-  ctx.translate(-camX, -camY);
-
-  ctx.strokeStyle = u.grid;
-  ctx.lineWidth = 1;
-  for (let x = 0; x <= WORLD_SIZE; x += 90) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_SIZE); ctx.stroke();
-  }
-  for (let y = 0; y <= WORLD_SIZE; y += 90) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_SIZE, y); ctx.stroke();
-  }
-
-  for (let i = 1; i <= 45; i++) {
-    const rx = (i * 457) % (WORLD_SIZE - 100) + 50;
-    const ry = (i * 733) % (WORLD_SIZE - 100) + 50;
-    ctx.fillStyle = "rgba(0,0,0,0.22)";
-    ctx.beginPath();
-    ctx.ellipse(rx, ry, 18, 10, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Güvenli Meydan
-  const safeGrad = ctx.createRadialGradient(1100, 1100, 20, 1100, 1100, 150);
-  safeGrad.addColorStop(0, "rgba(243, 198, 95, 0.16)");
-  safeGrad.addColorStop(1, "rgba(243, 198, 95, 0)");
-  ctx.fillStyle = safeGrad;
-  ctx.beginPath(); ctx.arc(1100, 1100, 150, 0, Math.PI * 2); ctx.fill();
-
-  ctx.strokeStyle = "rgba(243, 198, 95, 0.45)";
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(1100, 1100, 150, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = "rgba(255, 225, 140, 0.75)";
-  ctx.font = "bold 12px Cinzel";
-  ctx.textAlign = "center";
-  ctx.fillText("BALPUZ GÜVENLİ MEYDAN", 1100, 1095);
-
-  // Fiziksel Harita Geçitleri (Portallar)
-  mapPortals.forEach(p => {
-    const unlocked = isMapUnlocked(p.targetMap);
-    const pGrad = ctx.createRadialGradient(p.x, p.y, 6, p.x, p.y, p.r);
-    pGrad.addColorStop(0, unlocked ? "rgba(105, 240, 174, 0.65)" : "rgba(255, 82, 82, 0.45)");
-    pGrad.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = pGrad;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-
-    ctx.strokeStyle = unlocked ? "#69f0ae" : "#ff5252";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r - 4 + Math.sin(animTick * 0.08) * 3, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = unlocked ? "#b9f6ca" : "#ff8a8a";
-    ctx.font = "bold 11.5px Roboto";
-    ctx.textAlign = "center";
-    ctx.fillText(p.label, p.x, p.y - p.r - 8);
-  });
-
-  // Ganimetler
-  drops.forEach(d => {
-    const pulse = Math.sin(animTick * 0.1) * 2;
-    ctx.fillStyle = "rgba(0,0,0,0.4)";
-    ctx.beginPath(); ctx.ellipse(d.x, d.y + 6, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = d.kind === "yang" ? "#ffd740" : (d.kind === "pot" ? "#ff5252" : "#69f0ae");
-    ctx.beginPath(); ctx.arc(d.x, d.y + pulse, 5.5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.stroke();
-
-    ctx.fillStyle = d.kind === "yang" ? "#ffe57f" : "#b9f6ca";
+    ctx.fillStyle = "#fff";
     ctx.font = "bold 11px Roboto";
-    ctx.fillText(d.label, d.x, d.y - 9 + pulse);
-  });
+    ctx.textAlign = "center";
+    ctx.fillText(rp.name, sx, sy - 22);
+    ctx.font = "10px Roboto";
+    ctx.fillStyle = colors[rp.empire] || "#aaa";
+    ctx.fillText(`Lv.${rp.lvl}`, sx, sy + 30);
 
-  // Canavarlar ve Hayvanlar
-  entities.forEach(ent => {
-    drawCreatureEntity(ent);
-
-    if (ent.stunTimer > 0) {
-      ctx.fillStyle = "#ffd740";
-      ctx.font = "bold 11px Roboto";
-      ctx.textAlign = "center";
-      ctx.fillText("★ SERSEM ★", ent.x, ent.y - ent.size - 28);
+    if (rp.hp !== undefined && rp.maxHp) {
+      const hpW = 36;
+      ctx.fillStyle = "rgba(0,0,0,0.7)";
+      ctx.fillRect(sx - hpW / 2, sy - 18, hpW, 3);
+      ctx.fillStyle = "#e53935";
+      ctx.fillRect(sx - hpW / 2, sy - 18, hpW * (rp.hp / rp.maxHp), 3);
     }
-
-    const nameColors = ["", "#e0e0e0", "#ffd54f", "#ea80fc", "#ff5252"];
-    ctx.fillStyle = nameColors[ent.tier];
-    ctx.font = ent.tier >= 3 ? "bold 12px Roboto" : "11px Roboto";
-    ctx.textAlign = "center";
-    const aggroTag = ent.behavior === "aggressive" ? "*" : "";
-    ctx.fillText(`Lv.${ent.lvl} ${ent.name}${aggroTag}`, ent.x, ent.y - ent.size - 16);
-
-    const bw = ent.tier === 4 ? 54 : 38;
-    ctx.fillStyle = "rgba(0,0,0,0.8)";
-    ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 12, bw, 4.5);
-    ctx.fillStyle = ent.poisonTimer > 0 ? "#00e676" : (ent.tier === 4 ? "#ff1744" : "#e53935");
-    ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 12, bw * Math.max(0, ent.hp / ent.maxHp), 4.5);
   });
 
-  // Çevrimiçi Oyuncular (İnsan Silüeti)
-  getSameMapOnlinePlayers().forEach(rp => {
-    drawHumanCharacter({
-      x: rp.x,
-      y: rp.y,
-      facing: rp.facing || 1,
-      isMoving: rp.isMoving || false,
-      empire: rp.empire,
-      charClass: rp.charClass,
-      mounted: rp.mounted,
-      horseTier: rp.horseTier || 1,
-      hasSash: rp.hasSash,
-      weaponPlus: rp.weaponPlus || 0,
-      attackCd: 0,
-      buffTimer: rp.buffActive ? 10 : 0,
-      poisonTimer: 0
-    });
+  // Oyuncu
+  const psx = player.x - camX;
+  const psy = player.y - camY;
 
-    ctx.fillStyle = "#69f0ae";
-    ctx.font = "bold 11.5px Roboto";
-    ctx.textAlign = "center";
-    const gTxt = rp.guildName ? `[${rp.guildName}] ` : "";
-    ctx.fillText(`${gTxt}Lv.${rp.lvl} ${rp.name}`, rp.x, rp.y - 30);
-  });
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  ctx.beginPath();
+  ctx.ellipse(psx, psy + 16, 16, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Ana Oyuncu (İnsan Silüeti)
-  drawPlayerAndCompanions();
-
-  particles.forEach(p => {
-    ctx.fillStyle = p.color;
-    ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
-  });
-
-  floatingTexts.forEach(ft => {
-    ctx.fillStyle = ft.color;
-    ctx.font = "bold 13.5px Roboto";
-    ctx.textAlign = "center";
-    ctx.shadowColor = "#000";
-    ctx.shadowBlur = 4;
-    ctx.fillText(ft.text, ft.x, ft.y);
-    ctx.shadowBlur = 0;
-  });
-
-  ctx.restore();
-
-  ctx.fillStyle = u.ambient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  drawMiniMap();
-}
-
-function drawPlayerAndCompanions() {
-  drawHumanCharacter({
-    x: player.x,
-    y: player.y,
-    facing: player.facing || 1,
-    isMoving: player.isMoving || false,
-    empire: player.empire,
-    charClass: player.charClass,
-    mounted: player.mounted,
-    horseTier: player.horseTier,
-    hasSash: Boolean(player.equipment.sash),
-    weaponPlus: player.equipment.weapon ? player.equipment.weapon.plus : 0,
-    attackCd: player.attackCd,
-    buffTimer: player.buffTimer,
-    poisonTimer: player.poisonTimer
-  });
-
-  // Yağma Peti (Hayvan silüeti)
-  if (player.equipment.pet) {
-    const px = player.x - 28 + Math.cos(animTick * 0.06) * 4;
-    const py = player.y + 14 + Math.sin(animTick * 0.06) * 4;
-    ctx.fillStyle = "#ff9800";
-    ctx.beginPath(); ctx.ellipse(px, py, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(px + 6, py - 3, 4.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#ffd54f";
-    ctx.font = "9.5px Roboto";
-    ctx.textAlign = "center";
-    ctx.fillText(`Pet Lv.${player.petLvl}`, px, py - 11);
+  // At üstünde
+  if (player.mounted) {
+    ctx.fillStyle = "#8d6e63";
+    ctx.beginPath();
+    ctx.ellipse(psx, psy + 8, 22, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#5d4037";
+    ctx.beginPath();
+    ctx.arc(psx - 18, psy + 4, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(psx + 18, psy + 4, 6, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  ctx.fillStyle = player.karma < 0 ? "#ff5252" : "#69f0ae";
+  // Gövde
+  const grad = ctx.createRadialGradient(psx - 5, psy - 5, 3, psx, psy, 18);
+  grad.addColorStop(0, "#ffe6a0");
+  grad.addColorStop(1, "#b87732");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(psx, psy, player.mounted ? 11 : 15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#fff3d6";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Yön göstergesi
+  ctx.fillStyle = "#ffeb3b";
+  ctx.beginPath();
+  const fx = psx + player.facing * 20;
+  ctx.moveTo(fx, psy);
+  ctx.lineTo(fx - player.facing * 6, psy - 5);
+  ctx.lineTo(fx - player.facing * 6, psy + 5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Buff göstergesi
+  if (player.buffTimer > 0) {
+    ctx.strokeStyle = "#ffab40";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(psx, psy, 20, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // İsim
+  ctx.fillStyle = "#fff";
   ctx.font = "bold 12px Roboto";
   ctx.textAlign = "center";
-  const gPrefix = player.guild ? `[${player.guild.name}] ` : "";
-  ctx.fillText(`${gPrefix}Lv.${player.lvl} ${player.name}`, player.x, player.y - 32);
+  ctx.fillText(player.name, psx, psy - 26);
+  ctx.fillStyle = "#f3c65f";
+  ctx.font = "10px Roboto";
+  ctx.fillText(`Lv.${player.lvl} ${player.charClass}`, psx, psy + 32);
+
+  // Partiküller
+  particles.forEach(p => {
+    const sx = p.x - camX;
+    const sy = p.y - camY;
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.life / p.maxLife;
+    ctx.beginPath();
+    ctx.arc(sx, sy, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+
+  // Yüzen yazılar
+  floatingTexts.forEach(ft => {
+    const sx = ft.x - camX;
+    const sy = ft.y - camY;
+    ctx.fillStyle = ft.color;
+    ctx.font = "bold 14px Roboto";
+    ctx.textAlign = "center";
+    ctx.globalAlpha = ft.life / ft.maxLife;
+    ctx.strokeStyle = "rgba(0,0,0,0.8)";
+    ctx.lineWidth = 3;
+    ctx.strokeText(ft.text, sx, sy);
+    ctx.fillText(ft.text, sx, sy);
+    ctx.globalAlpha = 1;
+  });
+
+  // Minimap
+  renderMinimap();
 }
 
-function drawMiniMap() {
-  miniCtx.fillStyle = "#10170d";
-  miniCtx.fillRect(0, 0, miniCanvas.width, miniCanvas.height);
-  const sx = miniCanvas.width / WORLD_SIZE;
-  const sy = miniCanvas.height / WORLD_SIZE;
+function renderMinimap() {
+  const mw = miniCanvas.width;
+  const mh = miniCanvas.height;
+  miniCtx.fillStyle = "#121a0f";
+  miniCtx.fillRect(0, 0, mw, mh);
+  const scaleX = mw / WORLD_SIZE;
+  const scaleY = mh / WORLD_SIZE;
 
-  mapPortals.forEach(p => {
-    miniCtx.strokeStyle = "#69f0ae";
-    miniCtx.beginPath();
-    miniCtx.arc(p.x * sx, p.y * sy, 4, 0, Math.PI * 2);
-    miniCtx.stroke();
-  });
-
+  // Entities
   entities.forEach(ent => {
-    miniCtx.fillStyle = ent.tier === 4 ? "#ff1744" : (ent.tier === 3 ? "#ea80fc" : "#ff8a80");
-    const r = ent.tier >= 3 ? 4 : 2.5;
-    miniCtx.fillRect(ent.x * sx - r / 2, ent.y * sy - r / 2, r, r);
-  });
-
-  getSameMapOnlinePlayers().forEach(rp => {
-    miniCtx.fillStyle = "#40c4ff";
+    miniCtx.fillStyle = ent.tier === 4 ? "#ffeb3b" : ent.tier === 3 ? "#e08cff" : "#e53935";
     miniCtx.beginPath();
-    miniCtx.arc(rp.x * sx, rp.y * sy, 3, 0, Math.PI * 2);
+    miniCtx.arc(ent.x * scaleX, ent.y * scaleY, ent.tier >= 3 ? 2.5 : 1.5, 0, Math.PI * 2);
     miniCtx.fill();
   });
 
-  miniCtx.fillStyle = "#69f0ae";
+  // Drops
+  drops.forEach(d => {
+    miniCtx.fillStyle = d.kind === "key" ? "#ff66ff" : "#ffd740";
+    miniCtx.fillRect(d.x * scaleX - 1, d.y * scaleY - 1, 2, 2);
+  });
+
+  // Diğer oyuncular
+  remotePlayers.forEach(rp => {
+    if (rp.mapId !== currentMap) return;
+    miniCtx.fillStyle = "#69f0ae";
+    miniCtx.beginPath();
+    miniCtx.arc(rp.x * scaleX, rp.y * scaleY, 2, 0, Math.PI * 2);
+    miniCtx.fill();
+  });
+
+  // Portallar
+  mapPortals.forEach(p => {
+    miniCtx.strokeStyle = "#6be3ff";
+    miniCtx.lineWidth = 1.5;
+    miniCtx.beginPath();
+    miniCtx.arc(p.x * scaleX, p.y * scaleY, 3, 0, Math.PI * 2);
+    miniCtx.stroke();
+  });
+
+  // Oyuncu
+  miniCtx.fillStyle = "#ffeb3b";
   miniCtx.beginPath();
-  miniCtx.arc(player.x * sx, player.y * sy, 3.5, 0, Math.PI * 2);
+  miniCtx.arc(player.x * scaleX, player.y * scaleY, 3, 0, Math.PI * 2);
   miniCtx.fill();
+  miniCtx.strokeStyle = "#000";
+  miniCtx.lineWidth = 1;
+  miniCtx.stroke();
 }
 
-function gameLoop() {
-  update();
-  draw();
-  updateHUD();
-  requestAnimationFrame(gameLoop);
-}
+// ==================== KLAVYE KONTROLLERİ ====================
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
 
-// Oturum açıkken sayfa yenilenirse hesabı otomatik geri yükle
-window.addEventListener("DOMContentLoaded", () => {
-  const activeKey = sessionStorage.getItem(SESSION_STORAGE_KEY);
-  if (activeKey) {
-    const db = loadAccountsDB();
-    const acc = db[activeKey];
-    if (acc && acc.saveData) {
-      currentAccountKey = activeKey;
-      const loadedState = Object.assign(
-        createFreshPlayerState(acc.username, acc.saveData.empire || "Shinsoo", acc.saveData.charClass || "Savaşçı"),
-        acc.saveData
-      );
-      loadedState.id = peerId;
-      launchWithPlayerData(loadedState, false);
-    }
+  if (!gameStarted || !player) return;
+
+  if (k === "1") { useSkill(0); e.preventDefault(); }
+  if (k === "2") { if (deviceMode === "tv") return; useSkill(1); e.preventDefault(); }
+  if (k === "3") { if (deviceMode === "tv") return; useSkill(2); e.preventDefault(); }
+  if (k === "4") { if (deviceMode === "tv") return; useSkill(3); e.preventDefault(); }
+  if (k === "f1") { usePotion("hp"); e.preventDefault(); }
+  if (k === "f2") { usePotion("sp"); e.preventDefault(); }
+  if (k === "z") { pickupDrops(false); e.preventDefault(); }
+  if (k === "c") { openWindow("win-char"); e.preventDefault(); }
+  if (k === "v") { openWindow("win-skill"); e.preventDefault(); }
+  if (k === "i") { openWindow("win-inv"); e.preventDefault(); }
+  if (k === "escape") { closeWindows(); }
+  if (k === " ") { performAttack(); e.preventDefault(); }
+  if (k === "tab") { autoAttack = !autoAttack; addChat(autoAttack ? "Otomatik saldırı AÇIK" : "Otomatik saldırı KAPALI", "msg-info"); e.preventDefault(); }
+
+  // TV modu
+  if (deviceMode === "tv") {
+    if (k === "5" || k === "enter") { performAttack(); e.preventDefault(); }
+    if (k === "0") { openWindow("win-inv"); e.preventDefault(); }
   }
 });
+
+window.addEventListener("keyup", (e) => {
+  keys[e.key.toLowerCase()] = false;
+});
+
+// ==================== MOBİL JOYSTICK ====================
+const joystickZone = document.getElementById("joystick-zone");
+const joystickKnob = document.getElementById("joystick-knob");
+let joystickActive = false;
+let joystickVec = { x: 0, y: 0 };
+
+function setupJoystick() {
+  if (!joystickZone) return;
+  const rect = () => joystickZone.getBoundingClientRect();
+
+  const start = (e) => {
+    joystickActive = true;
+    updateJoystick(e);
+  };
+  const move = (e) => {
+    if (!joystickActive) return;
+    updateJoystick(e);
+    e.preventDefault();
+  };
+  const end = () => {
+    joystickActive = false;
+    joystickVec = { x: 0, y: 0 };
+    joystickKnob.style.left = "38px";
+    joystickKnob.style.top = "38px";
+  };
+  const updateJoystick = (e) => {
+    const r = rect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const t = e.touches ? e.touches[0] : e;
+    let dx = t.clientX - cx;
+    let dy = t.clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    const maxR = r.width / 2 - 24;
+    if (dist > maxR) {
+      dx = dx / dist * maxR;
+      dy = dy / dist * maxR;
+    }
+    joystickKnob.style.left = `${38 + dx}px`;
+    joystickKnob.style.top = `${38 + dy}px`;
+    joystickVec.x = dx / maxR;
+    joystickVec.y = dy / maxR;
+  };
+
+  joystickZone.addEventListener("touchstart", start, { passive: false });
+  joystickZone.addEventListener("touchmove", move, { passive: false });
+  joystickZone.addEventListener("touchend", end);
+  joystickZone.addEventListener("mousedown", start);
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", end);
+}
+
+setupJoystick();
+
+// Mobile joystick update her frame
+setInterval(() => {
+  if (deviceMode !== "mobile" || !gameStarted || !player) return;
+  if (Math.abs(joystickVec.x) > 0.1 || Math.abs(joystickVec.y) > 0.1) {
+    player.x += joystickVec.x * player.speed * 0.9;
+    player.y += joystickVec.y * player.speed * 0.9;
+    player.x = Math.max(40, Math.min(WORLD_SIZE - 40, player.x));
+    player.y = Math.max(40, Math.min(WORLD_SIZE - 40, player.y));
+    player.isMoving = true;
+    if (Math.abs(joystickVec.x) > 0.1) player.facing = joystickVec.x > 0 ? 1 : -1;
+  }
+}, 16);
+
+// ==================== BAŞLAT ====================
+applyDeviceMode(deviceMode);
+document.getElementById("tag-device").innerText = `Mod: ${deviceMode.toUpperCase()}`;
+
+// Oturum kontrolü
+(function checkSession() {
+  const key = sessionStorage.getItem(SESSION_STORAGE_KEY);
+  if (key) {
+    const db = loadAccountsDB();
+    const acc = db[key];
+    if (acc) {
+      document.getElementById("input-charname").value = acc.username;
+      setAuthMessage("Aktif oturum bulundu. Giriş yapmak için şifreni gir.", "#69f0ae");
+    }
+  }
+})();
+
+console.log("%c🐉 BALPUZ 2 hazır! %cEjderha Tanrısının Nefesi", "color:#f3c65f;font-size:20px;font-weight:bold;", "color:#8ce0ff;font-size:14px;");
 </script>
 </body>
 </html>
