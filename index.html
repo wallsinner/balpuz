@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Balpuz2: Ejderha Tanrısının Nefesi - Tam Sürüm</title>
+<title>Balpuz2: Ejderha Tanrısının Nefesi - Gelişmiş Tam Sürüm</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Roboto:wght@400;500;700&display=swap');
 
@@ -241,7 +241,7 @@
     border: 2px solid #75562b;
     border-radius: 4px;
     padding: 9px 11px;
-    width: min(300px, 56vw);
+    width: min(315px, 58vw);
     box-shadow: 0 4px 16px rgba(0,0,0,0.85);
     z-index: 25;
   }
@@ -322,13 +322,14 @@
     border: 2px solid #8a6634;
     padding: 7px 14px;
     border-radius: 4px;
-    width: min(340px, 44vw);
+    width: min(350px, 44vw);
     display: none;
     text-align: center;
     box-shadow: 0 4px 16px rgba(0,0,0,0.9);
     z-index: 25;
   }
-  #target-name { font-size: 12.5px; font-weight: bold; color: #ffcf6e; margin-bottom: 4px; }
+  #target-name { font-size: 12.5px; font-weight: bold; color: #ffcf6e; margin-bottom: 3px; }
+  #target-sub { font-size: 10px; color: #bbb; margin-bottom: 4px; }
   #target-hp-bg { width: 100%; height: 11px; background: #140808; border: 1px solid #662424; }
   #target-hp-bar { height: 100%; background: linear-gradient(90deg, #9e1414, #ff3b3b); transition: width 0.1s; }
 
@@ -340,7 +341,7 @@
     border: 2px solid #75562b;
     border-radius: 4px;
     padding: 7px;
-    width: min(225px, 39vw);
+    width: min(230px, 39vw);
     text-align: center;
     z-index: 25;
   }
@@ -375,7 +376,7 @@
     position: absolute;
     top: 195px;
     right: 10px;
-    width: 225px;
+    width: 230px;
     max-height: 220px;
     background: rgba(15, 12, 9, 0.97);
     border: 2px solid #69f0ae;
@@ -430,7 +431,7 @@
     bottom: 10px;
     right: 10px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 4px;
     z-index: 25;
   }
@@ -503,7 +504,7 @@
   body.mode-mobile #menu-dock {
     bottom: 66px;
     right: 8px;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
   body.mode-mobile #hud-top-right {
     top: 8px;
@@ -544,7 +545,7 @@
   #mobile-action-pad {
     position: absolute;
     right: 16px;
-    bottom: 124px;
+    bottom: 138px;
     display: grid;
     grid-template-columns: repeat(3, 52px);
     gap: 6px;
@@ -595,7 +596,7 @@
     top: 75px;
     left: 50%;
     transform: translateX(-50%);
-    width: min(440px, 94vw);
+    width: min(450px, 94vw);
     max-height: 74vh;
     background: linear-gradient(180deg, rgba(24, 18, 13, 0.98), rgba(14, 10, 7, 0.98));
     border: 2px solid #8a6634;
@@ -734,7 +735,7 @@
 <!-- ==================== HESAP GİRİŞ & KAYIT EKRANI ==================== -->
 <div id="login-screen">
   <div class="logo-title">BALPUZ 2</div>
-  <div class="logo-sub">Ejderha Tanrısının Nefesi • Hesap Sistemi & Online</div>
+  <div class="logo-sub">Ejderha Tanrısının Nefesi • Gerçekçi Metin2 Sürümü</div>
 
   <div class="login-box">
     <div class="auth-tabs">
@@ -869,6 +870,9 @@
       <span class="tag-pill" id="tag-doctrine">Eğitim: Yok</span>
       <span class="tag-pill" id="tag-karma">Derece: 0</span>
       <span class="tag-pill" id="tag-mount">Binek: Yaya</span>
+      <span class="tag-pill" id="tag-guild">Lonca: Yok</span>
+      <span class="tag-pill" id="tag-status" style="display:none; border-color:#ff5252; color:#ff8a8a;"></span>
+      <span class="tag-pill" id="tag-sound" onclick="toggleSound()" style="cursor:pointer; border-color:#ffd54f;">Ses: Açık</span>
       <span class="tag-pill" id="tag-device" onclick="cycleDeviceMode()" style="cursor:pointer; border-color:#69f0ae; color:#69f0ae;">Mod: PC</span>
       <span class="tag-pill" onclick="logoutAccount()" style="cursor:pointer; border-color:#ff8a8a; color:#ff8a8a;">Çıkış</span>
     </div>
@@ -877,6 +881,7 @@
   <!-- HEDEF HUD -->
   <div id="target-hud">
     <div id="target-name"></div>
+    <div id="target-sub"></div>
     <div id="target-hp-bg"><div id="target-hp-bar" style="width:100%;"></div></div>
   </div>
 
@@ -975,6 +980,7 @@
     <button class="dock-btn" onclick="openWindow('win-shop')">Satıcı & Pazar</button>
     <button class="dock-btn" onclick="openWindow('win-biologist')">Biyolog</button>
     <button class="dock-btn" onclick="openWindow('win-alchemy')">Simya & Pet</button>
+    <button class="dock-btn" onclick="openWindow('win-guild')">Lonca & Grup</button>
     <button class="dock-btn" onclick="openWindow('win-portal')">Işınlayıcı</button>
   </div>
 
@@ -1000,9 +1006,10 @@
 
       <div style="margin-top:10px; font-size:11.5px; color:#d6c5a3; line-height:1.6;">
         <div>Fiziksel Saldırı: <b id="stat-atk" style="color:#fff;">25</b> | Büyü/Skill Gücü: <b id="stat-matk" style="color:#8ce0ff;">25</b></div>
-        <div>Savunma: <b id="stat-def" style="color:#fff;">10</b> | Kaçınma (DEX): <b id="stat-eva" style="color:#fff;">5%</b></div>
+        <div>Savunma: <b id="stat-def" style="color:#fff;">10</b> | Bloklama / Kaçınma: <b id="stat-eva" style="color:#fff;">5%</b></div>
         <div>Kritik Şansı: <b id="stat-crit" style="color:#ffd54f;">5%</b> | Delici Şansı: <b id="stat-pierce" style="color:#ff8a8a;">5%</b></div>
-        <div>Canavarlara Karşı Güç: <b id="stat-mob" style="color:#7dff8a;">%0</b> | EXP Bonusu: <b id="stat-expb" style="color:#ffd54f;">%0</b></div>
+        <div>Yarı İnsan / Canavar Gücü: <b id="stat-mob" style="color:#7dff8a;">%0</b> | EXP Bonusu: <b id="stat-expb" style="color:#ffd54f;">%0</b></div>
+        <div>Zehirleme Şansı: <b id="stat-poison" style="color:#69f0ae;">%0</b> | Sersemletme Şansı: <b id="stat-stun" style="color:#ffd740;">%0</b></div>
       </div>
     </div>
   </div>
@@ -1077,6 +1084,11 @@
     <div class="win-body" id="alchemy-content"></div>
   </div>
 
+  <div class="mt2-window" id="win-guild">
+    <div class="win-header"><span>Lonca Yönetimi & Grup (Parti) Sistemi</span><span class="win-close" onclick="closeWindows()">X</span></div>
+    <div class="win-body" id="guild-content"></div>
+  </div>
+
   <div class="mt2-window" id="win-portal">
     <div class="win-header"><span>Evrenler ve Harita İlerleme Zinciri</span><span class="win-close" onclick="closeWindows()">X</span></div>
     <div class="win-body" id="portal-list"></div>
@@ -1086,88 +1098,159 @@
 <div id="tooltip"></div>
 
 <script>
+// ==================== 0. DOSYASIZ WEB AUDIO SES MOTORU ====================
+let audioCtx = null;
+let soundEnabled = true;
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const el = document.getElementById("tag-sound");
+  if (el) el.innerText = soundEnabled ? "Ses: Açık" : "Ses: Kapalı";
+}
+
+function playSfx(type) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === "hit") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(65, now + 0.08);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    } else if (type === "crit") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    } else if (type === "levelup") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(330, now);
+      osc.frequency.setValueAtTime(440, now + 0.09);
+      osc.frequency.setValueAtTime(660, now + 0.18);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    } else if (type === "upgrade_ok") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(784, now + 0.1);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } else if (type === "upgrade_fail") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.linearRampToValueAtTime(70, now + 0.25);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+  } catch (_) {}
+}
+
 // ==================== 1. EVRENLER VE HARİTA VERİLERİ ====================
 const UNIVERSES = [
   {
     id: 0, name: "1. Köy - Yongan", reqLvl: 1, reqKey: null,
     bg: "#2b3d22", grid: "#22311b", ambient: "rgba(180,220,140,0.04)",
     mobs: [
-      { name: "Aç Yabani Köpek", tier: 1, lvl: 2, hp: 90, atk: 7, def: 1, exp: 30, yang: [25, 55], color: "#8c6d46", size: 14 },
-      { name: "Aç Alfa Kurt", tier: 1, lvl: 5, hp: 180, atk: 14, def: 3, exp: 60, yang: [45, 90], color: "#6c757d", size: 16 },
-      { name: "Yaban Domuzu & Ayı", tier: 2, lvl: 10, hp: 420, atk: 26, def: 7, exp: 130, yang: [90, 170], color: "#5c3822", size: 19, mat: "ayi_safrasi" },
-      { name: "Beyaz Yeminli Elit", tier: 2, lvl: 15, hp: 750, atk: 40, def: 12, exp: 230, yang: [150, 280], color: "#d8dee9", size: 19, mat: "ayi_safrasi" },
-      { name: "Üzüntü / Dövüş Metini", tier: 3, lvl: 15, hp: 1400, atk: 0, def: 6, exp: 550, yang: [400, 800], color: "#6a1b9a", size: 28 },
-      { name: "Lykos / Tigris (BOSS)", tier: 4, lvl: 20, hp: 3200, atk: 75, def: 20, exp: 1600, yang: [1500, 2800], color: "#c62828", size: 32, dropKey: "key_1" }
+      { name: "Aç Yabani Köpek", tier: 1, behavior: "passive", lvl: 2, hp: 90, atk: 7, def: 1, exp: 30, yang: [25, 55], color: "#8c6d46", size: 14 },
+      { name: "Aç Alfa Kurt", tier: 1, behavior: "aggressive", aggroRange: 170, lvl: 5, hp: 180, atk: 14, def: 3, exp: 60, yang: [45, 90], color: "#6c757d", size: 16 },
+      { name: "Yaban Domuzu & Ayı", tier: 2, behavior: "aggressive", aggroRange: 185, lvl: 10, hp: 420, atk: 26, def: 7, exp: 130, yang: [90, 170], color: "#5c3822", size: 19, mat: "ayi_safrasi" },
+      { name: "Beyaz Yeminli Elit", tier: 2, behavior: "aggressive", aggroRange: 210, lvl: 15, hp: 750, atk: 40, def: 12, exp: 230, yang: [150, 280], color: "#d8dee9", size: 19, mat: "ayi_safrasi" },
+      { name: "Üzüntü / Dövüş Metini", tier: 3, behavior: "stone", lvl: 15, hp: 1400, atk: 0, def: 6, exp: 550, yang: [400, 800], color: "#6a1b9a", size: 28 },
+      { name: "Lykos / Tigris (BOSS)", tier: 4, behavior: "boss", aggroRange: 260, lvl: 20, hp: 3200, atk: 75, def: 20, exp: 1600, yang: [1500, 2800], color: "#c62828", size: 32, dropKey: "key_1" }
     ]
   },
   {
     id: 1, name: "2. Köy - Bakura", reqLvl: 20, reqKey: "key_1",
     bg: "#3b3c20", grid: "#303119", ambient: "rgba(230,210,120,0.05)",
     mobs: [
-      { name: "Yabani Uşak", tier: 1, lvl: 22, hp: 1300, atk: 65, def: 18, exp: 420, yang: [300, 550], color: "#795548", size: 17 },
-      { name: "Vahşi Uzman", tier: 2, lvl: 28, hp: 2400, atk: 98, def: 28, exp: 820, yang: [550, 950], color: "#2e7d32", size: 20, specialDrop: "dolunay", mat: "ork_disi" },
-      { name: "Siyah / Karanlık Metin", tier: 3, lvl: 30, hp: 4800, atk: 0, def: 18, exp: 2100, yang: [1400, 2500], color: "#311b92", size: 30 },
-      { name: "Vahşi Yüzbaşı (BOSS)", tier: 4, lvl: 35, hp: 9500, atk: 165, def: 45, exp: 5200, yang: [4000, 7500], color: "#b71c1c", size: 34, dropKey: "key_2" }
+      { name: "Yabani Uşak", tier: 1, behavior: "passive", lvl: 22, hp: 1300, atk: 65, def: 18, exp: 420, yang: [300, 550], color: "#795548", size: 17 },
+      { name: "Vahşi Uzman", tier: 2, behavior: "aggressive", aggroRange: 210, lvl: 28, hp: 2400, atk: 98, def: 28, exp: 820, yang: [550, 950], color: "#2e7d32", size: 20, specialDrop: "dolunay", mat: "ork_disi" },
+      { name: "Siyah / Karanlık Metin", tier: 3, behavior: "stone", lvl: 30, hp: 4800, atk: 0, def: 18, exp: 2100, yang: [1400, 2500], color: "#311b92", size: 30 },
+      { name: "Vahşi Yüzbaşı (BOSS)", tier: 4, behavior: "boss", aggroRange: 270, lvl: 35, hp: 9500, atk: 165, def: 45, exp: 5200, yang: [4000, 7500], color: "#b71c1c", size: 34, dropKey: "key_2" }
     ]
   },
   {
     id: 2, name: "Seungryong Vadisi", reqLvl: 35, reqKey: "key_2",
     bg: "#21382c", grid: "#192b22", ambient: "rgba(100,220,170,0.05)",
     mobs: [
-      { name: "Elit Ork Gözcüsü", tier: 1, lvl: 38, hp: 3600, atk: 145, def: 40, exp: 1350, yang: [900, 1600], color: "#388e3c", size: 20 },
-      { name: "Siyah Ork", tier: 2, lvl: 44, hp: 6200, atk: 210, def: 60, exp: 2600, yang: [1600, 2800], color: "#1b5e20", size: 23, mat: "ork_disi" },
-      { name: "Gölge Metini", tier: 3, lvl: 45, hp: 12000, atk: 0, def: 35, exp: 5800, yang: [3500, 6000], color: "#4a148c", size: 32 },
-      { name: "Ork Reisi (BOSS)", tier: 4, lvl: 50, hp: 22000, atk: 320, def: 85, exp: 14000, yang: [10000, 18000], color: "#d32f2f", size: 36, dropKey: "key_3" }
+      { name: "Elit Ork Gözcüsü", tier: 1, behavior: "aggressive", aggroRange: 190, lvl: 38, hp: 3600, atk: 145, def: 40, exp: 1350, yang: [900, 1600], color: "#388e3c", size: 20 },
+      { name: "Siyah Ork", tier: 2, behavior: "aggressive", aggroRange: 220, lvl: 44, hp: 6200, atk: 210, def: 60, exp: 2600, yang: [1600, 2800], color: "#1b5e20", size: 23, mat: "ork_disi" },
+      { name: "Gölge Metini", tier: 3, behavior: "stone", lvl: 45, hp: 12000, atk: 0, def: 35, exp: 5800, yang: [3500, 6000], color: "#4a148c", size: 32 },
+      { name: "Ork Reisi (BOSS)", tier: 4, behavior: "boss", aggroRange: 280, lvl: 50, hp: 22000, atk: 320, def: 85, exp: 14000, yang: [10000, 18000], color: "#d32f2f", size: 36, dropKey: "key_3" }
     ]
   },
   {
     id: 3, name: "Örümcek Zindanı 1. & 2. Kat", reqLvl: 50, reqKey: "key_3",
     bg: "#36271c", grid: "#291d14", ambient: "rgba(220,160,90,0.06)",
     mobs: [
-      { name: "Zehirli Örümcek", tier: 1, lvl: 54, hp: 8500, atk: 280, def: 75, exp: 3800, yang: [2800, 4800], color: "#6d4c41", size: 20 },
-      { name: "Pençe Örümceği", tier: 2, lvl: 64, hp: 14500, atk: 390, def: 105, exp: 6800, yang: [5000, 8500], color: "#4e342e", size: 23, mat: "seytan_hatirasi" },
-      { name: "Ölüm Metini", tier: 3, lvl: 65, hp: 24000, atk: 0, def: 55, exp: 12500, yang: [8000, 14000], color: "#880e4f", size: 34 },
-      { name: "Örümcek Barones (BOSS)", tier: 4, lvl: 75, hp: 48000, atk: 540, def: 140, exp: 32000, yang: [22000, 38000], color: "#ad1457", size: 38, dropKey: "key_4" }
+      { name: "Zehirli Örümcek", tier: 1, behavior: "aggressive", aggroRange: 210, canPoison: true, lvl: 54, hp: 8500, atk: 280, def: 75, exp: 3800, yang: [2800, 4800], color: "#6d4c41", size: 20 },
+      { name: "Pençe Örümceği", tier: 2, behavior: "aggressive", aggroRange: 230, lvl: 64, hp: 14500, atk: 390, def: 105, exp: 6800, yang: [5000, 8500], color: "#4e342e", size: 23, mat: "seytan_hatirasi" },
+      { name: "Ölüm Metini", tier: 3, behavior: "stone", lvl: 65, hp: 24000, atk: 0, def: 55, exp: 12500, yang: [8000, 14000], color: "#880e4f", size: 34 },
+      { name: "Örümcek Barones (BOSS)", tier: 4, behavior: "boss", aggroRange: 300, canPoison: true, lvl: 75, hp: 48000, atk: 540, def: 140, exp: 32000, yang: [22000, 38000], color: "#ad1457", size: 38, dropKey: "key_4" }
     ]
   },
   {
     id: 4, name: "Şeytan Kulesi (9 Katlı Zindan)", reqLvl: 40, reqKey: "key_2", isTower: true,
     bg: "#1f1c26", grid: "#16141c", ambient: "rgba(150,120,255,0.06)",
     mobs: [
-      { name: "Şeytan Askeri", tier: 1, lvl: 52, hp: 9000, atk: 300, def: 80, exp: 4000, yang: [2500, 4500], color: "#546e7a", size: 20 },
-      { name: "Vahşi Şeytan Okçusu", tier: 2, lvl: 60, hp: 15000, atk: 410, def: 110, exp: 7000, yang: [4500, 7500], color: "#37474f", size: 22, mat: "seytan_hatirasi" },
-      { name: "Dayanıklılık Metini (Kat Görevi)", tier: 3, lvl: 65, hp: 22000, atk: 0, def: 50, exp: 11000, yang: [7000, 12000], color: "#4527a0", size: 33 },
-      { name: "Lusifer / Azrail (9. Kat BOSS)", tier: 4, lvl: 75, hp: 65000, atk: 650, def: 165, exp: 45000, yang: [30000, 55000], color: "#6a1b9a", size: 40, dropKey: "key_5" }
+      { name: "Şeytan Askeri", tier: 1, behavior: "aggressive", aggroRange: 220, lvl: 52, hp: 9000, atk: 300, def: 80, exp: 4000, yang: [2500, 4500], color: "#546e7a", size: 20 },
+      { name: "Vahşi Şeytan Okçusu", tier: 2, behavior: "aggressive", aggroRange: 250, lvl: 60, hp: 15000, atk: 410, def: 110, exp: 7000, yang: [4500, 7500], color: "#37474f", size: 22, mat: "seytan_hatirasi" },
+      { name: "Dayanıklılık Metini (Kat Görevi)", tier: 3, behavior: "stone", lvl: 65, hp: 22000, atk: 0, def: 50, exp: 11000, yang: [7000, 12000], color: "#4527a0", size: 33 },
+      { name: "Lusifer / Azrail (9. Kat BOSS)", tier: 4, behavior: "boss", aggroRange: 320, lvl: 75, hp: 65000, atk: 650, def: 165, exp: 45000, yang: [30000, 55000], color: "#6a1b9a", size: 40, dropKey: "key_5" }
     ]
   },
   {
     id: 5, name: "Sürgün Mağarası 1. & 2. Kat", reqLvl: 75, reqKey: "key_4",
     bg: "#172b38", grid: "#112029", ambient: "rgba(100,200,255,0.08)",
     mobs: [
-      { name: "Setaou Savaşçısı", tier: 1, lvl: 80, hp: 24000, atk: 580, def: 150, exp: 12000, yang: [8000, 14000], color: "#0277bd", size: 22 },
-      { name: "Yeraltı Buz Golemi", tier: 2, lvl: 86, hp: 38000, atk: 740, def: 195, exp: 19500, yang: [13000, 22000], color: "#4fc3f7", size: 25, mat: "inci" },
-      { name: "Güçlü Buz Cadısı (Ara Boss)", tier: 3, lvl: 89, hp: 75000, atk: 920, def: 230, exp: 42000, yang: [28000, 45000], color: "#00bcd4", size: 32 },
-      { name: "Mavi Ejderha Beran-Setaou", tier: 4, lvl: 95, hp: 140000, atk: 1250, def: 310, exp: 95000, yang: [65000, 110000], color: "#01579b", size: 44, dropKey: "key_6" }
+      { name: "Setaou Savaşçısı", tier: 1, behavior: "aggressive", aggroRange: 230, lvl: 80, hp: 24000, atk: 580, def: 150, exp: 12000, yang: [8000, 14000], color: "#0277bd", size: 22 },
+      { name: "Yeraltı Buz Golemi", tier: 2, behavior: "aggressive", aggroRange: 240, lvl: 86, hp: 38000, atk: 740, def: 195, exp: 19500, yang: [13000, 22000], color: "#4fc3f7", size: 25, mat: "inci" },
+      { name: "Güçlü Buz Cadısı (Ara Boss)", tier: 3, behavior: "boss", aggroRange: 280, lvl: 89, hp: 75000, atk: 920, def: 230, exp: 42000, yang: [28000, 45000], color: "#00bcd4", size: 32 },
+      { name: "Mavi Ejderha Beran-Setaou", tier: 4, behavior: "boss", aggroRange: 340, lvl: 95, hp: 140000, atk: 1250, def: 310, exp: 95000, yang: [65000, 110000], color: "#01579b", size: 44, dropKey: "key_6" }
     ]
   },
   {
     id: 6, name: "Büyülü Orman & Razadör / Nemere", reqLvl: 95, reqKey: "key_6",
     bg: "#1b3326", grid: "#13261c", ambient: "rgba(120,255,180,0.07)",
     mobs: [
-      { name: "En-Tai Savaşçısı", tier: 1, lvl: 100, hp: 55000, atk: 1150, def: 280, exp: 28000, yang: [18000, 30000], color: "#2e7d32", size: 23 },
-      { name: "Alev & Buz Muhafızı", tier: 2, lvl: 108, hp: 85000, atk: 1450, def: 350, exp: 45000, yang: [28000, 48000], color: "#ef6c00", size: 26, mat: "inci" },
-      { name: "Orman Metini", tier: 3, lvl: 112, hp: 150000, atk: 0, def: 220, exp: 85000, yang: [50000, 85000], color: "#00897b", size: 36 },
-      { name: "Jotun Thrym / Razadör / Nemere", tier: 4, lvl: 120, hp: 320000, atk: 2100, def: 480, exp: 220000, yang: [140000, 240000], color: "#d84315", size: 46, dropKey: "key_yohara" }
+      { name: "En-Tai Savaşçısı", tier: 1, behavior: "aggressive", aggroRange: 240, lvl: 100, hp: 55000, atk: 1150, def: 280, exp: 28000, yang: [18000, 30000], color: "#2e7d32", size: 23 },
+      { name: "Alev & Buz Muhafızı", tier: 2, behavior: "aggressive", aggroRange: 260, lvl: 108, hp: 85000, atk: 1450, def: 350, exp: 45000, yang: [28000, 48000], color: "#ef6c00", size: 26, mat: "inci" },
+      { name: "Orman Metini", tier: 3, behavior: "stone", lvl: 112, hp: 150000, atk: 0, def: 220, exp: 85000, yang: [50000, 85000], color: "#00897b", size: 36 },
+      { name: "Jotun Thrym / Razadör / Nemere", tier: 4, behavior: "boss", aggroRange: 350, lvl: 120, hp: 320000, atk: 2100, def: 480, exp: 220000, yang: [140000, 240000], color: "#d84315", size: 46, dropKey: "key_yohara" }
     ]
   },
   {
     id: 7, name: "Yohara Kıtası (Şampiyon Evreni)", reqLvl: 120, reqKey: "key_yohara", isYohara: true,
     bg: "#2b1629", grid: "#1f0f1e", ambient: "rgba(255,100,200,0.08)",
     mobs: [
-      { name: "SungMa Trol Savaşçısı", tier: 1, lvl: 125, hp: 160000, atk: 2400, def: 550, exp: 45000, yang: [35000, 60000], color: "#8e24aa", size: 24 },
-      { name: "Karanlık Ejderha Nöbetçisi", tier: 2, lvl: 135, hp: 280000, atk: 3200, def: 720, exp: 80000, yang: [60000, 100000], color: "#5e35b1", size: 27, mat: "inci" },
-      { name: "SungMa Lanet Metini", tier: 3, lvl: 140, hp: 480000, atk: 0, def: 450, exp: 160000, yang: [110000, 190000], color: "#c2185b", size: 38 },
-      { name: "Kuzey Rüzgarı Ejderhası ALASTOR", tier: 4, lvl: 150, hp: 950000, atk: 4600, def: 980, exp: 450000, yang: [300000, 500000], color: "#ff1744", size: 50 }
+      { name: "SungMa Trol Savaşçısı", tier: 1, behavior: "aggressive", aggroRange: 250, lvl: 125, hp: 160000, atk: 2400, def: 550, exp: 45000, yang: [35000, 60000], color: "#8e24aa", size: 24 },
+      { name: "Karanlık Ejderha Nöbetçisi", tier: 2, behavior: "aggressive", aggroRange: 270, lvl: 135, hp: 280000, atk: 3200, def: 720, exp: 80000, yang: [60000, 100000], color: "#5e35b1", size: 27, mat: "inci" },
+      { name: "SungMa Lanet Metini", tier: 3, behavior: "stone", lvl: 140, hp: 480000, atk: 0, def: 450, exp: 160000, yang: [110000, 190000], color: "#c2185b", size: 38 },
+      { name: "Kuzey Rüzgarı Ejderhası ALASTOR", tier: 4, behavior: "boss", aggroRange: 380, lvl: 150, hp: 950000, atk: 4600, def: 980, exp: 450000, yang: [300000, 500000], color: "#ff1744", size: 50 }
     ]
   }
 ];
@@ -1316,6 +1399,8 @@ function createFreshPlayerState(charName, empire, charClass) {
       { name: "Ağır Darbe", lvl: 1, cd: 0, maxCd: 360, sp: 50 }
     ],
     buffTimer: 0,
+    stunTimer: 0,
+    poisonTimer: 0,
     munzeviActive: false,
     karma: 0,
     yang: 0,
@@ -1335,6 +1420,8 @@ function createFreshPlayerState(charName, empire, charClass) {
     biologistCount: 0,
     biologistBonuses: { spd: 0, atkPct: 0, def: 0 },
     alchemy: { yakut: 0, elmas: 0, yesim: 0, safir: 0, grena: 0, oniks: 0 },
+    guild: null,
+    partyActive: false,
     petLvl: 1,
     petExp: 0,
     equipment: {
@@ -1495,10 +1582,12 @@ let entities = [];
 let drops = [];
 let particles = [];
 let floatingTexts = [];
+let mapPortals = [];
 let targetEntity = null;
 let autoAttack = false;
 let smithTab = "plus";
 let shopTab = "npc";
+let portalCooldown = 0;
 
 const ONLINE_CHANNEL = "BALPUZ2_ONLINE_SYNC_V1";
 const bcChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(ONLINE_CHANNEL) : null;
@@ -1528,6 +1617,7 @@ function broadcastPresence(force = false) {
     charClass: player.charClass,
     lvl: player.lvl,
     champLvl: player.champLvl,
+    guildName: player.guild ? player.guild.name : null,
     mapId: currentMap,
     towerFloor: player.towerFloor,
     x: player.x,
@@ -1619,7 +1709,7 @@ function updateOnlineUI() {
   for (const [, p] of remotePlayers.entries()) {
     const same = p.mapId === currentMap;
     html += `<div style="padding:3px 0; border-bottom:1px solid #222; color:${same ? '#69f0ae' : '#bbb'};">
-      <b>${escapeHtml(p.name)}</b> (Lv.${p.lvl} ${p.empire})<br>
+      <b>${escapeHtml(p.name)}</b> ${p.guildName ? `[${escapeHtml(p.guildName)}]` : ""} (Lv.${p.lvl} ${p.empire})<br>
       <span style="font-size:10px; color:#999;">${UNIVERSES[p.mapId]?.name || ""}</span>
     </div>`;
   }
@@ -1637,10 +1727,11 @@ function sendChatMessage() {
   const text = inp.value.trim();
   if (!text) return;
   inp.value = "";
-  addChat(`[${player.empire}] ${player.name}: ${text}`, "msg-online");
+  const gTag = player.guild ? `[${player.guild.name}] ` : "";
+  addChat(`[${player.empire}] ${gTag}${player.name}: ${text}`, "msg-online");
   sendOnlinePayload({
     kind: "chat",
-    name: player.name,
+    name: gTag + player.name,
     empire: player.empire,
     text
   });
@@ -1678,6 +1769,8 @@ function selectClass(el) {
 
 function launchWithPlayerData(playerData, isNewAccount) {
   player = playerData;
+  player.stunTimer = 0;
+  player.poisonTimer = 0;
   applyDeviceMode(deviceMode);
   document.getElementById("login-screen").style.display = "none";
   document.getElementById("game-container").style.display = "block";
@@ -1715,7 +1808,7 @@ function resizeCanvas() {
 
 // ==================== STATÜ, BONUS VE EKİPMAN HESAPLAMALARI ====================
 function getEquipBonuses() {
-  let b = { atk: 0, def: 0, hp: 0, crit: 0, pierce: 0, mob: 0, exp: 0, avgDmg: 0, spd: 0 };
+  let b = { atk: 0, def: 0, hp: 0, crit: 0, pierce: 0, mob: 0, exp: 0, avgDmg: 0, spd: 0, poison: 0, stun: 0, block: 0, hpAbsorb: 0 };
   ["weapon", "armor", "helmet", "accessory", "sash", "pet"].forEach(slot => {
     const eq = player.equipment[slot];
     if (!eq) return;
@@ -1740,6 +1833,11 @@ function getEquipBonuses() {
       if (ef.type === "avg") b.avgDmg += ef.val;
       if (ef.type === "mob") b.mob += ef.val;
       if (ef.type === "exp") b.exp += ef.val;
+      if (ef.type === "poison") b.poison += ef.val;
+      if (ef.type === "stun") b.stun += ef.val;
+      if (ef.type === "block") b.block += ef.val;
+      if (ef.type === "hpAbsorb") b.hpAbsorb += ef.val;
+      if (ef.type === "spd") b.spd += ef.val;
     });
 
     (eq.stones || []).forEach(st => {
@@ -1757,9 +1855,15 @@ function getEquipBonuses() {
   b.hp += player.alchemy.yesim * 450;
   b.crit += player.alchemy.elmas * 3;
   b.mob += player.alchemy.grena * 4;
+  b.block += player.alchemy.safir * 3;
 
   b.def += player.biologistBonuses.def;
   b.spd += player.biologistBonuses.spd;
+
+  if (player.guild) {
+    b.exp += player.guild.lvl * 3;
+    b.mob += player.guild.lvl * 2;
+  }
 
   return b;
 }
@@ -1790,7 +1894,9 @@ function recalcStats(fullHeal = false) {
   const def = getTotalDefense();
   const crit = Math.min(85, 5 + Math.floor(player.dex * 0.7) + eb.crit);
   const pierce = Math.min(75, 5 + (player.charClass === "Lycan" ? 12 : 0) + eb.pierce);
-  const eva = Math.min(50, Math.floor(player.dex * 0.6));
+  const eva = Math.min(60, Math.floor(player.dex * 0.6) + eb.block);
+  const poisonChance = Math.min(45, (player.charClass === "Ninja" ? 8 : 0) + eb.poison);
+  const stunChance = Math.min(35, (player.charClass === "Savaşçı" ? 5 : 0) + eb.stun);
 
   document.getElementById("stat-atk").innerText = pAtk;
   document.getElementById("stat-matk").innerText = mAtk;
@@ -1799,7 +1905,9 @@ function recalcStats(fullHeal = false) {
   document.getElementById("stat-crit").innerText = `${crit}%`;
   document.getElementById("stat-pierce").innerText = `${pierce}%`;
   document.getElementById("stat-mob").innerText = `%${eb.mob}`;
-  document.getElementById("stat-expb").innerText = `%${eb.exp + (player.empire === "Chunjo" ? 10 : 0)}`;
+  document.getElementById("stat-expb").innerText = `%${eb.exp + (player.empire === "Chunjo" ? 10 : 0) + (player.partyActive ? 15 : 0)}`;
+  document.getElementById("stat-poison").innerText = `%${poisonChance}`;
+  document.getElementById("stat-stun").innerText = `%${stunChance}`;
 
   document.getElementById("stat-points").innerText = player.statPoints;
   document.getElementById("val-vit").innerText = player.vit;
@@ -1899,10 +2007,38 @@ function checkDoctrineUnlock() {
   }
 }
 
-// ==================== HARİTA, PORTAL VE ŞEYTAN KULESİ ====================
+// ==================== HARİTA, PORTAL GEÇİTLERİ VE ŞEYTAN KULESİ ====================
+function buildMapPortals(idx) {
+  mapPortals = [];
+  if (idx > 0) {
+    mapPortals.push({
+      x: 220, y: 1100, r: 44,
+      targetMap: idx - 1,
+      label: `◀ ${UNIVERSES[idx - 1].name}`
+    });
+  }
+  if (idx < UNIVERSES.length - 1) {
+    const nextU = UNIVERSES[idx + 1];
+    mapPortals.push({
+      x: 1980, y: 1100, r: 44,
+      targetMap: idx + 1,
+      label: `${nextU.name} ▶`
+    });
+  }
+}
+
+function isMapUnlocked(idx) {
+  const u = UNIVERSES[idx];
+  if (!u) return false;
+  const hasLvl = player.lvl >= u.reqLvl;
+  const hasKey = !u.reqKey || player.unlockedKeys.includes(u.reqKey);
+  return hasLvl && hasKey;
+}
+
 function loadMap(idx, preservePos = false) {
   currentMap = idx;
   player.currentMap = idx;
+  portalCooldown = 120;
   const u = UNIVERSES[idx];
   if (!preservePos) {
     player.x = 1100;
@@ -1921,6 +2057,7 @@ function loadMap(idx, preservePos = false) {
     document.getElementById("btn-tower-next").style.display = "none";
   }
 
+  buildMapPortals(idx);
   spawnEntitiesForMap();
   closeWindows();
   updateOnlineUI();
@@ -1989,12 +2126,15 @@ function createEntity(tpl, mult, isCornerBoss) {
     aggro: false,
     atkCd: 0,
     bleedTimer: 0,
+    poisonTimer: 0,
+    stunTimer: 0,
     lastMetinWave: 1.0
   });
 }
 
-// ==================== SAVAŞ, SKİLLER VE AT SİSTEMİ ====================
+// ==================== SAVAŞ, DURUM EFEKTLERİ, SKİLLER VE AT SİSTEMİ ====================
 function performAttack() {
+  if (player.stunTimer > 0) return;
   if (player.attackCd > 0) return;
 
   if (player.mounted && player.horseTier === 1) {
@@ -2033,6 +2173,8 @@ function dealDamage(ent, mult, isSkill) {
 
   const critChance = 5 + Math.floor(player.dex * 0.7) + eb.crit;
   const pierceChance = 5 + (player.charClass === "Lycan" ? 12 : 0) + eb.pierce;
+  const poisonChance = (player.charClass === "Ninja" ? 8 : 0) + eb.poison;
+  const stunChance = (player.charClass === "Savaşçı" ? 5 : 0) + eb.stun;
 
   const isCrit = Math.random() * 100 < critChance;
   const isPierce = Math.random() * 100 < pierceChance;
@@ -2044,13 +2186,24 @@ function dealDamage(ent, mult, isSkill) {
   ent.hp -= dmg;
   if (ent.tier !== 3) ent.aggro = true;
 
-  if (player.doctrine === "Büyülü Silah Sura" && player.buffTimer > 0) {
-    const steal = Math.floor(dmg * 0.12);
-    player.hp = Math.min(player.maxHp, player.hp + steal);
+  playSfx(isCrit ? "crit" : "hit");
+
+  if ((player.doctrine === "Büyülü Silah Sura" && player.buffTimer > 0) || eb.hpAbsorb > 0) {
+    const pct = (player.doctrine === "Büyülü Silah Sura" && player.buffTimer > 0 ? 0.12 : 0) + (eb.hpAbsorb / 100);
+    const steal = Math.floor(dmg * pct);
+    if (steal > 0) player.hp = Math.min(player.maxHp, player.hp + steal);
   }
 
   if (player.charClass === "Lycan" && Math.random() < 0.30) {
     ent.bleedTimer = 180;
+  }
+  if (ent.tier !== 3 && Math.random() * 100 < poisonChance) {
+    ent.poisonTimer = 240;
+    addFloatingText(ent.x, ent.y - ent.size - 24, "ZEHİRLENDİ!", "#69f0ae");
+  }
+  if (ent.tier !== 3 && Math.random() * 100 < stunChance) {
+    ent.stunTimer = 120;
+    addFloatingText(ent.x, ent.y - ent.size - 34, "SERSEMLEDİ!", "#ffd740");
   }
 
   spawnHitParticles(ent.x, ent.y, isCrit ? "#ffd740" : (isSkill ? "#40c4ff" : "#ffffff"));
@@ -2072,7 +2225,7 @@ function dealDamage(ent, mult, isSkill) {
           hp: guardTpl.hp, maxHp: guardTpl.hp,
           x: ent.x + (Math.random() * 80 - 40),
           y: ent.y + (Math.random() * 80 - 40),
-          aggro: true, atkCd: 0, bleedTimer: 0
+          aggro: true, atkCd: 0, bleedTimer: 0, poisonTimer: 0, stunTimer: 0
         });
       }
     }
@@ -2082,6 +2235,10 @@ function dealDamage(ent, mult, isSkill) {
 }
 
 function useSkill(idx) {
+  if (player.stunTimer > 0) {
+    addChat("Sersemlemiş durumdayken beceri kullanamazsın!", "msg-dmg");
+    return;
+  }
   if (idx === 3) {
     toggleMount();
     return;
@@ -2102,6 +2259,7 @@ function useSkill(idx) {
     if (player.doctrine === "İyileştirme Şaman") {
       const heal = Math.floor(player.maxHp * (0.35 + sk.lvl * 0.02));
       player.hp = Math.min(player.maxHp, player.hp + heal);
+      player.poisonTimer = 0;
       addFloatingText(player.x, player.y - 30, `+${heal} İYİLEŞTİRME!`, "#69f0ae");
     } else {
       addFloatingText(player.x, player.y - 30, `${sk.name.toUpperCase()}!`, "#ffab40");
@@ -2111,7 +2269,8 @@ function useSkill(idx) {
     sk.cd = 320;
     addFloatingText(player.x, player.y - 30, sk.name, "#40c4ff");
     entities.slice().forEach(ent => {
-      if (Math.hypot(ent.x - player.x, ent.y - player.y) <= 150) {
+      if (Math.hypot(ent.x - player.x, ent.y - player.y) <= 155) {
+        if (ent.tier !== 3 && Math.random() < 0.35) ent.stunTimer = 90;
         dealDamage(ent, 1.85 * rankBonus, true);
       }
     });
@@ -2123,6 +2282,9 @@ function useSkill(idx) {
       return;
     }
     sk.cd = 400;
+    if (targetEntity.tier !== 3 && Math.random() < 0.45) {
+      targetEntity.poisonTimer = 240;
+    }
     dealDamage(targetEntity, 2.5 * rankBonus, true);
   }
 }
@@ -2151,7 +2313,8 @@ function killEntity(ent) {
   }
 
   const eb = getEquipBonuses();
-  let expMult = 1 + (eb.exp / 100) + (player.empire === "Chunjo" ? 0.10 : 0);
+  const partyMult = player.partyActive ? (1.15 + getSameMapOnlinePlayers().length * 0.05) : 1.0;
+  let expMult = (1 + (eb.exp / 100) + (player.empire === "Chunjo" ? 0.10 : 0)) * partyMult;
   const gainedExp = Math.floor(ent.exp * expMult);
   gainExp(gainedExp);
 
@@ -2201,7 +2364,7 @@ function killEntity(ent) {
     }
     if (ent.dropKey && !player.unlockedKeys.includes(ent.dropKey)) {
       player.unlockedKeys.push(ent.dropKey);
-      addChat(`BOSS ANAHTARI KAZANILDI! Yeni evrenin kapısı Işınlayıcıda açıldı!`, "msg-rare");
+      addChat(`BOSS ANAHTARI KAZANILDI! Yeni evrenin kapısı ve harita geçidi açıldı!`, "msg-rare");
     }
   }
 
@@ -2252,6 +2415,7 @@ function gainExp(amount) {
       player.statPoints += 3;
       player.skillPoints += 1;
       recalcStats(true);
+      playSfx("levelup");
       addFloatingText(player.x, player.y - 45, "SEVİYE ATLADIN!", "#69f0ae");
       addChat(`Seviye ${player.lvl} oldun! (+3 Statü, +1 Beceri Puanı)`, "msg-sys");
       checkDoctrineUnlock();
@@ -2266,6 +2430,7 @@ function gainExp(amount) {
       player.maxChampExp = Math.floor(player.maxChampExp * 1.45);
       player.champPoints += 2;
       recalcStats(true);
+      playSfx("levelup");
       addChat(`Şampiyon Seviyesi ${player.champLvl} oldun! (+2 SungMa İradesi Puanı)`, "msg-rare");
     }
   }
@@ -2357,8 +2522,10 @@ function clickInventoryItem(idx) {
       player.munzeviActive = false;
       if (Math.random() <= chance) {
         mSkill.lvl++;
+        playSfx("upgrade_ok");
         addChat(`Beceri Kitabı başarıyla okundu! ${mSkill.name} -> ${getSkillRankLabel(mSkill.lvl)}`, "msg-drop");
       } else {
+        playSfx("upgrade_fail");
         addChat("Beceri Kitabı okuma başarısız oldu! ('Konsantrasyonum bozuldu...')", "msg-dmg");
       }
     } else if (it.id === "ruh_tasi") {
@@ -2373,8 +2540,10 @@ function clickInventoryItem(idx) {
       player.munzeviActive = false;
       if (Math.random() <= chance) {
         gSkill.lvl++;
+        playSfx("upgrade_ok");
         addChat(`Ruh Taşı başarılı! ${gSkill.name} -> ${getSkillRankLabel(gSkill.lvl)} (Derece -1500)`, "msg-rare");
       } else {
+        playSfx("upgrade_fail");
         addChat("Ruh Taşı okuma başarısız oldu! (Derece puanı -1500 düştü)", "msg-dmg");
       }
     } else if (it.id === "cor_draconis") {
@@ -2383,12 +2552,14 @@ function clickInventoryItem(idx) {
       const st = stones[Math.floor(Math.random() * stones.length)];
       player.alchemy[st] = Math.min(6, player.alchemy[st] + 1);
       recalcStats(false);
+      playSfx("upgrade_ok");
       addChat(`Cor Draconis açıldı! ${st.toUpperCase()} Ejderha Taşı +${player.alchemy[st]} seviyesine yükseldi!`, "msg-rare");
     } else if (it.id === "sandik") {
       consumeInv(idx);
       const loot = ["ruh_tasi", "buyulu_metal", "kutsama_kuresi", "zehir", "siyah_celik", "inci"];
       const win = loot[Math.floor(Math.random() * loot.length)];
       addItem(win, 0, 1);
+      playSfx("upgrade_ok");
       addChat(`Sandıktan çıkan ödül: ${ITEM_DB[win].name}!`, "msg-rare");
     }
     renderInventory();
@@ -2448,7 +2619,7 @@ function convertYangToWon() {
   addChat("100.000.000 Yang -> 1 Won'a dönüştürüldü!", "msg-sys");
 }
 
-// ==================== DEMİRCİ (+ BASMA), EFSUN VE ZİHİN TAŞLARI ====================
+// ==================== DEMİRCİ (+ BASMA), EŞYA TÜRÜNE ÖZEL EFSUN VE ZİHİN TAŞLARI ====================
 function setSmithTab(t) {
   smithTab = t;
   renderSmith();
@@ -2559,8 +2730,10 @@ function doUpgrade(src, key) {
 
   if (Math.random() * 100 <= rate) {
     item.plus++;
+    playSfx("upgrade_ok");
     addChat(`Demirci: Başardın! ${db.name} +${item.plus} oldu!`, "msg-drop");
   } else {
+    playSfx("upgrade_fail");
     const metalIdx = player.inventory.findIndex(i => i.id === "buyulu_metal");
     const kutsamaIdx = player.inventory.findIndex(i => i.id === "kutsama");
 
@@ -2585,20 +2758,44 @@ function doUpgrade(src, key) {
   saveCurrentAccountProgress();
 }
 
-function generateRandomEfsun() {
-  const pool = [
-    { type: "hp", label: "Maksimum HP +2000", val: 2000 },
-    { type: "crit", label: "Kritik Vuruş Şansı +%10", val: 10 },
-    { type: "pierce", label: "Delici Vuruş Şansı +%10", val: 10 },
-    { type: "mob", label: "Canavarlara Karşı Güç +%20", val: 20 },
-    { type: "exp", label: "EXP Bonus Şansı +%20", val: 20 }
-  ];
-  return pool[Math.floor(Math.random() * pool.length)];
+function generateRandomEfsun(itemType) {
+  const pools = {
+    weapon: [
+      { type: "crit", label: "Kritik Vuruş Şansı +%10", val: 10 },
+      { type: "pierce", label: "Delici Vuruş Şansı +%10", val: 10 },
+      { type: "mob", label: "Yarı İnsan / Canavar Gücü +%20", val: 20 },
+      { type: "poison", label: "Zehirleme Değişimi +%8", val: 8 },
+      { type: "stun", label: "Sersemletme Şansı +%8", val: 8 }
+    ],
+    armor: [
+      { type: "hp", label: "Maksimum HP +2000", val: 2000 },
+      { type: "hpAbsorb", label: "Hasar HP Tarafından Emilecek +%10", val: 10 },
+      { type: "block", label: "Yakın Dövüş Saldırı Bloklama +%15", val: 15 },
+      { type: "spd", label: "Büyü / Hareket Hızı +%15", val: 15 },
+      { type: "mob", label: "Canavarlara Karşı Direnç & Güç +%15", val: 15 }
+    ],
+    helmet: [
+      { type: "poison", label: "Zehirleme Değişimi +%8", val: 8 },
+      { type: "mob", label: "Yarı İnsanlara Karşı Güç +%15", val: 15 },
+      { type: "block", label: "Oklardan Korunma / Bloklama +%12", val: 12 },
+      { type: "hp", label: "Maksimum HP +1500", val: 1500 }
+    ],
+    accessory: [
+      { type: "hp", label: "Maksimum HP +2000", val: 2000 },
+      { type: "crit", label: "Kritik Vuruş Şansı +%10", val: 10 },
+      { type: "pierce", label: "Delici Vuruş Şansı +%10", val: 10 },
+      { type: "exp", label: "EXP Bonus Şansı +%20", val: 20 },
+      { type: "stun", label: "Sersemletme Şansı +%8", val: 8 }
+    ]
+  };
+  const selectedPool = pools[itemType] || pools.accessory;
+  return selectedPool[Math.floor(Math.random() * selectedPool.length)];
 }
 
 function doEfsun(src, key, mode) {
   const item = src === "eq" ? player.equipment[key] : player.inventory[parseInt(key)];
   if (!item) return;
+  const db = ITEM_DB[item.id];
 
   if (mode === "add") {
     if (item.efsun.length >= 5) return addChat("Bu eşya zaten maksimum 5 efsuna sahip!", "msg-info");
@@ -2606,13 +2803,13 @@ function doEfsun(src, key, mode) {
       const idx = player.inventory.findIndex(i => i.id === "arttirma");
       if (idx === -1) return addChat("Çantada Arttırma Kağıdı yok!", "msg-dmg");
       consumeInv(idx);
-      item.efsun.push(generateRandomEfsun());
-      addChat("Eşyaya yeni bir efsun eklendi!", "msg-drop");
+      item.efsun.push(generateRandomEfsun(db.type));
+      addChat("Eşyaya türüne uygun yeni bir efsun eklendi!", "msg-drop");
     } else {
       const idx = player.inventory.findIndex(i => i.id === "kutsama_kuresi");
       if (idx === -1) return addChat("5. efsun için Kutsama Küresi gerekli!", "msg-dmg");
       consumeInv(idx);
-      item.efsun.push(generateRandomEfsun());
+      item.efsun.push(generateRandomEfsun(db.type));
       addChat("Kutsama Küresi ile 5. efsun açıldı!", "msg-rare");
     }
   } else {
@@ -2628,7 +2825,7 @@ function doEfsun(src, key, mode) {
       item.efsun.push({ type: "avg", label: `Ortalama Zarar +%${newAvg}`, val: newAvg });
     }
     while (item.efsun.length < count) {
-      item.efsun.push(generateRandomEfsun());
+      item.efsun.push(generateRandomEfsun(db.type));
     }
     addChat("Efsun Nesnesi ile bonuslar yenilendi!", "msg-drop");
   }
@@ -2653,9 +2850,11 @@ function socketStone(src, key) {
 
   if (Math.random() < 0.70) {
     item.stones[emptySlot] = stoneId;
+    playSfx("upgrade_ok");
     addChat(`${ITEM_DB[stoneId].name} başarıyla eklendi!`, "msg-drop");
   } else {
     item.stones[emptySlot] = "broken";
+    playSfx("upgrade_fail");
     addChat("Taş basılırken kırıldı! Sokette Kırık Taş Parçası kaldı.", "msg-dmg");
   }
   recalcStats(false);
@@ -2716,6 +2915,104 @@ function upgradeSkillPoint(idx) {
   renderSkillWindow();
   updateHUD();
   saveCurrentAccountProgress();
+}
+
+// ==================== LONCA (GUILD) & GRUP (PARTİ) SİSTEMİ ====================
+function renderGuildWindow() {
+  const box = document.getElementById("guild-content");
+  const sameMapPeers = getSameMapOnlinePlayers().length;
+  let html = `
+    <div style="font-weight:bold; color:#69f0ae; margin-bottom:6px;">Grup (Parti) Sistemi</div>
+    <div class="card-row">
+      <div>
+        <div style="font-weight:bold;">Durum: ${player.partyActive ? "Grup Modu Aktif (+%15 EXP)" : "Tek Başına"}</div>
+        <div style="font-size:11px; color:#bbb;">Haritadaki diğer oyuncularla ekstra %${15 + sameMapPeers * 5} EXP kazanırsın.</div>
+      </div>
+      <button class="btn-small" onclick="togglePartyMode()">${player.partyActive ? "Gruptan Ayrıl" : "Grup Kur"}</button>
+    </div>
+    <div style="font-weight:bold; color:#f3c65f; margin:10px 0 6px;">Lonca (Guild) Yönetimi</div>
+  `;
+
+  if (!player.guild) {
+    html += `
+      <div style="font-size:11.5px; color:#ccc; margin-bottom:8px;">
+        Lonca kurarak karakterine kalıcı EXP ve Canavar Gücü kazandırabilirsin. (Kurulum: 5.000 Yang)
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="input-guild-name" placeholder="Lonca adı..." maxlength="14" style="flex:1; padding:7px; background:#0e0a07; border:1px solid #6e5028; color:#fff; border-radius:3px;">
+        <button class="btn-small" onclick="createGuild()">Lonca Kur</button>
+      </div>
+    `;
+  } else {
+    const g = player.guild;
+    const nextExp = g.lvl * 2500;
+    html += `
+      <div class="card-row">
+        <div>
+          <div style="font-weight:bold; color:#ffd54f; font-size:13.5px;">[${escapeHtml(g.name)}] • Lonca Lv.${g.lvl}</div>
+          <div style="font-size:11px; color:#7dff8a;">Lonca Bonusu: +%${g.lvl * 3} EXP | +%${g.lvl * 2} Canavar Gücü</div>
+          <div style="font-size:10.5px; color:#bbb;">Lonca EXP: ${g.exp} / ${nextExp}</div>
+        </div>
+        <button class="btn-small" onclick="donateGuildYang()">1.000 Yang Bağışla</button>
+      </div>
+      <button class="btn-small" style="margin-top:6px; border-color:#ff7a7a; color:#ff7a7a;" onclick="leaveGuild()">Loncadan Ayrıl</button>
+    `;
+  }
+
+  box.innerHTML = html;
+}
+
+function togglePartyMode() {
+  player.partyActive = !player.partyActive;
+  recalcStats(false);
+  renderGuildWindow();
+  saveCurrentAccountProgress();
+  addChat(player.partyActive ? "Grup (Parti) kuruldu! +%15 EXP bonusu aktif." : "Grup dağıtıldı.", "msg-info");
+}
+
+function createGuild() {
+  const inp = document.getElementById("input-guild-name");
+  const name = inp ? inp.value.trim() : "";
+  if (name.length < 3) return addChat("Lonca adı en az 3 karakter olmalıdır!", "msg-dmg");
+  if (player.yang < 5000) return addChat("Lonca kurmak için 5.000 Yang gerekli!", "msg-dmg");
+
+  player.yang -= 5000;
+  player.guild = { name: name, lvl: 1, exp: 0 };
+  recalcStats(false);
+  updateHUD();
+  renderGuildWindow();
+  broadcastPresence(true);
+  saveCurrentAccountProgress();
+  addChat(`[${name}] loncası kuruldu!`, "msg-rare");
+}
+
+function donateGuildYang() {
+  if (!player.guild) return;
+  if (player.yang < 1000) return addChat("Bağış için en az 1.000 Yang gerekli!", "msg-dmg");
+  player.yang -= 1000;
+  player.guild.exp += 1000;
+  const req = player.guild.lvl * 2500;
+  if (player.guild.exp >= req && player.guild.lvl < 20) {
+    player.guild.exp -= req;
+    player.guild.lvl++;
+    playSfx("levelup");
+    addChat(`Lonca seviye atladı! Yeni Lonca Seviyesi: ${player.guild.lvl}`, "msg-rare");
+  } else {
+    addChat("Loncaya 1.000 Yang bağışlandı.", "msg-drop");
+  }
+  recalcStats(false);
+  renderGuildWindow();
+  saveCurrentAccountProgress();
+}
+
+function leaveGuild() {
+  player.guild = null;
+  recalcStats(false);
+  updateHUD();
+  renderGuildWindow();
+  broadcastPresence(true);
+  saveCurrentAccountProgress();
+  addChat("Loncadan ayrıldın.", "msg-info");
 }
 
 // ==================== SATICI, BİYOLOG, SİMYA & PORTAL ====================
@@ -2830,6 +3127,7 @@ function deliverBiologistItem(itemId, need) {
     player.biologistStep++;
     player.biologistCount = 0;
     recalcStats(false);
+    playSfx("levelup");
     addChat("Biyolog Chaegirab görevi tamamlandı! Kalıcı özellik karakterine işlendi!", "msg-rare");
   } else {
     addChat(`Biyolog: Harika bir örnek! (${player.biologistCount}/${need})`, "msg-drop");
@@ -2847,7 +3145,7 @@ function renderAlchemy() {
       <div class="card-row"><span>Yakut (+${a.yakut})</span><span>+${a.yakut * 45} Saldırı</span></div>
       <div class="card-row"><span>Elmas (+${a.elmas})</span><span>+%${a.elmas * 3} Kritik</span></div>
       <div class="card-row"><span>Yeşim (+${a.yesim})</span><span>+${a.yesim * 450} HP</span></div>
-      <div class="card-row"><span>Safir (+${a.safir})</span><span>+%${a.safir * 3} Savuşturma</span></div>
+      <div class="card-row"><span>Safir (+${a.safir})</span><span>+%${a.safir * 3} Bloklama</span></div>
       <div class="card-row"><span>Grena (+${a.grena})</span><span>+%${a.grena * 4} Canavar</span></div>
       <div class="card-row"><span>Oniks (+${a.oniks})</span><span>+${a.oniks * 35} Savunma</span></div>
     </div>
@@ -2877,9 +3175,8 @@ function renderPortals() {
   const list = document.getElementById("portal-list");
   list.innerHTML = "";
   UNIVERSES.forEach((u, idx) => {
-    const hasLvl = player.lvl >= u.reqLvl;
     const hasKey = !u.reqKey || player.unlockedKeys.includes(u.reqKey);
-    const unlocked = hasLvl && hasKey;
+    const unlocked = isMapUnlocked(idx);
 
     const row = document.createElement("div");
     row.className = "card-row";
@@ -2910,6 +3207,7 @@ function openWindow(id) {
     if (id === "win-shop") renderShop();
     if (id === "win-biologist") renderBiologist();
     if (id === "win-alchemy") renderAlchemy();
+    if (id === "win-guild") renderGuildWindow();
     if (id === "win-portal") renderPortals();
   }
 }
@@ -3045,6 +3343,20 @@ function updateHUD() {
   const horseNames = ["Yaya", "Acemi At", "Zırhlı At", "Asker At"];
   document.getElementById("tag-mount").innerText = `Binek: ${player.mounted ? horseNames[player.horseTier] : "Yaya"}`;
 
+  const guildTag = document.getElementById("tag-guild");
+  guildTag.innerText = player.guild ? `Lonca: ${player.guild.name} (Lv.${player.guild.lvl})` : "Lonca: Yok";
+
+  const statusTag = document.getElementById("tag-status");
+  const activeDebuffs = [];
+  if (player.stunTimer > 0) activeDebuffs.push("SERSEMLEDİ");
+  if (player.poisonTimer > 0) activeDebuffs.push("ZEHİRLENDİ");
+  if (activeDebuffs.length > 0) {
+    statusTag.style.display = "inline-block";
+    statusTag.innerText = activeDebuffs.join(" • ");
+  } else {
+    statusTag.style.display = "none";
+  }
+
   document.getElementById("red-pot-count").innerText = player.redPots;
   document.getElementById("blue-pot-count").innerText = player.bluePots;
 
@@ -3063,7 +3375,13 @@ function updateHUD() {
   if (targetEntity && targetEntity.hp > 0) {
     tHud.style.display = "block";
     const tierTag = ["", "", "[ELİT] ", "[METİN] ", "[BOSS] "][targetEntity.tier];
+    const behLabel = targetEntity.behavior === "passive" ? "Tarafsız" : (targetEntity.behavior === "aggressive" ? "Agresif" : (targetEntity.behavior === "boss" ? "Patron" : "Metin Taşı"));
+    const effects = [];
+    if (targetEntity.stunTimer > 0) effects.push("Sersem");
+    if (targetEntity.poisonTimer > 0) effects.push("Zehir");
+    if (targetEntity.bleedTimer > 0) effects.push("Kanama");
     document.getElementById("target-name").innerText = `${tierTag}${targetEntity.name} (Lv.${targetEntity.lvl})`;
+    document.getElementById("target-sub").innerText = `Tür: ${behLabel}${effects.length ? " • [" + effects.join(", ") + "]" : ""}`;
     document.getElementById("target-hp-bar").style.width = `${Math.max(0, (targetEntity.hp / targetEntity.maxHp) * 100)}%`;
   } else {
     tHud.style.display = "none";
@@ -3151,6 +3469,7 @@ window.addEventListener("keydown", e => {
   if (k === "i") openWindow("win-inv");
   if (k === "c") openWindow("win-char");
   if (k === "v") openWindow("win-skill");
+  if (k === "g") openWindow("win-guild");
 });
 
 window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
@@ -3171,9 +3490,11 @@ canvas.addEventListener("pointerdown", e => {
     autoAttack = true;
   } else {
     autoAttack = false;
-    const ang = Math.atan2(wy - player.y, wx - player.x);
-    player.x = Math.max(40, Math.min(WORLD_SIZE - 40, player.x + Math.cos(ang) * 40));
-    player.y = Math.max(40, Math.min(WORLD_SIZE - 40, player.y + Math.sin(ang) * 40));
+    if (player.stunTimer <= 0) {
+      const ang = Math.atan2(wy - player.y, wx - player.x);
+      player.x = Math.max(40, Math.min(WORLD_SIZE - 40, player.x + Math.cos(ang) * 40));
+      player.y = Math.max(40, Math.min(WORLD_SIZE - 40, player.y + Math.sin(ang) * 40));
+    }
   }
 });
 
@@ -3183,6 +3504,18 @@ let animTick = 0;
 function update() {
   if (!gameStarted || !player) return;
   animTick++;
+
+  if (portalCooldown > 0) portalCooldown--;
+  if (player.stunTimer > 0) player.stunTimer--;
+  if (player.poisonTimer > 0) {
+    player.poisonTimer--;
+    if (animTick % 45 === 0) {
+      const pDmg = Math.max(4, Math.floor(player.maxHp * 0.015));
+      player.hp = Math.max(1, player.hp - pDmg);
+      addFloatingText(player.x, player.y - 34, `ZEHİR -${pDmg}`, "#69f0ae");
+    }
+  }
+
   let dx = joyVec.x;
   let dy = joyVec.y;
 
@@ -3202,12 +3535,28 @@ function update() {
     if (keys["d"] || keys["arrowright"]) dx += 1;
   }
 
-  if (dx !== 0 || dy !== 0) {
+  if ((dx !== 0 || dy !== 0) && player.stunTimer <= 0) {
     autoAttack = false;
     const mag = Math.min(1, Math.hypot(dx, dy));
     const len = Math.hypot(dx, dy) || 1;
     player.x = Math.max(30, Math.min(WORLD_SIZE - 30, player.x + (dx / len) * player.speed * mag));
     player.y = Math.max(30, Math.min(WORLD_SIZE - 30, player.y + (dy / len) * player.speed * mag));
+  }
+
+  // Harita üzerindeki fiziksel portalları kontrol et
+  if (portalCooldown <= 0) {
+    for (const p of mapPortals) {
+      if (Math.hypot(player.x - p.x, player.y - p.y) <= p.r) {
+        if (isMapUnlocked(p.targetMap)) {
+          loadMap(p.targetMap, false);
+          return;
+        } else {
+          portalCooldown = 90;
+          const reqU = UNIVERSES[p.targetMap];
+          addChat(`Geçit kilitli! Gerekli: Lv.${reqU.reqLvl} ve önceki Boss Anahtarı.`, "msg-dmg");
+        }
+      }
+    }
   }
 
   if (autoAttack && targetEntity && targetEntity.hp > 0) performAttack();
@@ -3216,7 +3565,9 @@ function update() {
   if (player.buffTimer > 0) player.buffTimer--;
   player.skills.forEach(s => { if (s.cd > 0) s.cd--; });
 
-  player.hp = Math.min(player.maxHp, player.hp + 0.25);
+  if (player.poisonTimer <= 0) {
+    player.hp = Math.min(player.maxHp, player.hp + 0.25);
+  }
   player.sp = Math.min(player.maxSp, player.sp + 0.35);
 
   if (player.equipment.pet && animTick % 25 === 0) {
@@ -3236,6 +3587,9 @@ function update() {
     if (drops[i].life <= 0) drops.splice(i, 1);
   }
 
+  const eb = getEquipBonuses();
+  const blockChance = Math.min(60, Math.floor(player.dex * 0.6) + eb.block);
+
   entities.forEach(ent => {
     if (ent.bleedTimer > 0) {
       ent.bleedTimer--;
@@ -3247,22 +3601,65 @@ function update() {
       }
     }
 
+    if (ent.poisonTimer > 0) {
+      ent.poisonTimer--;
+      if (animTick % 35 === 0) {
+        const pDmg = Math.max(6, Math.floor(ent.maxHp * 0.018));
+        ent.hp -= pDmg;
+        addFloatingText(ent.x, ent.y - ent.size - 22, `ZEHİR -${pDmg}`, "#69f0ae");
+        if (ent.hp <= 0) { killEntity(ent); return; }
+      }
+    }
+
+    if (ent.stunTimer > 0) {
+      ent.stunTimer--;
+      return;
+    }
+
     if (ent.tier === 3) return;
     const dist = Math.hypot(player.x - ent.x, player.y - ent.y);
-    if (ent.aggro && dist < 480) {
+    const inSafeZone = Math.hypot(player.x - 1100, player.y - 1100) < 150;
+
+    // Agresif slotlar görüş alanına girildiğinde otomatik saldırır
+    if (!ent.aggro && !inSafeZone && (ent.behavior === "aggressive" || ent.behavior === "boss")) {
+      if (dist <= (ent.aggroRange || 200)) {
+        ent.aggro = true;
+      }
+    }
+    if (inSafeZone) ent.aggro = false;
+
+    if (ent.aggro && dist < 500) {
       if (dist > ent.size + 26) {
         const ang = Math.atan2(player.y - ent.y, player.x - ent.x);
-        ent.x += Math.cos(ang) * 2.0;
-        ent.y += Math.sin(ang) * 2.0;
+        const mobSpd = ent.behavior === "boss" ? 2.25 : 2.0;
+        ent.x += Math.cos(ang) * mobSpd;
+        ent.y += Math.sin(ang) * mobSpd;
       } else if (ent.atkCd <= 0) {
         ent.atkCd = 65;
+
+        if (Math.random() * 100 < blockChance) {
+          addFloatingText(player.x, player.y - 28, "BLOKLANDI!", "#8ce0ff");
+          return;
+        }
+
         const def = getTotalDefense();
         const dmg = Math.max(1, ent.atk - Math.floor(def * 0.65));
         player.hp -= dmg;
         addFloatingText(player.x, player.y - 28, `-${dmg}`, "#ff3b3b");
 
+        if (ent.canPoison && Math.random() < 0.25) {
+          player.poisonTimer = 210;
+          addFloatingText(player.x, player.y - 42, "ZEHİRLENDİN!", "#69f0ae");
+        }
+        if (ent.behavior === "boss" && Math.random() < 0.18) {
+          player.stunTimer = 75;
+          addFloatingText(player.x, player.y - 48, "SERSEMLEDİN!", "#ffd740");
+        }
+
         if (player.hp <= 0) {
           player.hp = player.maxHp;
+          player.poisonTimer = 0;
+          player.stunTimer = 0;
           player.x = 1100;
           player.y = 1100;
           autoAttack = false;
@@ -3327,6 +3724,7 @@ function draw() {
     ctx.fill();
   }
 
+  // Güvenli Meydan
   const safeGrad = ctx.createRadialGradient(1100, 1100, 20, 1100, 1100, 150);
   safeGrad.addColorStop(0, "rgba(243, 198, 95, 0.16)");
   safeGrad.addColorStop(1, "rgba(243, 198, 95, 0)");
@@ -3341,6 +3739,28 @@ function draw() {
   ctx.textAlign = "center";
   ctx.fillText("BALPUZ GÜVENLİ MEYDAN", 1100, 1095);
 
+  // Fiziksel Harita Geçitleri (Portallar)
+  mapPortals.forEach(p => {
+    const unlocked = isMapUnlocked(p.targetMap);
+    const pGrad = ctx.createRadialGradient(p.x, p.y, 6, p.x, p.y, p.r);
+    pGrad.addColorStop(0, unlocked ? "rgba(105, 240, 174, 0.65)" : "rgba(255, 82, 82, 0.45)");
+    pGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = pGrad;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = unlocked ? "#69f0ae" : "#ff5252";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r - 4 + Math.sin(animTick * 0.08) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = unlocked ? "#b9f6ca" : "#ff8a8a";
+    ctx.font = "bold 11.5px Roboto";
+    ctx.textAlign = "center";
+    ctx.fillText(p.label, p.x, p.y - p.r - 8);
+  });
+
+  // Ganimetler
   drops.forEach(d => {
     const pulse = Math.sin(animTick * 0.1) * 2;
     ctx.fillStyle = "rgba(0,0,0,0.4)";
@@ -3355,6 +3775,7 @@ function draw() {
     ctx.fillText(d.label, d.x, d.y - 9 + pulse);
   });
 
+  // Canavarlar ve Metinler
   entities.forEach(ent => {
     ctx.fillStyle = "rgba(0,0,0,0.45)";
     ctx.beginPath();
@@ -3401,19 +3822,27 @@ function draw() {
       }
     }
 
+    if (ent.stunTimer > 0) {
+      ctx.fillStyle = "#ffd740";
+      ctx.font = "bold 11px Roboto";
+      ctx.fillText("★ SERSEM ★", ent.x, ent.y - ent.size - 26);
+    }
+
     const nameColors = ["", "#e0e0e0", "#ffd54f", "#ea80fc", "#ff5252"];
     ctx.fillStyle = nameColors[ent.tier];
     ctx.font = ent.tier >= 3 ? "bold 12px Roboto" : "11px Roboto";
     ctx.textAlign = "center";
-    ctx.fillText(`Lv.${ent.lvl} ${ent.name}`, ent.x, ent.y - ent.size - 14);
+    const aggroTag = ent.behavior === "aggressive" ? "*" : "";
+    ctx.fillText(`Lv.${ent.lvl} ${ent.name}${aggroTag}`, ent.x, ent.y - ent.size - 14);
 
     const bw = ent.tier === 4 ? 54 : 38;
     ctx.fillStyle = "rgba(0,0,0,0.8)";
     ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 10, bw, 4.5);
-    ctx.fillStyle = ent.tier === 4 ? "#ff1744" : "#e53935";
+    ctx.fillStyle = ent.poisonTimer > 0 ? "#00e676" : (ent.tier === 4 ? "#ff1744" : "#e53935");
     ctx.fillRect(ent.x - bw / 2, ent.y - ent.size - 10, bw * Math.max(0, ent.hp / ent.maxHp), 4.5);
   });
 
+  // Çevrimiçi Oyuncular
   getSameMapOnlinePlayers().forEach(rp => {
     ctx.fillStyle = "rgba(0,0,0,0.45)";
     ctx.beginPath(); ctx.ellipse(rp.x, rp.y + 15, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
@@ -3439,7 +3868,8 @@ function draw() {
     ctx.fillStyle = "#69f0ae";
     ctx.font = "bold 11.5px Roboto";
     ctx.textAlign = "center";
-    ctx.fillText(`Lv.${rp.lvl} ${rp.name}`, rp.x, rp.y - 24);
+    const gTxt = rp.guildName ? `[${rp.guildName}] ` : "";
+    ctx.fillText(`${gTxt}Lv.${rp.lvl} ${rp.name}`, rp.x, rp.y - 24);
   });
 
   drawPlayerAndCompanions();
@@ -3506,7 +3936,9 @@ function drawPlayerAndCompanions() {
 
   ctx.fillStyle = pGrad;
   ctx.beginPath(); ctx.arc(player.x, player.y, 16, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = player.poisonTimer > 0 ? "#00e676" : "#fff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
   const wPlus = player.equipment.weapon ? player.equipment.weapon.plus : 0;
   ctx.strokeStyle = wPlus >= 7 ? "#ff5252" : (wPlus >= 4 ? "#40c4ff" : "#e0e0e0");
@@ -3531,7 +3963,8 @@ function drawPlayerAndCompanions() {
   ctx.fillStyle = player.karma < 0 ? "#ff5252" : "#69f0ae";
   ctx.font = "bold 12px Roboto";
   ctx.textAlign = "center";
-  ctx.fillText(`Lv.${player.lvl} ${player.name}`, player.x, player.y - 26);
+  const gPrefix = player.guild ? `[${player.guild.name}] ` : "";
+  ctx.fillText(`${gPrefix}Lv.${player.lvl} ${player.name}`, player.x, player.y - 26);
 }
 
 function drawMiniMap() {
@@ -3539,6 +3972,13 @@ function drawMiniMap() {
   miniCtx.fillRect(0, 0, miniCanvas.width, miniCanvas.height);
   const sx = miniCanvas.width / WORLD_SIZE;
   const sy = miniCanvas.height / WORLD_SIZE;
+
+  mapPortals.forEach(p => {
+    miniCtx.strokeStyle = "#69f0ae";
+    miniCtx.beginPath();
+    miniCtx.arc(p.x * sx, p.y * sy, 4, 0, Math.PI * 2);
+    miniCtx.stroke();
+  });
 
   entities.forEach(ent => {
     miniCtx.fillStyle = ent.tier === 4 ? "#ff1744" : (ent.tier === 3 ? "#ea80fc" : "#ff8a80");
